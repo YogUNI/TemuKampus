@@ -6,7 +6,99 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif, 'Apple Color Emoji',
-        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+    /* Font */
+    --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+
+    /* Cobalt (brand) */
+    --color-cobalt-50: #edf1fe;
+    --color-cobalt-100: #dce4fd;
+    --color-cobalt-200: #bccbfb;
+    --color-cobalt-300: #92a9f8;
+    --color-cobalt-400: #5c7df6;
+    --color-cobalt-500: #2447f5;
+    --color-cobalt-600: #1a36d1;
+    --color-cobalt-700: #1428a3;
+    --color-cobalt-800: #0f1e7a;
+    --color-cobalt-900: #0b1655;
+
+    /* Signal (accent) — jangan untuk teks di atas putih */
+    --color-signal-50: #fff4ec;
+    --color-signal-100: #ffe5d1;
+    --color-signal-200: #ffc9a3;
+    --color-signal-300: #ffa86e;
+    --color-signal-400: #ff8f4d;
+    --color-signal-500: #ff7a2f;
+    --color-signal-600: #e65f14;
+    --color-signal-700: #b8480b;
+
+    /* Ink (netral dingin) */
+    --color-paper: #f4f6fb;
+    --color-ink-100: #e9ecf4;
+    --color-ink-200: #d5d9e6;
+    --color-ink-300: #b3b9cc;
+    --color-ink-400: #8189a3;
+    --color-ink-500: #5c6482;
+    --color-ink-600: #424968;
+    --color-ink-700: #2c3250;
+    --color-ink-800: #1c2140;
+    --color-ink-900: #12162b;
+
+    /* Semantik */
+    --color-mint-100: #d8f5ec;
+    --color-mint-500: #14a37f;
+    --color-mint-700: #0b6b54;
+    --color-amber-100: #fff1cc;
+    --color-amber-700: #8a5a00;
+    --color-danger-100: #fde3e3;
+    --color-danger-500: #d93c3c;
+    --color-danger-600: #c62f2f;
+
+    /* Bentuk */
+    --radius-chip: 999px;
+    --radius-control: 12px;
+    --radius-badge: 8px;
+    --radius-card: 20px;
+    --radius-ticket: 28px;
+    --radius-sheet: 24px;
+
+    /* Bayangan */
+    --shadow-sticker: 4px 4px 0 0 var(--color-ink-900);
+    --shadow-sticker-press: 2px 2px 0 0 var(--color-ink-900);
+    --shadow-sticker-signal: 5px 5px 0 0 var(--color-signal-500);
+    --shadow-float: 0 12px 32px -8px rgb(18 22 43 / 0.25);
+
+    /* Gerak */
+    --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+    html {
+        background: var(--color-paper);
+        color: var(--color-ink-900);
+        font-family: var(--font-sans);
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-cobalt-500);
+        outline-offset: 2px;
+    }
+
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Alpine: jangan kedip sebelum x-show dievaluasi */
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }
