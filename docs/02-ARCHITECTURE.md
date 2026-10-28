@@ -354,7 +354,7 @@ Fakultas pengguna = `studyProgram->faculty` (tidak disimpan ulang).
 | proposed_org_name | varchar(150) null | bila organisasi baru |
 | proposed_org_type | enum OrganizationType null | |
 | reason | text | wajib |
-| status | varchar(20) | `pending`/`approved`/`rejected`; index (user_id,status) |
+| status | varchar(20) | enum ApplicationStatus: `pending`/`approved`/`rejected`; default `pending`; index (user_id,status) |
 | reviewed_by | FK users null | |
 | reviewed_at | timestamp null | |
 | review_note | text null | wajib saat ditolak |
