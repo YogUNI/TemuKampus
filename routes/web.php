@@ -1,6 +1,9 @@
 <?php
 
+use App\Enums\RegistrationStatus;
 use App\Models\Event;
+use App\Models\Registration;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -10,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn () => view('home', [
     'upcoming' => Event::query()
         ->with(['organization', 'category'])
+        ->withCount(['registrations as registrations_count' => fn ($query) => $query->active()])
         ->visible()
         ->upcoming()
         ->orderBy('start_at')
@@ -27,4 +31,46 @@ if (app()->environment('local')) {
     Route::view('/_dev/layout', 'dev.layout')->name('dev.layout');
     Route::view('/_dev/layout/panel', 'dev.panel-preview')->name('dev.layout.panel');
     Route::view('/_dev/layout/auth', 'dev.auth-preview')->name('dev.layout.auth');
+
+    /*
+    | Katalog komponen halaman (sub-step 3.2) memakai data seeder sungguhan.
+    */
+    Route::get('/_dev/halaman', function () {
+        $events = Event::query()
+            ->with(['organization', 'category'])
+            ->withCount(['registrations as registrations_count' => fn ($query) => $query->active()])
+            ->visible()
+            ->upcoming()
+            ->orderBy('start_at')
+            ->take(4)
+            ->get();
+
+        $registration = Registration::query()
+            ->with(['event.organization'])
+            ->where('status', RegistrationStatus::Confirmed->value)
+            ->first();
+
+        $registrations = Registration::query()
+            ->with(['user', 'event'])
+            ->orderByDesc('id')
+            ->paginate(5)
+            ->withQueryString();
+
+        return view('dev.halaman', [
+            'events' => $events,
+            'registration' => $registration,
+            'registrations' => $registrations,
+            'stats' => [
+                ['label' => 'Pendaftaran aktif', 'value' => Registration::active()->count(), 'hint' => 'Dihitung terhadap kuota', 'icon' => 'ticket'],
+                ['label' => 'Acara tayang', 'value' => Event::visible()->count(), 'hint' => 'Terbit dan tidak disembunyikan', 'icon' => 'calendar'],
+                ['label' => 'Pengguna terdaftar', 'value' => User::query()->count(), 'hint' => 'Termasuk panitia dan superadmin', 'icon' => 'users'],
+                ['label' => 'Menunggu verifikasi', 'value' => Registration::query()->where('status', RegistrationStatus::PendingVerification->value)->count(), 'hint' => 'Perlu tindakan panitia', 'icon' => 'clipboard-check'],
+            ],
+            'tabs' => [
+                ['id' => 'semua', 'label' => 'Semua', 'count' => Registration::query()->count()],
+                ['id' => 'menunggu', 'label' => 'Menunggu', 'count' => Registration::query()->where('status', RegistrationStatus::PendingVerification->value)->count()],
+                ['id' => 'terkonfirmasi', 'label' => 'Terkonfirmasi', 'count' => Registration::query()->where('status', RegistrationStatus::Confirmed->value)->count()],
+            ],
+        ]);
+    })->name('dev.halaman');
 }

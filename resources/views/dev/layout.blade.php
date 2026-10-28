@@ -30,6 +30,12 @@
                 </a>
             </li>
             <li>
+                <a href="{{ url('/_dev/halaman') }}" class="flex h-full flex-col gap-1 rounded-card border-[1.5px] border-ink-200 bg-surface p-5 hover:border-cobalt-500">
+                    <span class="font-display text-lg font-semibold">Komponen halaman</span>
+                    <span class="text-sm text-ink-600">Kartu event, tiket, stepper, statistik, tabel, tabs, paginasi (sub-step 3.2).</span>
+                </a>
+            </li>
+            <li>
                 <a href="{{ url('/_dev/komponen') }}" class="flex h-full flex-col gap-1 rounded-card border-[1.5px] border-ink-200 bg-surface p-5 hover:border-cobalt-500">
                     <span class="font-display text-lg font-semibold">Katalog komponen</span>
                     <span class="text-sm text-ink-600">Tombol, input, badge, modal, toast (sub-step 2.8).</span>

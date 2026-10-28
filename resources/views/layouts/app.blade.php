@@ -154,7 +154,8 @@
 
     <div class="border-t border-ink-200/70 py-4">
         <p class="mx-auto w-full max-w-[1200px] px-4 text-xs text-ink-500 sm:px-6 lg:px-8">
-            &copy; {{ date('Y') }} TemuKampus &middot; Proyek Pemrograman Web Enterprise, Universitas Mercu Buana
+            <span class="block">&copy; {{ date('Y') }} TemuKampus</span>
+            <span class="mt-1 block">Proyek Pemrograman Web Enterprise, Universitas Mercu Buana</span>
         </p>
     </div>
 </footer>

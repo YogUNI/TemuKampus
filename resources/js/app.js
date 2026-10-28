@@ -64,6 +64,42 @@ document.addEventListener('alpine:init', () => {
             this.open = false;
         },
     }));
+
+    /*
+     * Tabs: role="tablist" with roving focus and arrow-key navigation
+     * (docs/04-DESIGN.md §7). Panels are rendered by x-tabs.panel.
+     */
+    Alpine.data('tabs', (initial) => ({
+        active: initial,
+
+        select(id) {
+            this.active = id;
+        },
+
+        onKeydown(event) {
+            const tabs = [...this.$el.querySelectorAll('[role="tab"]')];
+            const current = tabs.indexOf(document.activeElement);
+
+            if (current < 0) {
+                return;
+            }
+
+            const moves = {
+                ArrowRight: (current + 1) % tabs.length,
+                ArrowLeft: (current - 1 + tabs.length) % tabs.length,
+                Home: 0,
+                End: tabs.length - 1,
+            };
+
+            if (!(event.key in moves)) {
+                return;
+            }
+
+            event.preventDefault();
+            tabs[moves[event.key]].focus();
+            this.active = tabs[moves[event.key]].dataset.tab;
+        },
+    }));
 });
 
 window.Alpine = Alpine;

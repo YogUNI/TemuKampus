@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Katalog komponen · TemuKampus</title>
+    <title>Katalog komponen — TemuKampus</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body x-data class="min-h-screen bg-paper px-4 py-8 sm:px-6 lg:px-8">
@@ -27,8 +27,8 @@
                 <div class="rounded-card border-[1.5px] border-ink-200 bg-mint-500 p-4 text-white">mint-500</div>
             </div>
             <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-4 sm:p-6">
-                <p class="font-display text-2xl font-semibold">Display · Bricolage Grotesque</p>
-                <p class="mt-1 text-base">Body · Plus Jakarta Sans. Angka tabular: <span class="tabular">Rp 25.137</span></p>
+                <p class="font-display text-2xl font-semibold">Display — Bricolage Grotesque</p>
+                <p class="mt-1 text-base">Body — Plus Jakarta Sans. Angka tabular: <span class="tabular">Rp 25.137</span></p>
             </div>
         </section>
 

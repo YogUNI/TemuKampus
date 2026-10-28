@@ -100,6 +100,134 @@
     }
 }
 
+@layer components {
+    /*
+     * Takik tiket (docs/04-DESIGN.md §4): dua lengkung radial di kiri & kanan
+     * memotong tepi kartu, jadi bentuknya bukan sekadar kotak membulat.
+     * Dipakai x-ticket dan kolom cari utama di beranda.
+     */
+    .ticket-shape {
+        --notch: 12px;
+        --notch-y: 50%;
+
+        -webkit-mask:
+            radial-gradient(circle var(--notch) at 0 var(--notch-y), transparent 97%, #000) left / 51% 100% no-repeat,
+            radial-gradient(circle var(--notch) at 100% var(--notch-y), transparent 97%, #000) right / 51% 100% no-repeat;
+        mask:
+            radial-gradient(circle var(--notch) at 0 var(--notch-y), transparent 97%, #000) left / 51% 100% no-repeat,
+            radial-gradient(circle var(--notch) at 100% var(--notch-y), transparent 97%, #000) right / 51% 100% no-repeat;
+    }
+
+    /* Bayangan stiker oranye untuk tiket: drop-shadow mengikuti siluet takik. */
+    .shadow-ticket {
+        filter: drop-shadow(5px 5px 0 var(--color-signal-500));
+    }
+
+    /*
+     * Di mobile sobekan tiket horizontal (bukan vertikal), jadi takik samping
+     * justru terlihat salah tempat: matikan mask di bawah 640 px.
+     */
+    @media (max-width: 639.98px) {
+        .ticket-shape {
+            -webkit-mask: none;
+            mask: none;
+        }
+    }
+
+    /*
+     * Tabel panitia: tabel biasa di ≥768px, berubah menjadi daftar kartu di
+     * mobile (docs/04-DESIGN.md §5). Label tiap sel diambil dari data-label.
+     */
+    .table-cards {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 0.875rem;
+    }
+
+    .table-cards thead th {
+        padding: 0.625rem 0.75rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--color-ink-500);
+        background: var(--color-paper);
+        border-bottom: 1.5px solid var(--color-ink-200);
+        white-space: nowrap;
+    }
+
+    .table-cards tbody td {
+        padding: 0.75rem;
+        border-bottom: 1px solid var(--color-ink-100);
+        vertical-align: middle;
+    }
+
+    .table-cards tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .table-cards tbody tr:hover {
+        background: color-mix(in oklab, var(--color-cobalt-50) 55%, transparent);
+    }
+
+    @media (max-width: 767.98px) {
+        .table-cards thead {
+            display: none;
+        }
+
+        .table-cards tbody {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .table-cards tbody tr {
+            display: grid;
+            gap: 0.375rem;
+            padding: 0.875rem 1rem;
+            background: var(--color-surface);
+            border: 1.5px solid var(--color-ink-200);
+            border-radius: var(--radius-control);
+        }
+
+        .table-cards tbody td {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0;
+            border: 0;
+        }
+
+        .table-cards tbody td::before {
+            content: attr(data-label);
+            flex: none;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--color-ink-500);
+        }
+
+        .table-cards tbody td[data-label=""]::before {
+            content: none;
+        }
+    }
+
+    /* Kerangka memuat (docs/04-DESIGN.md §7: x-skeleton). */
+    .skeleton {
+        background: var(--color-ink-100);
+        border-radius: var(--radius-badge);
+        animation: skeleton-pulse 1.4s var(--ease-snap) infinite;
+    }
+
+    @keyframes skeleton-pulse {
+        0%,
+        100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.55;
+        }
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
