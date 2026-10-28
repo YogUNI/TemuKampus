@@ -28,4 +28,18 @@ return [
 
     'unverified_prune_days' => 7,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Seeding
+    |--------------------------------------------------------------------------
+    |
+    | SuperadminSeeder reads these; never hard-code credentials in the seeder.
+    |
+    */
+
+    'seed' => [
+        'superadmin_email' => env('SEED_SUPERADMIN_EMAIL'),
+        'superadmin_password' => env('SEED_SUPERADMIN_PASSWORD'),
+    ],
+
 ];

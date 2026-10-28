@@ -2,24 +2,28 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Data referensi selalu di-seed; data demo hanya di local/staging
+     * (docs/06-DB-RULES-AND-EDGE-CASES.md §D).
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            FacultySeeder::class,
+            StudyProgramSeeder::class,
+            OrganizationSeeder::class,
+            CategorySeeder::class,
+            SuperadminSeeder::class,
         ]);
+
+        if (app()->environment(['local', 'staging'])) {
+            $this->call(DemoSeeder::class);
+        } else {
+            $this->command?->warn('DemoSeeder dilewati: hanya untuk local/staging.');
+        }
     }
 }
