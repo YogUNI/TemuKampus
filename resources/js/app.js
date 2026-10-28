@@ -271,6 +271,9 @@ document.addEventListener('alpine:init', () => {
                 if (f.title.trim().length < 5) {
                     fail('title', i18n.title_rule);
                 }
+                if (this.slug.length < 3) {
+                    fail('slug', i18n.slug_rule);
+                }
                 if (!f.category) {
                     fail('category', i18n.required);
                 }
@@ -290,6 +293,8 @@ document.addEventListener('alpine:init', () => {
                     fail('end_at', i18n.required);
                 } else if (f.start_at && new Date(f.end_at) <= new Date(f.start_at)) {
                     fail('end_at', i18n.end_rule);
+                } else if (f.start_at && new Date(f.end_at) - new Date(f.start_at) > 14 * 24 * 60 * 60 * 1000) {
+                    fail('end_at', i18n.end_rule_days);
                 }
             }
 
@@ -548,6 +553,14 @@ document.addEventListener('alpine:init', () => {
 
             const price = Number(this.form.price) || 0;
             return 'Rp ' + new Intl.NumberFormat('id-ID').format(price);
+        },
+
+        get previewAudience() {
+            if (this.form.audience === 'umb_only') {
+                return i18n.badge_audience_umb ?? '';
+            }
+
+            return this.form.audience === 'restricted' ? (i18n.badge_audience_restricted ?? '') : '';
         },
 
         get previewFormat() {

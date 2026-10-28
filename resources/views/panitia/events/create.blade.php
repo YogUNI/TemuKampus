@@ -23,6 +23,8 @@
             'end_rule' => __('event.wizard.end_rule'),
             'restricted_rule' => __('event.wizard.restricted_rule'),
             'cohort_rule' => __('event.wizard.cohort_rule'),
+            'slug_rule' => __('event.wizard.slug_rule'),
+            'end_rule_days' => __('event.wizard.end_rule_days'),
             'md_bold' => __('event.wizard.md_bold'),
             'md_italic' => __('event.wizard.md_italic'),
             'md_list' => __('event.wizard.md_list'),
@@ -45,6 +47,8 @@
             'format_online' => __('event.wizard.schedule.format_online'),
             'format_hybrid' => __('event.wizard.schedule.format_hybrid'),
             'badge_skp' => __('event.wizard.preview.badge_skp'),
+            'badge_audience_umb' => __('event.wizard.preview.badge_audience_umb'),
+            'badge_audience_restricted' => __('event.wizard.preview.badge_audience_restricted'),
         ];
     @endphp
 

@@ -194,3 +194,17 @@ it('groups study programmes by faculty', function () {
         ->assertSee('Fakultas Teknik')
         ->assertSee('Teknik Sipil');
 });
+
+it('states the publish rules the server will enforce', function () {
+    [$user] = organizerWithOrganization();
+
+    $this->withoutVite();
+
+    $this->actingAs($user)->get('/panitia/acara/buat')
+        ->assertOk()
+        ->assertSee('Wajib 30–10.000 karakter saat publikasi.')
+        ->assertSee('Host harus chat.whatsapp.com.')
+        ->assertSee('Durasi acara maksimal 14 hari sejak waktu mulai.', false)
+        ->assertSee('Alamat halaman minimal 3 karakter', false)
+        ->assertSee('Mahasiswa UMB', false);
+});

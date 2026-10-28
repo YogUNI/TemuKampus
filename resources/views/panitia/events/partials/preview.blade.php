@@ -45,6 +45,12 @@
 
     <div class="mt-3 flex flex-wrap gap-1.5 border-t border-ink-100 pt-3">
         <span class="inline-flex items-center rounded-badge border border-ink-900 bg-surface px-2 py-0.5 text-xs font-medium text-ink-900" x-text="previewFormat"></span>
+        <span
+            class="inline-flex items-center rounded-badge border border-ink-900 bg-surface px-2 py-0.5 text-xs font-medium text-ink-900"
+            x-show="previewAudience"
+            x-cloak
+            x-text="previewAudience"
+        ></span>
         <span class="inline-flex items-center rounded-badge border border-ink-500 bg-surface px-2 py-0.5 text-xs font-medium text-ink-600" x-text="previewQuota"></span>
         <span
             class="inline-flex items-center rounded-badge bg-cobalt-500 px-2 py-0.5 text-xs font-medium text-white"

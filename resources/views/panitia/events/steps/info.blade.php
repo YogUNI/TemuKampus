@@ -9,6 +9,7 @@
         </p>
         <ul class="mt-1 list-disc space-y-0.5 pl-5">
             <li x-show="errorFor('title')" x-text="errorFor('title')"></li>
+            <li x-show="errorFor('slug')" x-text="errorFor('slug')"></li>
             <li x-show="errorFor('category')" x-text="errorFor('category')"></li>
         </ul>
     </div>
