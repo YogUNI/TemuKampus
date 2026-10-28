@@ -45,7 +45,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [ ] | 2.4 | Factory + state | DB-Rules D | | | |
 | [ ] | 2.5 | Seeder referensi + superadmin + demo | DB-Rules D | | | |
 | [x] | 2.6 | Konfigurasi aplikasi (strict, disk `proofs`, config temukampus) | Arch §16 | Y | `main` | – |
-| [ ] | 2.7 | Bahasa Indonesia (validasi, auth, domain) | Msg §1–3 | | | |
+| [x] | 2.7 | Bahasa Indonesia (validasi, auth, domain) | Msg §1–3 | Y | `main` | – |
 | [ ] | 2.8 | Design token + komponen dasar + `/_dev/komponen` | Design §13,7 | | | |
 | [ ] | 2.9 | `migrate:fresh --seed` hijau + test relasi | – | | | |
 
