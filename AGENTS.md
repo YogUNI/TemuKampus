@@ -56,6 +56,12 @@ Verify every Laravel 13 / package API with the Laravel Boost docs tool or offici
 - No hard-coded hex values in views. No default-Tailwind look, no purple gradients, no emoji as UI icons (one icon set only: Lucide via `<x-icon>`), no identical rounded cards everywhere, no ALL-CAPS eyebrow labels, no auto-appended arrows.
 - Mobile-first: event links are opened from WhatsApp on phones. Every page needs loading, empty and error states, visible keyboard focus, and AA contrast.
 
+## Laravel Boost (agent context)
+- Run `php artisan boost:install` once per laptop after clone. It writes `.agents/skills/` + `.agents/mcp_config.json` (both git-ignored) and reads the committed `boost.json`.
+- `boost.json` keeps **guidelines off on purpose**: the generated Boost guidelines block is ~8.5k chars and would push this file past the 12.000-char Antigravity limit. Laravel conventions come from the `.agents/skills/` skills on demand instead.
+- Set `BOOST_PHP_EXECUTABLE_PATH` in `.env` to the absolute PHP 8.5.12 binary, otherwise the MCP server runs the older `php` found on PATH.
+- Never let a tool overwrite the TemuKampus rules below: Boost only rewrites its own `<laravel-boost-guidelines>` block, and we do not install that block.
+
 ## Git rules (see CONTRIBUTING.md)
 - **Yoga (maintainer) works directly on `main`**: implement the sub-step, commit with a conventional message, and push to `main` in the same turn. The agent working on Yoga's behalf runs the `git commit` **and** `git push` commands; Yoga no longer pushes by hand.
 - **Haikal and Lukman never commit or push to `main`.** They work on `feat|fix|docs|test|chore/<owner>/<step>-<slug>` (owner = haikal | lukman) and open a PR. An agent acting for them must stay on that branch and must **not** run `git push` — only Yoga merges.

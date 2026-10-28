@@ -18,7 +18,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [ ] | 0.3 | `.env`, DB, locale `id`, zona waktu | Arch §16 | Y | `main` | – |
 | [ ] | 0.4 | Git init, GitHub, undang H & L, proteksi `main` (Ruleset/hook) | CONTRIBUTING §6 | Y | `main` | – |
 | [x] | 0.5 | Paket dev (Boost, Larastan, Debugbar), Pest | Plan 0.5 | Y | `main` | – |
-| [ ] | 0.6 | Laravel Boost + MCP Antigravity (opsional) | Plan 0.6 | Y | `chore/yoga/boost` | – |
+| [x] | 0.6 | Laravel Boost + MCP Antigravity (opsional) | Plan 0.6 | Y | `main` | – |
 | [ ] | 0.7 | Masukkan `AGENTS.md`, `docs/`, `CONTRIBUTING.md`, template PR, CODEOWNERS | Plan 0.7 | Y | `main` | – |
 | [ ] | 0.8 | Baseline frontend: Vite, Tailwind v4, Alpine, font | Plan 0.8 | H/L | `chore/<x>/frontend-baseline` | – |
 | [ ] | 0.9 | Pint, Larastan, Pest contoh, (opsional) GitHub Actions | Plan 0.9 | Y | `chore/yoga/quality-gates` | – |
