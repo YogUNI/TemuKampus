@@ -52,7 +52,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 ## Fase 3 — Enam halaman UTS (P4) 🏁
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |
 |---|---|---|---|---|---|---|
-| [ ] | 3.1 | Layout app/panel/auth + navigasi + tab bar mobile | Design §5 | | | |
+| [x] | 3.1 | Layout app/panel/auth + navigasi + tab bar mobile | Design §5 | Y | `main` | – |
 | [ ] | 3.2 | Komponen halaman (event-card, ticket, stepper, table, tabs) | Design §7 | | | |
 | [ ] | 3.3a | Beranda | F-15, Design 6.1 | | | |
 | [ ] | 3.3b | Detail event | F-17, Design 6.2 | | | |

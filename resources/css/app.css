@@ -34,6 +34,9 @@
 
     /* Ink (netral dingin) */
     --color-paper: #f4f6fb;
+    /* DESIGN §2: permukaan kartu/form/tiket. Wajib ada karena komponen 2.8
+       memakai `bg-surface`; tanpa token ini utilitasnya tidak tergenerate. */
+    --color-surface: #ffffff;
     --color-ink-100: #e9ecf4;
     --color-ink-200: #d5d9e6;
     --color-ink-300: #b3b9cc;

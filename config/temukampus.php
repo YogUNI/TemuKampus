@@ -12,6 +12,12 @@ return [
     |
     */
 
+    /*
+    | Cobalt-500 (DESIGN §2). Dipakai untuk <meta name="theme-color">, karena
+    | atribut HTML tidak bisa memakai variabel CSS.
+    */
+    'brand_color' => '#2447f5',
+
     'proof_retention_days' => (int) env('PROOF_RETENTION_DAYS', 90),
 
     'max_proof_kb' => 4096,

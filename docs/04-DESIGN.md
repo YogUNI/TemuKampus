@@ -395,6 +395,7 @@ Galat tidak meminta maaf berlebihan dan selalu menjelaskan cara memperbaiki. For
 
   /* Ink (netral dingin) */
   --color-paper:   #F4F6FB;
+  --color-surface: #FFFFFF;
   --color-ink-100: #E9ECF4;
   --color-ink-200: #D5D9E6;
   --color-ink-300: #B3B9CC;
