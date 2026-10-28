@@ -30,7 +30,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 |---|---|---|---|---|---|---|
 | [ ] | 1.1 | P1 Tema, tujuan, fungsi utama | PRD §1,4,7 | | `docs/<x>/p1-tema` | |
 | [ ] | 1.2 | P2 Diagram use case | Arch §9 | | `docs/<x>/p2-usecase` | |
-| [ ] | 1.3 | P3 ERD final + **sign-off bertiga** + tag `erd-v1` | Arch §5, DB-Rules | | `docs/<x>/p3-erd` | |
+| [x] | 1.3 | P3 ERD final + **sign-off bertiga** + tag `erd-v1` | Arch §5, DB-Rules | Y | `main` | tag `erd-v1` |
 | [ ] | 1.4 | Kerangka laporan | – | | `docs/<x>/laporan` | |
 
 ## Fase 2 — Fondasi data & UI (P5) 🏁
