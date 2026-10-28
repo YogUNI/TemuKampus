@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\RegistrationStatus;
+use App\Http\Controllers\Panitia\EventController as PanitiaEventController;
 use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\TicketController;
@@ -48,6 +49,12 @@ if (! class_exists(Fortify::class)) {
 Route::middleware('auth')->group(function () {
     Route::get('/tiket', [TicketController::class, 'index'])->name('tickets.index');
     Route::get('/tiket/{code}', [TicketController::class, 'show'])->name('tickets.show');
+
+    /*
+    | Wizard event (sub-step 3.3e, F-10). Penyimpanan & POST menyusul di 6.3;
+    | pemeriksaan keanggotaan organisasi sudah diterapkan di controller.
+    */
+    Route::get('/panitia/acara/buat', [PanitiaEventController::class, 'create'])->name('panitia.events.create');
 });
 
 /*

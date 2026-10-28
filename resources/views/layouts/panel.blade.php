@@ -17,7 +17,7 @@
         ]
         : [
             ['label' => 'Ringkasan', 'href' => url('/panitia'), 'icon' => 'gauge', 'active' => request()->is('panitia')],
-            ['label' => 'Acara saya', 'href' => url('/panitia/acara'), 'icon' => 'calendar', 'active' => request()->is('panitia/acara', 'panitia/acara/*')],
+            ['label' => 'Acara saya', 'href' => url('/panitia/acara'), 'icon' => 'calendar', 'active' => request()->is('panitia/acara') || (request()->is('panitia/acara/*') && ! request()->is('panitia/acara/buat'))],
             ['label' => 'Buat acara', 'href' => url('/panitia/acara/buat'), 'icon' => 'plus', 'active' => request()->is('panitia/acara/buat')],
             ['label' => 'Verifikasi pembayaran', 'href' => url('/panitia/verifikasi'), 'icon' => 'clipboard-check', 'active' => request()->is('panitia/verifikasi*')],
         ];

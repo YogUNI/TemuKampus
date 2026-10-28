@@ -167,6 +167,413 @@ document.addEventListener('alpine:init', () => {
                 : (messages.unknown ?? '');
         },
     }));
+    /*
+     * Wizard event panitia (F-10): empat langkah dalam satu halaman, validasi
+     * klien ringan per langkah, pratinjau kartu hidup, dan peringatan
+     * meninggalkan halaman dengan perubahan belum disimpan.
+     */
+    Alpine.data('eventWizard', (initial = {}, i18n = {}) => ({
+        step: 0,
+        dirty: false,
+        errors: {},
+        form: {
+            title: '',
+            slug: '',
+            slugTouched: false,
+            category: '',
+            summary: '',
+            description: '',
+            posterUrl: null,
+            posterName: '',
+            format: 'offline',
+            location_name: '',
+            location_address: '',
+            online_url: '',
+            start_at: '',
+            end_at: '',
+            registration_open_at: '',
+            registration_close_at: '',
+            audience: 'umb_only',
+            faculties: [],
+            programs: [],
+            cohort_min: '',
+            cohort_max: '',
+            quota: '',
+            skp_points: '',
+            certificate_provided: false,
+            wa_group_link: '',
+            is_paid: false,
+            price: '',
+            use_unique_code: true,
+            payment_bank_name: '',
+            payment_account_number: '',
+            payment_account_name: '',
+            payment_instructions: '',
+            qrisName: '',
+            ...initial,
+        },
+
+        init() {
+            this.$watch('form', () => {
+                this.dirty = true;
+            }, { deep: true });
+
+            window.addEventListener('beforeunload', this.warnBeforeLeaving);
+        },
+
+        destroy() {
+            window.removeEventListener('beforeunload', this.warnBeforeLeaving);
+        },
+
+        warnBeforeLeaving(event) {
+            if (this.dirty) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
+        },
+
+        /* ---------------- Navigasi langkah ---------------- */
+
+        get steps() {
+            return i18n.steps ?? ['Info', 'Waktu & tempat', 'Peserta & kuota', 'Pembayaran'];
+        },
+
+        goTo(index) {
+            if (index >= 0 && index <= 3) {
+                this.step = index;
+            }
+        },
+
+        next() {
+            if (this.validateStep(this.step)) {
+                this.goTo(this.step + 1);
+            }
+        },
+
+        back() {
+            this.goTo(this.step - 1);
+        },
+
+        stepHasError(index) {
+            return Object.keys(this.errors).some((key) => key.startsWith('s' + index + '.'));
+        },
+
+        /* ---------------- Validasi klien ringan ---------------- */
+
+        validateStep(index) {
+            this.clearStepErrors(index);
+            const f = this.form;
+            const fail = (field, message) => {
+                this.errors['s' + index + '.' + field] = message;
+            };
+
+            if (index === 0) {
+                if (f.title.trim().length < 5) {
+                    fail('title', i18n.title_rule);
+                }
+                if (!f.category) {
+                    fail('category', i18n.required);
+                }
+            }
+
+            if (index === 1) {
+                if (f.format !== 'online' && !f.location_name.trim()) {
+                    fail('location_name', i18n.required);
+                }
+                if (f.format !== 'offline' && !/^https:\/\/\S+/.test(f.online_url)) {
+                    fail('online_url', i18n.online_rule);
+                }
+                if (!f.start_at) {
+                    fail('start_at', i18n.required);
+                }
+                if (!f.end_at) {
+                    fail('end_at', i18n.required);
+                } else if (f.start_at && new Date(f.end_at) <= new Date(f.start_at)) {
+                    fail('end_at', i18n.end_rule);
+                }
+            }
+
+            if (index === 2) {
+                if (f.audience === 'restricted' && !this.hasEligibilityTarget) {
+                    fail('audience', i18n.restricted_rule);
+                }
+                if (f.cohort_min && f.cohort_max && Number(f.cohort_min) > Number(f.cohort_max)) {
+                    fail('cohort', i18n.cohort_rule);
+                }
+            }
+
+            if (index === 3 && f.is_paid) {
+                if (!Number(f.price)) {
+                    fail('price', i18n.required);
+                }
+                if (!f.payment_bank_name.trim()) {
+                    fail('payment_bank_name', i18n.required);
+                }
+                if (!f.payment_account_number.trim()) {
+                    fail('payment_account_number', i18n.required);
+                }
+                if (!f.payment_account_name.trim()) {
+                    fail('payment_account_name', i18n.required);
+                }
+            }
+
+            return !this.stepHasError(index);
+        },
+
+        clearStepErrors(index) {
+            Object.keys(this.errors)
+                .filter((key) => key.startsWith('s' + index + '.'))
+                .forEach((key) => delete this.errors[key]);
+        },
+
+        errorFor(field) {
+            return this.errors['s' + this.step + '.' + field] ?? null;
+        },
+
+        /* ---------------- Slug otomatis ---------------- */
+
+        get slug() {
+            return this.form.slugTouched ? this.form.slug : this.slugify(this.form.title);
+        },
+
+        slugify(value) {
+            return String(value)
+                .toLowerCase()
+                .normalize('NFKD')
+                .replace(/[^a-z0-9\s-]/g, '')
+                .trim()
+                .replace(/\s+/g, '-')
+                .replace(/-+/g, '-')
+                .slice(0, 80);
+        },
+
+        /* ---------------- Markdown ---------------- */
+
+        insertMarkdown(kind) {
+            const area = this.$refs.description;
+            if (!area) {
+                return;
+            }
+
+            const start = area.selectionStart;
+            const end = area.selectionEnd;
+            const selected = area.value.slice(start, end);
+            const wraps = {
+                bold: ['**', '**', i18n.md_bold],
+                italic: ['*', '*', i18n.md_italic],
+                list: ['- ', '', i18n.md_list],
+                link: ['[', '](https://)', i18n.md_link],
+            }[kind];
+
+            if (!wraps) {
+                return;
+            }
+
+            const [before, after, fallback] = wraps;
+            const text = selected || fallback;
+            const inserted = before + text + after;
+
+            this.form.description = area.value.slice(0, start) + inserted + area.value.slice(end);
+            this.$nextTick(() => {
+                area.focus();
+                area.setSelectionRange(start + before.length, start + before.length + text.length);
+            });
+        },
+
+        get descriptionHtml() {
+            const text = this.form.description.trim();
+            if (!text) {
+                return '';
+            }
+
+            const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+            })[char]);
+
+            // Pratinjau ringan: cukup untuk tebal, miring, tautan, daftar, dan judul.
+            // Render final di server tetap memakai Str::markdown (CommonMark penuh).
+            const inline = (raw) => escape(raw)
+                .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+                .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>')
+                .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" rel="noopener noreferrer" target="_blank">$1</a>');
+
+            return text
+                .split(/\n{2,}/)
+                .map((block) => {
+                    const lines = block.split('\n').filter((line) => line.trim() !== '');
+
+                    const heading = /^(#{1,3})\s+(.+)$/.exec(lines[0] ?? '');
+                    if (heading && lines.length === 1) {
+                        const tag = heading[1].length >= 3 ? 'h3' : 'h2';
+                        return '<' + tag + '>' + inline(heading[2]) + '</' + tag + '>';
+                    }
+
+                    if (lines.length && lines.every((line) => /^\s*[-*]\s+/.test(line))) {
+                        const items = lines.map((line) => '<li>' + inline(line.replace(/^\s*[-*]\s+/, '')) + '</li>');
+                        return '<ul>' + items.join('') + '</ul>';
+                    }
+
+                    return '<p>' + inline(block).replace(/\n/g, '<br>') + '</p>';
+                })
+                .join('');
+        },
+
+        /* ---------------- Poster (pratinjau lokal) ---------------- */
+
+        pickPoster(event) {
+            const file = event.target.files?.[0];
+            if (!file) {
+                return;
+            }
+
+            if (this.form.posterUrl) {
+                URL.revokeObjectURL(this.form.posterUrl);
+            }
+
+            this.form.posterUrl = URL.createObjectURL(file);
+            this.form.posterName = file.name;
+        },
+
+        removePoster() {
+            if (this.form.posterUrl) {
+                URL.revokeObjectURL(this.form.posterUrl);
+            }
+            this.form.posterUrl = null;
+            this.form.posterName = '';
+            if (this.$refs.poster) {
+                this.$refs.poster.value = '';
+            }
+        },
+
+        /* ---------------- Syarat peserta ---------------- */
+
+        get hasEligibilityTarget() {
+            const f = this.form;
+            return f.faculties.length > 0 || f.programs.length > 0 || Boolean(f.cohort_min || f.cohort_max);
+        },
+
+        get cohortLabel() {
+            const min = this.form.cohort_min;
+            const max = this.form.cohort_max;
+
+            if (!min && !max) {
+                return null;
+            }
+            if (min && max) {
+                return Number(min) === Number(max)
+                    ? i18n.cohort_single.replace(':year', min)
+                    : i18n.cohort_between.replace(':from', min).replace(':to', max);
+            }
+
+            return min
+                ? i18n.cohort_from.replace(':year', min)
+                : i18n.cohort_until.replace(':year', max);
+        },
+
+        get eligibilitySummary() {
+            const f = this.form;
+
+            if (f.audience === 'public') {
+                return i18n.summary_public;
+            }
+            if (f.audience === 'umb_only') {
+                return i18n.summary_umb;
+            }
+
+            const targets = [...f.programs, ...f.faculties];
+            const parts = [];
+
+            if (targets.length) {
+                parts.push(targets.join(', '));
+            }
+            if (this.cohortLabel) {
+                parts.push(this.cohortLabel);
+            }
+
+            return parts.length ? i18n.summary_restricted.replace(':targets', parts.join(', ')) : i18n.summary_empty;
+        },
+
+        /* ---------------- Pratinjau kartu ---------------- */
+
+        get previewTitle() {
+            return this.form.title.trim() || i18n.empty_title;
+        },
+
+        get previewDate() {
+            const value = this.form.start_at;
+            if (!value) {
+                return i18n.empty_date;
+            }
+
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) {
+                return i18n.empty_date;
+            }
+
+            return new Intl.DateTimeFormat('id-ID', {
+                weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+            }).format(date);
+        },
+
+        get previewTime() {
+            const value = this.form.start_at;
+            if (!value) {
+                return '';
+            }
+
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) {
+                return '';
+            }
+
+            return new Intl.DateTimeFormat('id-ID', {
+                hour: '2-digit', minute: '2-digit', hour12: false,
+            }).format(date).replace(':', '.') + ' WIB';
+        },
+
+        get previewPlace() {
+            const f = this.form;
+
+            if (f.format === 'online') {
+                return i18n.format_online;
+            }
+
+            return f.location_name.trim() || i18n.empty_place;
+        },
+
+        get previewPrice() {
+            if (!this.form.is_paid) {
+                return i18n.badge_free;
+            }
+
+            const price = Number(this.form.price) || 0;
+            return 'Rp ' + new Intl.NumberFormat('id-ID').format(price);
+        },
+
+        get previewFormat() {
+            return i18n['format_' + this.form.format] ?? '';
+        },
+
+        get previewSkp() {
+            const points = Number(this.form.skp_points);
+            return points > 0 ? String(i18n.badge_skp ?? 'SKP :points').replace(':points', points) : '';
+        },
+
+        get previewQuota() {
+            const quota = Number(this.form.quota);
+            return quota > 0 ? i18n.badge_quota.replace(':count', quota) : i18n.badge_no_quota;
+        },
+
+        get previewInitials() {
+            const source = this.form.title.trim() || 'TK';
+            return source
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((word) => word[0])
+                .join('')
+                .toUpperCase();
+        },
+    }));
 });
 
 window.Alpine = Alpine;
