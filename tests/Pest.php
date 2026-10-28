@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /*
@@ -98,5 +99,20 @@ function insertEvent(string $slug, array $attributes = []): int
         'title' => 'Seminar Nasional',
         'slug' => $slug,
         'format' => 'offline',
+    ], $attributes));
+}
+
+/**
+ * @param  array<string, mixed>  $attributes
+ */
+function insertRegistration(int $eventId, int $userId, array $attributes = []): int
+{
+    return DB::table('registrations')->insertGetId(array_merge([
+        'event_id' => $eventId,
+        'user_id' => $userId,
+        'ticket_code' => 'TK-'.strtoupper(Str::random(6)),
+        'status' => 'confirmed',
+        'amount_due' => 0,
+        'consent_at' => now(),
     ], $attributes));
 }

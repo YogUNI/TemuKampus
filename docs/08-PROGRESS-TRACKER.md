@@ -40,7 +40,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 2.2a | Migration referensi (faculties, study_programs, categories) | Arch §5.2 | Y | `main` | – |
 | [x] | 2.2b | Migration users (ubah), organizations, members, applications | Arch §5.2 | Y | `main` | – |
 | [x] | 2.2c | Migration events + pivot + form fields | Arch §5.2 | Y | `main` | – |
-| [ ] | 2.2d | Migration registrations + status logs + moderation logs | Arch §5.2 | | | |
+| [x] | 2.2d | Migration registrations + status logs + moderation logs | Arch §5.2 | Y | `main` | – |
 | [ ] | 2.3 | Model: relasi, casts, fillable, scope | Arch §4 | | | |
 | [ ] | 2.4 | Factory + state | DB-Rules D | | | |
 | [ ] | 2.5 | Seeder referensi + superadmin + demo | DB-Rules D | | | |

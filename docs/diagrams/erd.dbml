@@ -321,7 +321,7 @@ Table registration_status_logs {
   to_status varchar(30) [not null, note: 'sengaja varchar (arsip), bukan enum']
   actor_id bigint [null, note: 'FK → users, set null; null = sistem']
   note text [null]
-  created_at timestamp [not null, note: 'append-only, tanpa updated_at']
+  created_at timestamp [not null, note: 'append-only, tanpa updated_at; default CURRENT_TIMESTAMP']
 }
 
 Table moderation_logs {
@@ -329,10 +329,14 @@ Table moderation_logs {
   actor_id bigint [not null, note: 'FK → users, restrict']
   action varchar(50) [not null, note: 'event.hide, user.suspend, nim.correct, ...']
   target_type varchar(50) [not null]
-  target_id bigint [not null]
+  target_id bigint [not null, note: 'polimorfik, tanpa FK']
   reason text [null]
   meta json [null]
-  created_at timestamp [not null, note: 'append-only, tanpa updated_at']
+  created_at timestamp [not null, note: 'append-only, tanpa updated_at; default CURRENT_TIMESTAMP']
+
+  indexes {
+    (target_type, target_id) [name: 'moderation_logs_target_type_target_id_index']
+  }
 
   Note: 'target_type + target_id polimorfik TANPA foreign key (satu log menunjuk banyak tabel); validitas target dijaga di Action.'
 }

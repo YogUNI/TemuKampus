@@ -435,10 +435,10 @@ PK komposit `(event_id, faculty_id)` / `(event_id, study_program_id)`; FK cascad
 Daftar ulang setelah `cancelled` **memakai baris yang sama** (status diubah), bukan baris baru — konsekuensi `unique(event_id, user_id)`; riwayat tetap tersimpan di `registration_status_logs`.
 
 #### `registration_status_logs`
-`registration_id` FK cascade · `from_status` varchar(30) null · `to_status` varchar(30) · `actor_id` FK null · `note` text null · `created_at` saja (append-only). Sengaja **varchar, bukan enum**: log adalah arsip, perubahan enum di masa depan tidak boleh membuat baris lama tidak valid.
+`registration_id` FK cascade · `from_status` varchar(30) null · `to_status` varchar(30) · `actor_id` FK null · `note` text null · `created_at` saja (append-only, default `CURRENT_TIMESTAMP`). Sengaja **varchar, bukan enum**: log adalah arsip, perubahan enum di masa depan tidak boleh membuat baris lama tidak valid.
 
 #### `moderation_logs`
-`actor_id` FK · `action` varchar(50) (`event.hide`, `event.unhide`, `user.suspend`, `user.unsuspend`, `org.suspend`, `nim.correct`, `application.approve`, ...) · `target_type` varchar(50) · `target_id` bigint · `reason` text null · `meta` json null · `created_at` saja. `target_type`/`target_id` sengaja **polimorfik tanpa foreign key** (satu log menunjuk banyak tabel); validitas target dijaga di Action.
+`actor_id` FK · `action` varchar(50) (`event.hide`, `event.unhide`, `user.suspend`, `user.unsuspend`, `org.suspend`, `nim.correct`, `application.approve`, ...) · `target_type` varchar(50) · `target_id` bigint unsigned · `reason` text null · `meta` json null · `created_at` saja (default `CURRENT_TIMESTAMP`) · index `(target_type, target_id)`. `target_type`/`target_id` sengaja **polimorfik tanpa foreign key** (satu log menunjuk banyak tabel); validitas target dijaga di Action.
 
 ### 5.3 Data awal (seeder)
 | Seeder | Isi |
