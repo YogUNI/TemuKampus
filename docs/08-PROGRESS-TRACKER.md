@@ -47,7 +47,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 2.6 | Konfigurasi aplikasi (strict, disk `proofs`, config temukampus) | Arch §16 | Y | `main` | – |
 | [x] | 2.7 | Bahasa Indonesia (validasi, auth, domain) | Msg §1–3 | Y | `main` | – |
 | [x] | 2.8 | Design token + komponen dasar + `/_dev/komponen` | Design §13,7 | Y | `main` | – |
-| [ ] | 2.9 | `migrate:fresh --seed` hijau + test relasi | – | | | |
+| [x] | 2.9 | `migrate:fresh --seed` hijau + test relasi | – | Y | `main` | – |
 
 ## Fase 3 — Enam halaman UTS (P4) 🏁
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |
