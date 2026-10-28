@@ -82,8 +82,8 @@ temukampus/
 │  │  ├─ Registrations/           # RegisterToEvent, CancelRegistration, ResubmitProof, ApproveRegistration, RequestRevision, RejectRegistration, CheckInRegistration
 │  │  └─ Moderation/              # HideEvent, UnhideEvent, SuspendUser, UnsuspendUser, CorrectNim
 │  ├─ Console/Commands/           # PurgeExpiredProofs, PruneUnverifiedUsers
-│  ├─ Enums/                      # Role, AccountType, UserStatus, OrganizationType, OrganizationRole, ApplicationStatus,
-│  │                              # EventStatus, EventFormat, Audience, RegistrationStatus
+│  ├─ Enums/                      # Role, AccountType, UserStatus, OrganizationType, OrganizationStatus, OrganizationRole,
+│  │                              # ApplicationStatus, EventStatus, EventFormat, Audience, RegistrationStatus
 │  ├─ Exceptions/                 # RegistrationException (kode + pesan Indonesia)
 │  ├─ Http/
 │  │  ├─ Controllers/{Public,Participant,Organizer,Admin}/
@@ -295,7 +295,7 @@ erDiagram
         bigint target_id
     }
 ```
-Tabel pivot `event_faculties(event_id, faculty_id)` dan `event_study_programs(event_id, study_program_id)` memakai primary key komposit. Tabel bawaan Laravel yang tetap dipakai: `password_reset_tokens`, `sessions`, `cache`, `jobs`, `job_batches`, `failed_jobs`; `notifications` ditambahkan di v1.5.
+Tabel pivot `event_faculties(event_id, faculty_id)` dan `event_study_programs(event_id, study_program_id)` memakai primary key komposit. Tabel bawaan Laravel yang tetap dipakai: `password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`; `notifications` ditambahkan di v1.5.
 
 ### 5.2 Kamus data
 
@@ -341,7 +341,7 @@ Fakultas pengguna = `studyProgram->faculty` (tidak disimpan ulang).
 | description | text null | |
 | instagram | varchar(60) null | |
 | contact_email | varchar(150) null | |
-| status | varchar(20) | `active`/`suspended`; default active |
+| status | varchar(20) | enum OrganizationStatus: `active`/`suspended`; default active |
 
 #### `organization_members`
 `organization_id` FK cascade · `user_id` FK cascade · `role` varchar(20) (`owner`/`staff`) · **unique(organization_id, user_id)**
@@ -352,7 +352,7 @@ Fakultas pengguna = `studyProgram->faculty` (tidak disimpan ulang).
 | user_id | FK cascade | |
 | organization_id | FK null | diisi bila bergabung ke organisasi yang ada |
 | proposed_org_name | varchar(150) null | bila organisasi baru |
-| proposed_org_type | varchar(30) null | |
+| proposed_org_type | enum OrganizationType null | |
 | reason | text | wajib |
 | status | varchar(20) | `pending`/`approved`/`rejected`; index (user_id,status) |
 | reviewed_by | FK users null | |
@@ -404,7 +404,7 @@ Constraint "satu pending per user" ditegakkan di Action dengan mengunci baris us
 Index: `(status, start_at)`, `organization_id`, `category_id`, `hidden_at`, `skp_points`, `slug` (unique), fulltext opsional `(title, summary)`.
 
 #### `event_faculties` / `event_study_programs`
-PK komposit `(event_id, faculty_id)` / `(event_id, study_program_id)`; FK cascade.
+PK komposit `(event_id, faculty_id)` / `(event_id, study_program_id)`; FK cascade. **Tanpa** `created_at`/`updated_at`: pivot murni penghubung, tidak ada yang membacanya.
 
 #### `event_form_fields` (v1.5)
 `event_id` FK cascade · `key` varchar(60) (unique per event) · `label` varchar(160) · `type` varchar(20) (`text`,`textarea`,`select`,`radio`,`checkbox`,`number`) · `options` json null · `is_required` bool · `help_text` varchar(255) null · `sort_order` smallint
@@ -425,18 +425,20 @@ PK komposit `(event_id, faculty_id)` / `(event_id, study_program_id)`; FK cascad
 | verified_by | FK users null | |
 | verified_at | timestamp null | |
 | answers | json null | v1.5 |
-| consent_at | timestamp | persetujuan data |
+| consent_at | timestamp | persetujuan data; wajib untuk **semua** pendaftaran, termasuk event gratis |
 | checked_in_at | timestamp null | |
 | checked_in_by | FK users null | |
 | cancelled_at | timestamp null | |
 
-**unique(event_id, user_id)** · index `ticket_code`.
+**unique(event_id, user_id)** · index `ticket_code` (unik **global**, bukan per event — kode dipakai mencari tiket tanpa tahu event-nya) · `deleted_at` pada `events` tidak menghapus pendaftaran (FK `restrict`).
+
+Daftar ulang setelah `cancelled` **memakai baris yang sama** (status diubah), bukan baris baru — konsekuensi `unique(event_id, user_id)`; riwayat tetap tersimpan di `registration_status_logs`.
 
 #### `registration_status_logs`
-`registration_id` FK cascade · `from_status` null · `to_status` · `actor_id` FK null · `note` text null · `created_at` saja (append-only).
+`registration_id` FK cascade · `from_status` varchar(30) null · `to_status` varchar(30) · `actor_id` FK null · `note` text null · `created_at` saja (append-only). Sengaja **varchar, bukan enum**: log adalah arsip, perubahan enum di masa depan tidak boleh membuat baris lama tidak valid.
 
 #### `moderation_logs`
-`actor_id` FK · `action` varchar(50) (`event.hide`, `event.unhide`, `user.suspend`, `user.unsuspend`, `org.suspend`, `nim.correct`, `application.approve`, ...) · `target_type` varchar(50) · `target_id` bigint · `reason` text null · `meta` json null · `created_at` saja.
+`actor_id` FK · `action` varchar(50) (`event.hide`, `event.unhide`, `user.suspend`, `user.unsuspend`, `org.suspend`, `nim.correct`, `application.approve`, ...) · `target_type` varchar(50) · `target_id` bigint · `reason` text null · `meta` json null · `created_at` saja. `target_type`/`target_id` sengaja **polimorfik tanpa foreign key** (satu log menunjuk banyak tabel); validitas target dijaga di Action.
 
 ### 5.3 Data awal (seeder)
 | Seeder | Isi |
@@ -478,7 +480,7 @@ Matriks transisi yang **diizinkan** (selain itu → exception):
 | cancelled | ✔ (berbayar) | – | ✔ (gratis) | – | – |
 | rejected | – | – | – | – | – |
 
-`Registration::active()` = {pending_verification, needs_revision, confirmed}. Setiap transisi menulis satu baris `registration_status_logs`.
+`Registration::active()` = {pending_verification, needs_revision, confirmed}. Setiap transisi menulis satu baris `registration_status_logs`. Daftar ulang dari `cancelled` **mengubah baris `registrations` yang sama** (bukan membuat baris baru) karena ada `unique(event_id, user_id)`.
 
 ### 6.2 Event (`events.status`) + lapisan moderasi
 ```mermaid

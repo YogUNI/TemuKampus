@@ -6,6 +6,7 @@ use App\Enums\Audience;
 use App\Enums\EventFormat;
 use App\Enums\EventStatus;
 use App\Enums\OrganizationRole;
+use App\Enums\OrganizationStatus;
 use App\Enums\OrganizationType;
 use App\Enums\RegistrationStatus;
 use App\Enums\Role;
@@ -40,6 +41,9 @@ function enumLabels(): array
 
         [OrganizationRole::Owner, 'Pemilik'],
         [OrganizationRole::Staff, 'Staf'],
+
+        [OrganizationStatus::Active, 'Aktif'],
+        [OrganizationStatus::Suspended, 'Ditangguhkan'],
 
         [ApplicationStatus::Pending, 'Menunggu'],
         [ApplicationStatus::Approved, 'Disetujui'],
@@ -76,6 +80,7 @@ it('has a label test for every case of every enum', function () {
         UserStatus::class,
         OrganizationType::class,
         OrganizationRole::class,
+        OrganizationStatus::class,
         ApplicationStatus::class,
         EventStatus::class,
         EventFormat::class,

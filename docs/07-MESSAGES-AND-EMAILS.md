@@ -134,6 +134,7 @@ Aturan: tidak ada lampiran; tidak memuat nomor rekening kecuali M3 (nominal tepa
 | AccountType | umb → Mahasiswa UMB; external → Peserta luar UMB |
 | UserStatus | active → Aktif; suspended → Ditangguhkan |
 | OrganizationType | bem_universitas → BEM Universitas; dpm → DPM; bem_fakultas → BEM Fakultas; hima → Himpunan Mahasiswa; ukm → UKM; ukk → UKK; kampus → Kampus; lainnya → Lainnya |
+| OrganizationStatus | active → Aktif; suspended → Ditangguhkan |
 | OrganizationRole | owner → Pemilik; staff → Staf |
 | ApplicationStatus | pending → Menunggu; approved → Disetujui; rejected → Ditolak |
 | EventStatus | draft → Draf; published → Terbit; cancelled → Dibatalkan |

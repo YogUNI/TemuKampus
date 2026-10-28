@@ -6,7 +6,7 @@ Tujuan: semua anggota membaca ERD yang sama, menandai kolom yang belum jelas, la
 
 | Berkas | Isi |
 |---|---|
-| `docs/diagrams/erd.dbml` | Definisi lengkap 14 tabel domain + 6 tabel bawaan Laravel, relasi, aksi hapus, indeks |
+| `docs/diagrams/erd.dbml` | Definisi lengkap 14 tabel domain + 7 tabel bawaan Laravel, relasi, aksi hapus, indeks |
 | `docs/02-ARCHITECTURE.md` §5.1 | Diagram relasi (Mermaid) |
 | `docs/02-ARCHITECTURE.md` §5.2 | Kamus data (sumber kebenaran tipe & nullability) |
 
@@ -16,7 +16,7 @@ Validasi ulang DBML setiap kali diubah:
 
 ```powershell
 npx -p @dbml/cli dbml2sql docs\diagrams\erd.dbml --mysql > $env:TEMP\erd.sql
-# harus keluar tanpa error, menghasilkan 20 CREATE TABLE dan 26 FOREIGN KEY
+# harus keluar tanpa error, menghasilkan 21 CREATE TABLE dan 26 FOREIGN KEY
 ```
 
 ## 2. Cara menandai (30 menit)
@@ -41,21 +41,23 @@ Buka `erd.dbml` di dbdiagram.io. Untuk **setiap tabel**, tulis di kolom nama And
 | 13 | `registration_status_logs` | 7 | | | |
 | 14 | `moderation_logs` | 8 | | | |
 
-## 3. Pertanyaan terbuka yang harus diputuskan di rapat
+## 3. Keputusan (disetujui 28 Okt 2026)
 
-Ditandai saat menyusun DBML; dokumen belum menjawabnya secara eksplisit.
+Sebelas pertanyaan yang muncul saat menyusun DBML sudah diputuskan dan **dokumen + DBML sudah diperbarui**. Tidak ada lagi yang menggantung.
 
-1. **`organizations.status`** hanya `varchar(20)` `active`/`suspended`, padahal enum lain bertipe. Buat enum `OrganizationStatus` atau tetap varchar?
-2. **`organizer_applications.proposed_org_type`** `varchar(30)` — apakah memakai enum `OrganizationType` yang sudah ada?
-3. **`registration_status_logs.from_status`/`to_status`** `varchar(30)` — pakai enum `RegistrationStatus` atau tetap varchar (log dianggap arsip)?
-4. **Daftar ulang setelah `cancelled`**: `unique(event_id, user_id)` melarang baris baru, jadi daftar ulang harus **mengubah baris lama**. Konfirmasi ini yang diinginkan (riwayat tetap di `registration_status_logs`).
-5. **`registrations.consent_at` NOT NULL** — wajib untuk semua pendaftaran, termasuk event gratis?
-6. **`events.deleted_at` (soft delete) + `registrations.event_id` restrict** — event yang dihapus lunak tetap menyimpan pendaftaran. Setuju?
-7. **Tabel pivot `event_faculties` / `event_study_programs`** tidak punya `created_at`/`updated_at`, padahal konvensi §5.2 "semua tabel punya timestamp kecuali dinyatakan lain". Tambah atau biarkan?
-8. **`moderation_logs.target_type` + `target_id`** polimorfik tanpa foreign key. Cukup, atau perlu tabel relasi?
-9. **`registrations.ticket_code` unik global** (bukan per event). Setuju? (Kode 16 karakter, tanpa 0/O/1/I.)
-10. **`cache_locks`** ikut dibuat Laravel 13 tetapi tidak disebut di §5.1. Boleh tetap ada?
-11. **`price` unsigned** — DBML tidak mendukung `unsigned`; di migration tetap `unsignedInteger`. Catat saja.
+| # | Keputusan | Diterapkan di |
+|---|---|---|
+| 1 | `organizations.status` memakai **enum `OrganizationStatus`** (`active`/`suspended`) | §3 daftar enum, §5.2, `app/Enums/OrganizationStatus.php`, MESSAGES §7 |
+| 2 | `organizer_applications.proposed_org_type` memakai **enum `OrganizationType`** | §5.2 |
+| 3 | `registration_status_logs.from_status`/`to_status` tetap **varchar** (arsip) | §5.2 (catatan eksplisit) |
+| 4 | Daftar ulang setelah `cancelled` **mengubah baris `registrations` yang sama** | §5.2, §6.1 |
+| 5 | `registrations.consent_at` **wajib untuk semua** pendaftaran, termasuk gratis | §5.2 |
+| 6 | Event soft-delete **tidak** menghapus pendaftaran (FK `restrict`) | §5.2 |
+| 7 | Pivot `event_faculties`/`event_study_programs` **tanpa** `created_at`/`updated_at` | §5.2 |
+| 8 | `moderation_logs.target_type`/`target_id` tetap **polimorfik tanpa FK** | §5.2 |
+| 9 | `registrations.ticket_code` unik **global** | §5.2 |
+| 10 | `cache_locks` **tetap ada** (bawaan Laravel 13) | §5.1 |
+| 11 | `price` tetap `unsignedInteger` (DBML tidak mendukung `unsigned`) | catatan di `erd.dbml` |
 
 ## 4. Setelah rapat
 

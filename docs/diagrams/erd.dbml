@@ -33,6 +33,11 @@ Enum organization_type {
   lainnya
 }
 
+Enum organization_status {
+  active
+  suspended
+}
+
 Enum organization_member_role {
   owner
   staff
@@ -138,7 +143,7 @@ Table organizations {
   description text [null]
   instagram varchar(60) [null]
   contact_email varchar(150) [null]
-  status varchar(20) [not null, default: 'active', note: 'active / suspended']
+  status organization_status [not null, default: 'active']
   created_at timestamp [null]
   updated_at timestamp [null]
 }
@@ -161,7 +166,7 @@ Table organizer_applications {
   user_id bigint [not null, note: 'FK → users, cascade']
   organization_id bigint [null, note: 'FK → organizations, set null; diisi bila bergabung ke organisasi yang ada']
   proposed_org_name varchar(150) [null, note: 'bila mengajukan organisasi baru']
-  proposed_org_type varchar(30) [null]
+  proposed_org_type organization_type [null]
   reason text [not null]
   status application_status [not null, default: 'pending']
   reviewed_by bigint [null, note: 'FK → users, set null']
@@ -244,6 +249,8 @@ Table event_faculties {
   indexes {
     (event_id, faculty_id) [pk]
   }
+
+  Note: 'pivot murni: sengaja tanpa created_at/updated_at'
 }
 
 Table event_study_programs {
@@ -253,6 +260,8 @@ Table event_study_programs {
   indexes {
     (event_id, study_program_id) [pk]
   }
+
+  Note: 'pivot murni: sengaja tanpa created_at/updated_at'
 }
 
 Table event_form_fields {
@@ -301,13 +310,15 @@ Table registrations {
     (event_id, payment_proof_hash) [name: 'registrations_event_proof_hash_index']
     ticket_code [name: 'registrations_ticket_code_index']
   }
+
+  Note: 'ticket_code unik GLOBAL (bukan per event). consent_at wajib untuk semua pendaftaran, termasuk gratis. Daftar ulang dari cancelled mengubah baris ini, bukan membuat baris baru (unique event_id+user_id).'
 }
 
 Table registration_status_logs {
   id bigint [pk, increment]
   registration_id bigint [not null, note: 'FK → registrations, cascade']
-  from_status varchar(30) [null, note: 'null saat baris pertama']
-  to_status varchar(30) [not null]
+  from_status varchar(30) [null, note: 'null saat baris pertama; sengaja varchar (arsip), bukan enum']
+  to_status varchar(30) [not null, note: 'sengaja varchar (arsip), bukan enum']
   actor_id bigint [null, note: 'FK → users, set null; null = sistem']
   note text [null]
   created_at timestamp [not null, note: 'append-only, tanpa updated_at']
@@ -322,6 +333,8 @@ Table moderation_logs {
   reason text [null]
   meta json [null]
   created_at timestamp [not null, note: 'append-only, tanpa updated_at']
+
+  Note: 'target_type + target_id polimorfik TANPA foreign key (satu log menunjuk banyak tabel); validitas target dijaga di Action.'
 }
 
 // ---------------------------------------------------------------------------
@@ -353,6 +366,12 @@ Table sessions {
 Table cache {
   key varchar(191) [pk]
   value mediumtext [not null]
+  expiration bigint [not null]
+}
+
+Table cache_locks {
+  key varchar(191) [pk]
+  owner varchar(255) [not null]
   expiration bigint [not null]
 }
 
