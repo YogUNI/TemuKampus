@@ -1,0 +1,48 @@
+flowchart TB
+  subgraph L1["Peserta"]
+    P1["Terima link event di WhatsApp"] --> P2["Buka halaman event tanpa login"]
+    P2 --> P3{"Cocok dan eligible?"}
+    P3 -->|ya| P4["Login atau daftar akun sekali saja"]
+    P4 --> P5["Buka form pendaftaran"]
+    P5 --> P6{"Event berbayar?"}
+    P6 -->|ya| P7["Transfer sesuai nominal lalu unggah bukti"]
+    P6 -->|tidak| P8["Kirim pendaftaran"]
+    P7 --> P8
+    P8 --> P9["Lihat tiket dan status"]
+    P9 --> P10["Gabung grup WhatsApp setelah terkonfirmasi"]
+    P10 --> P11["Hadir dan tanda tangan di daftar hadir"]
+  end
+  subgraph L2["Sistem TemuKampus"]
+    S1["Cek jendela waktu, eligibility, duplikat, kuota"]
+    S2["Simpan pendaftaran dan catat log"]
+    S3["Kirim email status"]
+    S1 --> S2 --> S3
+  end
+  subgraph L3["Panitia"]
+    N1["Buat dan publikasikan event"]
+    N2["Antrean verifikasi"]
+    N3{"Bukti sah?"}
+    N4["Setujui"]
+    N5["Minta revisi"]
+    N6["Tolak"]
+    N7["Cetak daftar hadir"]
+    N2 --> N3
+    N3 -->|ya| N4
+    N3 -->|kurang jelas| N5
+    N3 -->|palsu| N6
+  end
+  subgraph L4["Superadmin"]
+    A1["Setujui penyelenggara"]
+    A2["Moderasi event dan akun"]
+  end
+  A1 --> N1
+  N1 --> P1
+  P8 --> S1
+  S2 --> N2
+  N4 --> S3
+  N5 --> S3
+  N6 --> S3
+  N4 --> P10
+  N4 --> N7
+  N7 --> P11
+  A2 -.-> N1

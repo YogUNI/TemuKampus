@@ -1,0 +1,10 @@
+# Ganti @username-yoga dengan username GitHub Yoga.
+# Semua perubahan butuh review maintainer
+*                            @username-yoga
+# Area sensitif
+/database/migrations/        @username-yoga
+/app/Policies/               @username-yoga
+/app/Actions/Registrations/  @username-yoga
+/docs/                       @username-yoga
+/AGENTS.md                   @username-yoga
+/CONTRIBUTING.md             @username-yoga

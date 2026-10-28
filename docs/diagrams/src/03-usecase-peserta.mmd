@@ -1,0 +1,34 @@
+flowchart LR
+  U(["Peserta"])
+  subgraph SYS["Use case Peserta"]
+    direction TB
+    A1(["Daftar event"])
+    A2(["Cek eligibility"])
+    A3(["Cek kuota"])
+    A4(["Cek pendaftaran ganda"])
+    A5(["Pesan kode unik"])
+    A6(["Unggah bukti bayar"])
+    A7(["Lihat tiket dan status"])
+    A8(["Unggah ulang bukti"])
+    A9(["Batalkan pendaftaran"])
+    A10(["Gabung grup WhatsApp"])
+    A11(["Tambah ke kalender"])
+    A12(["Ajukan jadi penyelenggara"])
+    A13(["Lengkapi profil"])
+  end
+  U --- A1
+  U --- A7
+  U --- A9
+  U --- A11
+  U --- A12
+  U --- A13
+  A1 -.->|include| A2
+  A1 -.->|include| A3
+  A1 -.->|include| A4
+  A1 -.->|include| A13
+  A1 -.->|extend: event berbayar| A5
+  A1 -.->|extend: event berbayar| A6
+  A8 -.->|extend: status perlu revisi| A7
+  A10 -.->|extend: status terkonfirmasi| A7
+  U --- A8
+  U --- A10

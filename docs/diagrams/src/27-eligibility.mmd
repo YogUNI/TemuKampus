@@ -1,0 +1,19 @@
+flowchart TD
+  S([Mulai cek eligibility]) --> A{"audience event"}
+  A -->|public| OK([Lolos])
+  A -->|umb_only| B{"Akun mahasiswa UMB?"}
+  A -->|restricted| C{"Akun mahasiswa UMB?"}
+  B -->|ya| OK
+  B -->|tidak| F1([Gagal: khusus mahasiswa UMB])
+  C -->|tidak| F1
+  C -->|ya| D{"Program studi dikenali?"}
+  D -->|tidak| F2([Gagal: prodi belum dikenali])
+  D -->|ya| E{"Daftar fakultas atau prodi diisi?"}
+  E -->|ya| E1{"Fakultas pengguna ada di daftar<br/>ATAU prodi pengguna ada di daftar?"}
+  E1 -->|tidak| F3([Gagal: khusus fakultas atau prodi tertentu])
+  E1 -->|ya| G
+  E -->|tidak| G{"Rentang angkatan diisi?"}
+  G -->|ya| G1{"Angkatan dalam rentang?"}
+  G1 -->|tidak| F4([Gagal: khusus angkatan tertentu])
+  G1 -->|ya| OK
+  G -->|tidak| OK

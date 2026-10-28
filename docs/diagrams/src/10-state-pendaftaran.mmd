@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> pending_verification: daftar event berbayar
+    [*] --> confirmed: daftar event gratis
+    pending_verification --> confirmed: panitia setujui
+    pending_verification --> needs_revision: panitia minta revisi
+    pending_verification --> rejected: panitia tolak
+    pending_verification --> cancelled: peserta batalkan
+    needs_revision --> pending_verification: peserta unggah ulang bukti
+    needs_revision --> rejected: panitia tolak
+    needs_revision --> cancelled: peserta batalkan
+    confirmed --> cancelled: peserta batalkan sebelum acara
+    cancelled --> pending_verification: daftar ulang berbayar
+    cancelled --> confirmed: daftar ulang gratis
+    rejected --> [*]

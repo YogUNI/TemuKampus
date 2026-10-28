@@ -1,0 +1,12 @@
+stateDiagram-v2
+    direction LR
+    [*] --> draft
+    draft --> published: publikasikan
+    published --> draft: batal publikasi
+    published --> cancelled: batalkan
+    draft --> [*]: hapus
+    cancelled --> [*]
+    note right of published
+        Status turunan: upcoming, ongoing, ended
+        Batal publikasi hanya bila 0 pendaftar aktif
+    end note

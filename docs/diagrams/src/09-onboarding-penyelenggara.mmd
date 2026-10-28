@@ -1,0 +1,17 @@
+flowchart TD
+  A([User login dan email terverifikasi]) --> B["Buka Ajukan penyelenggara"]
+  B --> C{"Ada pengajuan pending?"}
+  C -->|ya| C1["Tampilkan status menunggu"] --> Z([Selesai])
+  C -->|tidak| D{"Organisasi sudah ada?"}
+  D -->|ya| E["Pilih organisasi lalu isi alasan"]
+  D -->|tidak| F["Isi nama, tipe, fakultas atau prodi, alasan"]
+  E --> G["Pengajuan pending"]
+  F --> G
+  G --> H{"Superadmin meninjau"}
+  H -->|tolak plus catatan| I["Email penolakan, boleh ajukan ulang"] --> Z
+  H -->|setujui| J["Transaksi atomik"]
+  J --> J1["Buat organisasi bila baru"]
+  J1 --> J2["Tambah anggota: owner atau staff"]
+  J2 --> J3["Role menjadi admin"]
+  J3 --> J4["Tulis log moderasi"]
+  J4 --> K["Email persetujuan, akses panel panitia"] --> Z

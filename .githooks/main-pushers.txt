@@ -1,0 +1,3 @@
+# Satu email per baris: hanya akun yang boleh push langsung ke main (Yoga).
+# Ganti baris di bawah dengan email yang dipakai di `git config user.email`.
+yoga@example.com

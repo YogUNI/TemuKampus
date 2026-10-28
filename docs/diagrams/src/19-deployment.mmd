@@ -1,0 +1,25 @@
+flowchart TB
+  subgraph DEV["Lokal pengembangan: Windows + Laragon"]
+    L1["Apache atau Nginx Laragon<br/>temukampus.test"]
+    L2["PHP 8.4 + Composer + Node"]
+    L3[("MySQL Laragon")]
+    L4["Mailpit atau log driver"]
+    L5["Antigravity + Git"]
+  end
+  subgraph REPO["GitHub"]
+    G1["Repo temukampus<br/>main + branch fitur"]
+    G2["CI: pint, phpstan, test, build"]
+  end
+  subgraph PROD["Production: VPS Linux atau Laravel Cloud"]
+    P0["Browser pengguna"] --> P1["Nginx + HTTPS"]
+    P1 --> P2["PHP-FPM 8.4<br/>Laravel 13"]
+    P2 --> P3[("MySQL 8")]
+    P2 --> P4[("Storage: public dan proofs")]
+    P5["Queue worker<br/>Supervisor atau systemd"] --> P3
+    P6["Cron: schedule:run"] --> P2
+    P5 --> P7["SMTP produksi"]
+    P3 --> P8["Backup harian terenkripsi"]
+  end
+  L5 -->|"push branch, PR"| G1
+  G1 --> G2
+  G2 -->|"merge ke main lalu rilis"| P2

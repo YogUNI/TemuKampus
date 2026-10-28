@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    actor U as Calon pengguna
+    participant W as Web dan Fortify
+    participant N as Nim parser
+    participant DB as MySQL
+    participant Q as Queue dan Mail
+    U->>W: isi form registrasi dengan NIM
+    W->>N: tryParse NIM
+    N-->>W: kode prodi 415, angkatan 2024
+    W->>DB: cari study_programs dengan kode 415
+    DB-->>W: Teknik Informatika
+    W->>DB: buat user, role user, study_program, cohort_year
+    W->>Q: kirim email verifikasi
+    W-->>U: login otomatis lalu halaman verifikasi email
+    U->>W: klik tautan di email
+    W->>DB: set email_verified_at
+    W-->>U: lanjut ke halaman tujuan semula

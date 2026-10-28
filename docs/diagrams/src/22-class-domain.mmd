@@ -1,0 +1,58 @@
+classDiagram
+  direction LR
+  class User {
+    +role Role
+    +accountType AccountType
+    +nim string
+    +cohortYear int
+    +status UserStatus
+    +hasCompleteProfile() bool
+    +isActive() bool
+  }
+  class StudyProgram { +code string +name string }
+  class Faculty { +code string +name string }
+  class Organization { +slug string +type OrganizationType +status string }
+  class OrganizationMember { +role OrganizationRole }
+  class OrganizerApplication { +status ApplicationStatus +reason string }
+  class Event {
+    +slug string
+    +audience Audience
+    +quota int
+    +isPaid bool
+    +price int
+    +skpPoints int
+    +status EventStatus
+    +hiddenAt datetime
+    +isRegistrable(now) bool
+    +activeRegistrationsCount() int
+  }
+  class Registration {
+    +ticketCode string
+    +status RegistrationStatus
+    +amountDue int
+    +uniqueCode int
+    +paymentProofHash string
+    +canTransitionTo(status) bool
+  }
+  class Category { +name string }
+  class EligibilityChecker { +check(user, event) Result }
+  class UniqueCodeGenerator { +reserve() +claim() +release() }
+  class RegisterToEvent { +handle(user, event, proof) Registration }
+  class ApproveRegistration { +handle(registration, actor) }
+  class EventPolicy
+  class RegistrationPolicy
+  Faculty "1" --> "*" StudyProgram
+  StudyProgram "1" --> "*" User
+  User "1" --> "*" OrganizationMember
+  Organization "1" --> "*" OrganizationMember
+  User "1" --> "*" OrganizerApplication
+  Organization "1" --> "*" Event
+  Category "1" --> "*" Event
+  Event "1" --> "*" Registration
+  User "1" --> "*" Registration
+  RegisterToEvent ..> EligibilityChecker
+  RegisterToEvent ..> UniqueCodeGenerator
+  RegisterToEvent ..> Registration : creates
+  ApproveRegistration ..> Registration : updates
+  EventPolicy ..> Event
+  RegistrationPolicy ..> Registration

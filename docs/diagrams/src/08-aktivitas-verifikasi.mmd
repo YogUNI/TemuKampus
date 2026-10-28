@@ -1,0 +1,22 @@
+flowchart TD
+  S([Panitia buka antrean verifikasi]) --> A["Pilih item terlama"]
+  A --> B["Lihat data peserta, nominal seharusnya, bukti"]
+  B --> C{"Ada peringatan duplikat hash?"}
+  C -->|ya| D["Periksa pendaftaran lain yang memakai bukti sama"]
+  C -->|tidak| E
+  D --> E{"Bukti sesuai?"}
+  E -->|sesuai| F["Setujui"]
+  E -->|kurang jelas atau nominal salah| G["Minta revisi dengan alasan"]
+  E -->|tidak ada pembayaran atau palsu| H["Tolak dengan alasan, final"]
+  F --> I["Status confirmed, catat verified_by dan waktu"]
+  G --> J["Status needs_revision"]
+  H --> K["Status rejected, lepas kuota dan kode unik"]
+  I --> L["Email Terkonfirmasi beserta link grup WA"]
+  J --> M["Email permintaan revisi"]
+  K --> N["Email penolakan"]
+  J --> O["Peserta unggah ulang bukti"] --> P["Status kembali pending_verification"] --> A
+  L --> Q{"Masih ada item?"}
+  M --> Q
+  N --> Q
+  Q -->|ya| A
+  Q -->|tidak| R([Antrean kosong])

@@ -1,0 +1,32 @@
+flowchart LR
+  S(["Superadmin"])
+  subgraph SYS["Use case Superadmin"]
+    direction TB
+    C1(["Tinjau pengajuan penyelenggara"])
+    C2(["Setujui pengajuan"])
+    C3(["Tolak pengajuan"])
+    C4(["Sembunyikan event"])
+    C5(["Tampilkan kembali event"])
+    C6(["Suspend atau aktifkan akun"])
+    C7(["Koreksi atau rilis NIM"])
+    C8(["Suspend organisasi"])
+    C9(["Kelola fakultas dan prodi"])
+    C10(["Kelola kategori"])
+    C11(["Lihat dashboard"])
+    C12(["Lihat log moderasi"])
+  end
+  S --- C1
+  S --- C4
+  S --- C5
+  S --- C6
+  S --- C7
+  S --- C8
+  S --- C9
+  S --- C10
+  S --- C11
+  S --- C12
+  C1 -.->|extend| C2
+  C1 -.->|extend| C3
+  C4 -.->|include| C12
+  C6 -.->|include| C12
+  C7 -.->|include| C12

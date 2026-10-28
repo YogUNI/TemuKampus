@@ -1,0 +1,20 @@
+#!/bin/sh
+# Mencegah push langsung ke main kecuali oleh maintainer (email ada di main-pushers.txt).
+# Aktifkan sekali per laptop:  git config core.hooksPath .githooks
+ROOT="$(git rev-parse --show-toplevel)"
+ALLOWED="$ROOT/.githooks/main-pushers.txt"
+EMAIL="$(git config user.email)"
+
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    if ! grep -qx "$EMAIL" "$ALLOWED" 2>/dev/null; then
+      echo ""
+      echo "Push langsung ke main dibatalkan."
+      echo "Buat branch baru:  git switch -c feat/<nama>/<sub-step>-<slug>"
+      echo "Lalu push branch itu dan buka Pull Request."
+      echo ""
+      exit 1
+    fi
+  fi
+done
+exit 0

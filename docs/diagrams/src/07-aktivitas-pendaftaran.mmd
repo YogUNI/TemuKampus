@@ -1,0 +1,26 @@
+flowchart TD
+  Start([Klik Daftar]) --> V1{"Sudah login?"}
+  V1 -->|tidak| L["Masuk atau registrasi lalu kembali ke event"]
+  L --> V2
+  V1 -->|ya| V2{"Email terverifikasi dan profil lengkap?"}
+  V2 -->|ya| V3{"Event terbit, tidak hidden, tidak batal, belum berakhir?"}
+  V3 -->|ya| V4{"Dalam jendela pendaftaran?"}
+  V4 -->|ya| V5{"Lolos eligibility?"}
+  V5 -->|ya| V6{"Sudah punya pendaftaran aktif?"}
+  V6 -->|tidak, atau sebelumnya dibatalkan| V7{"Kuota masih ada?"}
+  V7 -->|ya| V8{"Event berbayar?"}
+  V8 -->|ya| B1{"Bukti valid diunggah?"}
+  B1 -->|ya| B2["Klaim kode unik, hitung nominal<br/>Status: pending_verification"]
+  V8 -->|tidak| G1["Status: confirmed"]
+  B2 --> W["Simpan, catat log, kirim email setelah commit"]
+  G1 --> W
+  W --> End2([Selesai: tampilkan tiket])
+  X["Ditolak dengan pesan spesifik<br/>tidak ada data tersimpan"]
+  V2 -->|tidak| X
+  V3 -->|tidak| X
+  V4 -->|tidak| X
+  V5 -->|tidak| X
+  V6 -->|rejected: final| X
+  V6 -->|aktif: arahkan ke tiket| X
+  V7 -->|penuh| X
+  B1 -->|tidak| X

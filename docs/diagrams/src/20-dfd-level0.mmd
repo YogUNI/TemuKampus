@@ -1,0 +1,14 @@
+flowchart LR
+  E1["Peserta"]
+  E2["Panitia"]
+  E3["Superadmin"]
+  E4["Layanan email"]
+  P0(("0<br/>Sistem TemuKampus"))
+  E1 -->|"data akun, pendaftaran, bukti bayar"| P0
+  P0 -->|"katalog, tiket, status"| E1
+  E2 -->|"data event, keputusan verifikasi"| P0
+  P0 -->|"daftar peserta, antrean, daftar hadir"| E2
+  E3 -->|"keputusan pengajuan, moderasi, master data"| P0
+  P0 -->|"statistik, log"| E3
+  P0 -->|"permintaan kirim email"| E4
+  E4 -->|"status pengiriman"| P0

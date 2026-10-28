@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph CL["Klien"]
+    B["Browser mobile atau desktop<br/>Blade, Tailwind v4, Alpine.js<br/>Livewire 4 terbatas"]
+  end
+  subgraph APP["Aplikasi Laravel 13"]
+    MW["Middleware dan Policy<br/>auth, verified, active, role, throttle"]
+    CT["Controller tipis"]
+    FR["FormRequest validasi"]
+    AC["Actions dan Services<br/>RegisterToEvent, Approve, Eligibility, UniqueCode"]
+    NF["Notifications queued"]
+  end
+  subgraph DT["Penyimpanan"]
+    DB[("MySQL 8")]
+    PUB[("Disk public<br/>poster, logo, QRIS")]
+    PRV[("Disk proofs<br/>bukti bayar privat")]
+    QU[("Tabel jobs")]
+    CA[("Cache database<br/>kode unik, sorotan")]
+  end
+  MAIL["SMTP atau Mailpit"]
+  B <--> MW --> CT --> FR --> AC
+  CT --> AC
+  AC --> DB
+  AC --> PUB
+  AC --> PRV
+  AC --> CA
+  AC --> NF --> QU
+  QU --> MAIL

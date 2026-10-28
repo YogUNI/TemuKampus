@@ -1,0 +1,12 @@
+flowchart TD
+  U["Request pengguna"] --> L1["HTTPS dan header keamanan"]
+  L1 --> L2["Rate limit: login, register, upload"]
+  L2 --> L3["Sesi, CSRF, auth"]
+  L3 --> L4["Middleware: verified, active, role, profile.complete"]
+  L4 --> L5["FormRequest: validasi server, mime asli, ukuran"]
+  L5 --> L6["Policy: kepemilikan dan organisasi event"]
+  L6 --> L7["Action: transaksi dan lock baris"]
+  L7 --> L8[("DB: FK, unique, indeks")]
+  L7 --> L9[("Disk proofs privat, stream via route terotorisasi")]
+  L7 --> L10["Log append-only: status dan moderasi"]
+  L8 --> L11["Enkripsi at-rest: link WA dan URL meeting"]

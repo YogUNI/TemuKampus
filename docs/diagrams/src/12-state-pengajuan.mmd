@@ -1,0 +1,6 @@
+stateDiagram-v2
+    [*] --> pending: user mengajukan
+    pending --> approved: Superadmin setujui
+    pending --> rejected: Superadmin tolak dengan catatan
+    approved --> [*]
+    rejected --> [*]

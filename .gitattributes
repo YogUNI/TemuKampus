@@ -1,0 +1,23 @@
+# Normalisasi akhir baris agar hook dan skrip shell tidak rusak di Windows
+* text=auto eol=lf
+
+# Atribut diff (dari skeleton Laravel)
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
+
+# Hook & skrip shell wajib LF
+.githooks/* text eol=lf
+*.sh text eol=lf
+
+# Biner (jangan dinormalisasi)
+*.png binary
+*.pdf binary
+*.svg text eol=lf
+
+# Dari skeleton Laravel
+/.github export-ignore
+CHANGELOG.md export-ignore
+.styleci.yml export-ignore

@@ -1,0 +1,27 @@
+sequenceDiagram
+    autonumber
+    actor U as Peserta
+    participant W as Web Controller
+    participant G as RegistrationGate
+    participant A as Action RegisterToEvent
+    participant C as Cache kode unik
+    participant ST as Storage proofs
+    participant DB as MySQL
+    participant Q as Queue dan Mail
+    U->>W: GET /e/slug/daftar
+    W->>G: cek state
+    G-->>W: boleh daftar
+    W->>C: reserve kode unik
+    C-->>W: kode 137
+    W-->>U: form, nominal Rp 25.137, rekening atau QRIS
+    U->>W: POST bukti bayar dan persetujuan
+    W->>A: handle user, event, bukti
+    A->>ST: simpan file dan SHA-256
+    A->>DB: BEGIN, lock baris event
+    A->>DB: cek jendela, eligibility, duplikat, kuota
+    A->>C: claim kode unik
+    A->>DB: simpan registrasi pending_verification dan log
+    A->>DB: COMMIT
+    A->>Q: kirim email pendaftaran diterima
+    A-->>W: registrasi
+    W-->>U: redirect ke halaman tiket

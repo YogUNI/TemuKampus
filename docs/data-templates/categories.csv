@@ -1,0 +1,10 @@
+name,slug,sort_order
+Seminar,seminar,1
+Workshop,workshop,2
+Lomba,lomba,3
+Rekrutmen dan Kepanitiaan,rekrutmen-kepanitiaan,4
+Pelatihan,pelatihan,5
+Olahraga,olahraga,6
+Seni dan Budaya,seni-budaya,7
+Sosial,sosial,8
+Lainnya,lainnya,99

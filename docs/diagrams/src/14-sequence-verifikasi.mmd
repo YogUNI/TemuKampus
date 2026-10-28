@@ -1,0 +1,20 @@
+sequenceDiagram
+    autonumber
+    actor P as Panitia
+    participant W as Web Controller
+    participant PO as RegistrationPolicy
+    participant A as ApproveRegistration
+    participant DB as MySQL
+    participant Q as Queue dan Mail
+    actor U as Peserta
+    P->>W: buka antrean verifikasi
+    W->>PO: authorize anggota organisasi event
+    W-->>P: daftar dan pratinjau bukti terotorisasi
+    P->>W: POST setujui
+    W->>PO: authorize verify
+    W->>A: handle registration, actor
+    A->>DB: transaksi: cek transisi sah
+    A->>DB: status confirmed, verified_by, log
+    A->>Q: email Terkonfirmasi dengan link grup WA
+    Q-->>U: email
+    W-->>P: toast Disetujui dan item berikutnya

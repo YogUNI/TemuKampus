@@ -1,0 +1,38 @@
+flowchart LR
+  A(["Panitia<br/>Admin"])
+  subgraph SYS["Use case Panitia"]
+    direction TB
+    B1(["Buat dan ubah event"])
+    B2(["Atur eligibility peserta"])
+    B3(["Atur pembayaran"])
+    B4(["Unggah poster"])
+    B5(["Pratinjau dan publikasikan"])
+    B6(["Batalkan event"])
+    B7(["Lihat daftar peserta"])
+    B8(["Verifikasi pembayaran"])
+    B9(["Setujui"])
+    B10(["Minta revisi"])
+    B11(["Tolak"])
+    B12(["Cetak daftar hadir PDF"])
+    B13(["Ekspor CSV"])
+    B14(["Check-in digital v1.5"])
+    B15(["Ubah profil organisasi owner"])
+    B16(["Ganti organisasi aktif"])
+  end
+  A --- B1
+  A --- B5
+  A --- B6
+  A --- B7
+  A --- B8
+  A --- B12
+  A --- B13
+  A --- B14
+  A --- B15
+  A --- B16
+  B1 -.->|include| B2
+  B1 -.->|include| B3
+  B1 -.->|include| B4
+  B8 -.->|extend| B9
+  B8 -.->|extend| B10
+  B8 -.->|extend| B11
+  B8 -.->|include| B7

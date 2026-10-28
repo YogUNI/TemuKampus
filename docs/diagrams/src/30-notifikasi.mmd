@@ -1,0 +1,11 @@
+flowchart LR
+  T1["Registrasi"] --> Q
+  T2["Pendaftaran terkirim"] --> Q
+  T3["Terkonfirmasi, revisi, ditolak"] --> Q
+  T4["Pengajuan disetujui atau ditolak"] --> Q
+  T5["Event dibatalkan, jadwal berubah, disembunyikan"] --> Q
+  Q[("Antrean jobs<br/>afterCommit")] --> W["Queue worker<br/>tries 3, backoff"]
+  W --> M["SMTP"]
+  M --> R["Email diterima"]
+  W -.->|"gagal 3x"| F[("failed_jobs")]
+  F -.->|"status di aplikasi tetap benar"| S["Halaman tiket sebagai sumber kebenaran"]

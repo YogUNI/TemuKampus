@@ -1,0 +1,8 @@
+flowchart LR
+  G["Guest"] -->|"registrasi dan verifikasi email"| U["User"]
+  U -->|"pengajuan disetujui Superadmin"| A["Admin / Panitia"]
+  A -->|"dikeluarkan dari organisasi terakhir"| U
+  SA["Superadmin<br/>dibuat lewat seeder atau artisan"]
+  U -.->|"melihat dan mendaftar event"| X1["Katalog, tiket"]
+  A -.->|"kelola event organisasinya"| X2["Panel /panitia"]
+  SA -.->|"moderasi semua"| X3["Panel /admin"]

@@ -1,0 +1,16 @@
+flowchart TD
+  UMB["Universitas Mercu Buana"] --> UK["Tingkat universitas"]
+  UMB --> FK["Tingkat fakultas"]
+  UK --> BEMU["BEM Universitas"]
+  UK --> DPM["DPM"]
+  UK --> UKM["UKM"]
+  UK --> UKK["UKK, contoh OASE"]
+  UK --> KMP["Kampus: biro dan unit"]
+  FK --> BEMF["BEM Fakultas, contoh BEM FASILKOM"]
+  FK --> HIMA["Himpunan prodi, contoh HIMA TI dan HIMA SI"]
+  BEMU -.->|"event semua prodi"| ALL["Peserta: semua mahasiswa"]
+  DPM -.-> ALL
+  UKM -.-> ALL
+  UKK -.-> ALL
+  BEMF -.->|"event satu fakultas"| FAC["Peserta: satu fakultas"]
+  HIMA -.->|"event satu prodi"| PRD["Peserta: satu prodi, mungkin satu angkatan"]

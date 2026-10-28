@@ -1,0 +1,18 @@
+flowchart TD
+  S[Buka detail event] --> C1{"Dibatalkan?"}
+  C1 -->|ya| X1[Banner dibatalkan]
+  C1 -->|tidak| C2{"Sudah berakhir?"}
+  C2 -->|ya| X2[Pendaftaran ditutup acara selesai]
+  C2 -->|tidak| C3{"Login?"}
+  C3 -->|tidak| X3[Tombol Masuk untuk daftar]
+  C3 -->|ya| C4{"Email dan profil lengkap?"}
+  C4 -->|tidak| X4[Lengkapi dulu]
+  C4 -->|ya| C5{"Sudah punya tiket aktif?"}
+  C5 -->|ya| X5[Tombol Lihat tiket]
+  C5 -->|tidak| C6{"Eligible?"}
+  C6 -->|tidak| X6[Tampilkan alasan spesifik]
+  C6 -->|ya| C7{"Jendela pendaftaran buka?"}
+  C7 -->|tidak| X7[Dibuka pada atau Ditutup]
+  C7 -->|ya| C8{"Kuota tersisa?"}
+  C8 -->|tidak| X8[Kuota penuh]
+  C8 -->|ya| OK[Tombol Daftar atau Daftar dan bayar]

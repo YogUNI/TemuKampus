@@ -1,0 +1,128 @@
+erDiagram
+    FACULTIES ||--o{ STUDY_PROGRAMS : has
+    FACULTIES ||--o{ ORGANIZATIONS : scope
+    STUDY_PROGRAMS ||--o{ USERS : enrolled
+    STUDY_PROGRAMS ||--o{ ORGANIZATIONS : scope
+    USERS ||--o{ ORGANIZATION_MEMBERS : member
+    ORGANIZATIONS ||--o{ ORGANIZATION_MEMBERS : has
+    USERS ||--o{ ORGANIZER_APPLICATIONS : submits
+    ORGANIZATIONS ||--o{ ORGANIZER_APPLICATIONS : target
+    ORGANIZATIONS ||--o{ EVENTS : owns
+    USERS ||--o{ EVENTS : creates
+    CATEGORIES ||--o{ EVENTS : classifies
+    EVENTS ||--o{ EVENT_FACULTIES : restricts
+    FACULTIES ||--o{ EVENT_FACULTIES : allowed
+    EVENTS ||--o{ EVENT_STUDY_PROGRAMS : restricts
+    STUDY_PROGRAMS ||--o{ EVENT_STUDY_PROGRAMS : allowed
+    EVENTS ||--o{ EVENT_FORM_FIELDS : defines
+    EVENTS ||--o{ REGISTRATIONS : receives
+    USERS ||--o{ REGISTRATIONS : makes
+    REGISTRATIONS ||--o{ REGISTRATION_STATUS_LOGS : logs
+    USERS ||--o{ MODERATION_LOGS : performs
+
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string role
+        string account_type
+        char nim UK
+        bigint study_program_id FK
+        smallint cohort_year
+        string phone
+        string institution_name
+        string status
+        timestamp terms_accepted_at
+    }
+    FACULTIES {
+        bigint id PK
+        string code UK
+        string name
+    }
+    STUDY_PROGRAMS {
+        bigint id PK
+        bigint faculty_id FK
+        char code UK
+        string name
+        string degree_level
+        bool is_active
+    }
+    ORGANIZATIONS {
+        bigint id PK
+        string name
+        string slug UK
+        string type
+        bigint faculty_id FK
+        bigint study_program_id FK
+        string status
+    }
+    ORGANIZATION_MEMBERS {
+        bigint id PK
+        bigint organization_id FK
+        bigint user_id FK
+        string role
+    }
+    ORGANIZER_APPLICATIONS {
+        bigint id PK
+        bigint user_id FK
+        bigint organization_id FK
+        string proposed_org_name
+        string reason
+        string status
+        bigint reviewed_by FK
+    }
+    CATEGORIES {
+        bigint id PK
+        string name
+        string slug UK
+    }
+    EVENTS {
+        bigint id PK
+        bigint organization_id FK
+        bigint created_by FK
+        bigint category_id FK
+        string slug UK
+        string title
+        datetime start_at
+        datetime end_at
+        int quota
+        bool is_paid
+        int price
+        string audience
+        smallint skp_points
+        string status
+        datetime hidden_at
+    }
+    EVENT_FORM_FIELDS {
+        bigint id PK
+        bigint event_id FK
+        string key
+        string type
+        bool is_required
+    }
+    REGISTRATIONS {
+        bigint id PK
+        bigint event_id FK
+        bigint user_id FK
+        string ticket_code UK
+        string status
+        int amount_due
+        smallint unique_code
+        string payment_proof_path
+        char payment_proof_hash
+        datetime checked_in_at
+    }
+    REGISTRATION_STATUS_LOGS {
+        bigint id PK
+        bigint registration_id FK
+        string from_status
+        string to_status
+        bigint actor_id FK
+    }
+    MODERATION_LOGS {
+        bigint id PK
+        bigint actor_id FK
+        string action
+        string target_type
+        bigint target_id
+    }

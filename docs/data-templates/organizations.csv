@@ -1,0 +1,48 @@
+name,type,faculty_code,study_program_code,instagram,description,contact_email,verified,note
+BEM Fakultas Teknik,bem_fakultas,FT,,,,,yes,
+DPM Fakultas Teknik,dpm,FT,,,,,yes,
+HIMA Teknik Sipil,hima,FT,411,,,,yes,
+HIMA Teknik Elektro,hima,FT,414,,,,yes,
+HIMA Teknik Mesin,hima,FT,413,,,,yes,
+HIMA Teknik Industri,hima,FT,416,,,,yes,
+HIMA Teknik Arsitektur,hima,FT,412,,,,yes,
+BEM FEB,bem_fakultas,FEB,,,,,yes,
+DPM FEB,dpm,FEB,,,,,yes,
+HIMA Akuntansi,hima,FEB,432,,,,yes,
+HIMA Manajemen S-1,hima,FEB,431,,,,yes,
+HIMA Manajemen D-III,hima,FEB,,,,,no,Kode NIM prodi D3 Manajemen belum diketahui
+BEM FDSK,bem_fakultas,FDSK,,,,,yes,
+DPM FDSK,dpm,FDSK,,,,,yes,
+HIMA Desain Produk,hima,FDSK,419,,,,yes,
+HIMA Desain Interior,hima,FDSK,417,,,,yes,
+HIMA Desain Komunikasi Visual,hima,FDSK,423,,,,yes,
+BEM FIKOM,bem_fakultas,FIKOM,,,,,yes,
+DPM FIKOM,dpm,FIKOM,,,,,yes,
+HIMA Broadcasting,hima,FIKOM,441,,,,yes,
+HIMA Public Relation,hima,FIKOM,442,,,,yes,
+HIMA Marketing Communication,hima,FIKOM,443,,,,yes,
+HIMA Digital Communication,hima,FIKOM,445,,,,yes,Ejaan asli 'Commnunication' diperbaiki
+BEM FASILKOM,bem_fakultas,FASILKOM,,,,,yes,
+DPM FASILKOM,dpm,FASILKOM,,,,,yes,
+HIMA Teknik Informatika,hima,FASILKOM,415,,,,yes,
+HIMA Sistem Informasi,hima,FASILKOM,418,,,,yes,
+HIMA Psikologi,hima,FPSI,461,,,,yes,
+UKM Silat,ukm,,,,,,yes,
+UKM Badminton,ukm,,,,,,yes,
+UKM MBEC,ukm,,,,,,yes,
+UKM Literasi,ukm,,,,,,yes,
+UKM Seni Nusantara,ukm,,,,,,yes,
+UKM Teater,ukm,,,,,,yes,
+UKM Radio Mercu Buana,ukm,,,,,,yes,
+UKM Futsal,ukm,,,,,,yes,
+UKM Islam Al Faruq,ukm,,,,,,yes,
+UKM Kewirausahaan,ukm,,,,,,yes,
+UKM Paduan Suara,ukm,,,,,,yes,
+UKM KMK,ukm,,,,,,yes,
+UKK Teknologi,ukk,,,,,,yes,
+UKK OASE,ukk,,,,,,yes,
+Korean Club,ukm,,,,,,no,Tipe UKM atau UKK belum dipastikan
+Japan Club,ukm,,,,,,no,Tipe UKM atau UKK belum dipastikan
+Orange Media,ukm,,,,,,no,Tipe UKM atau UKK belum dipastikan
+Esport UMB,ukm,,,,,,no,Tipe UKM atau UKK belum dipastikan
+Debate,ukm,,,,,,no,Tipe UKM atau UKK belum dipastikan

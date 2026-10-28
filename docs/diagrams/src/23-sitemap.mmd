@@ -1,0 +1,31 @@
+flowchart TD
+  H["/ Beranda"] --> K["/acara Katalog"]
+  H --> O["/o/slug Profil organisasi"]
+  K --> D["/e/slug Detail event"]
+  O --> D
+  D --> ICS["/e/slug/kalender.ics"]
+  D --> DF["/e/slug/daftar Form pendaftaran"]
+  DF --> T["/tiket/kode Detail tiket"]
+  H --> TS["/tiket Tiket Saya"]
+  TS --> T
+  H --> AU["/login, /register, /forgot-password, /email/verify"]
+  H --> PR["/profil"]
+  PR --> AP["/ajukan-penyelenggara"]
+  subgraph PN["Area Panitia /panitia"]
+    PD["/panitia Dashboard"] --> PE["/panitia/acara Daftar event"]
+    PE --> PW["/acara/buat dan /ubah Wizard"]
+    PE --> PP["/acara/id/peserta"]
+    PE --> PV["/acara/id/verifikasi Antrean"]
+    PP --> PS["/peserta.csv dan /daftar-hadir.pdf"]
+    PD --> PO["/panitia/organisasi/id/ubah"]
+  end
+  subgraph SA["Area Superadmin /admin"]
+    AD["/admin Dashboard"] --> AA["/admin/pengajuan"]
+    AD --> AE["/admin/acara"]
+    AD --> AUS["/admin/pengguna"]
+    AD --> AO["/admin/organisasi"]
+    AD --> AM["/admin/master"]
+    AD --> AL["/admin/log"]
+  end
+  PR -.->|"role admin"| PD
+  PR -.->|"role superadmin"| AD

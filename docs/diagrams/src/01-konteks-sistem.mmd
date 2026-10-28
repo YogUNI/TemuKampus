@@ -1,0 +1,20 @@
+flowchart LR
+  P["Peserta<br/>mahasiswa UMB atau eksternal"]
+  N["Panitia<br/>ormawa, UKM, UKK"]
+  S["Superadmin<br/>pengelola platform"]
+  T(["TemuKampus<br/>platform info dan pendaftaran event kampus"])
+  M["Layanan email SMTP"]
+  W["WhatsApp<br/>share link dan grup peserta"]
+  X["Google Maps dan kalender<br/>tautan luar"]
+  B["Rekening bank dan QRIS panitia<br/>di luar sistem"]
+  P -->|"jelajah, daftar, unggah bukti, lihat tiket"| T
+  N -->|"buat event, verifikasi bukti, cetak daftar hadir"| T
+  S -->|"setujui penyelenggara, moderasi, master data"| T
+  T -->|"email verifikasi dan status"| M
+  M -->|"notifikasi"| P
+  M -->|"notifikasi"| N
+  T -->|"link event dan OG preview"| W
+  W -.->|"link dibuka"| P
+  T -.->|"tautan peta dan file .ics"| X
+  P -.->|"transfer uang"| B
+  B -.->|"mutasi dicek manual"| N

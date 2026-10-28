@@ -1,0 +1,10 @@
+flowchart LR
+  R["Route"] --> M["Middleware<br/>auth, verified, active, role"]
+  M --> C["Controller tipis"]
+  C --> FR["FormRequest<br/>validasi dan authorize"]
+  C --> P["Policy authorize"]
+  C --> A["Action<br/>logika bisnis dan transaksi"]
+  A --> S["Service<br/>Eligibility, UniqueCode, ProofStorage"]
+  A --> MD[("Eloquent Model<br/>scope, cast, enum")]
+  A --> N["Notification queued"]
+  C --> V["Blade View<br/>komponen"]
