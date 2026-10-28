@@ -5,8 +5,10 @@ use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
 use App\Models\Event;
 use App\Models\Registration;
+use App\Models\StudyProgram;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Fortify;
 
 /*
 | Halaman publik (route map: docs/02-ARCHITECTURE.md §10.1).
@@ -23,6 +25,20 @@ Route::get('/e/{event:slug}', [EventController::class, 'show'])->name('events.sh
 */
 Route::get('/e/{event:slug}/daftar', fn (Event $event) => view('events.register', ['event' => $event]))
     ->name('registrations.create');
+
+/*
+| Tampilan masuk & daftar (sub-step 3.3c). Setelah Laravel Fortify dipasang di
+| Fase 4, paket itu yang mendaftarkan rute ini (Fortify::loginView/registerView)
+| sehingga blok bersyarat ini otomatis mati dan tidak ada rute ganda.
+*/
+if (! class_exists(Fortify::class)) {
+    Route::view('/login', 'auth.login')->name('login');
+
+    Route::get('/register', fn () => view('auth.register', [
+        // Kode prodi → nama, untuk pratinjau NIM di sisi klien (F-01).
+        'programs' => StudyProgram::query()->orderBy('code')->pluck('name', 'code'),
+    ]))->name('register');
+}
 
 /*
 | Halaman internal: hanya hidup di laptop developer (sub-step 2.8 dan 3.1).

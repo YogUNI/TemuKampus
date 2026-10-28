@@ -102,6 +102,71 @@ document.addEventListener('alpine:init', () => {
             this.active = tabs[moves[event.key]].dataset.tab;
         },
     }));
+
+    /*
+     * Kolom password (F-01, F-02): tombol tampil/sembunyi dan syarat kekuatan
+     * yang berubah saat diketik. Dipakai x-password-input.
+     */
+    Alpine.data('passwordField', (value = '') => ({
+        show: false,
+        value,
+
+        get hasLength() {
+            return this.value.length >= 8;
+        },
+
+        get hasLetter() {
+            return /[a-zA-Z]/.test(this.value);
+        },
+
+        get hasNumber() {
+            return /\d/.test(this.value);
+        },
+    }));
+
+    /*
+     * Pratinjau NIM (F-01): tiga digit pertama = kode prodi, digit 4-5 = angkatan.
+     * Hanya tampilan; validasi sebenarnya di server (Fase 4).
+     */
+    Alpine.data('nimPreview', (programs = {}, messages = {}) => ({
+        value: '',
+
+        get digits() {
+            return String(this.value).replace(/\D+/g, '').slice(0, 11);
+        },
+
+        get year() {
+            return this.digits.length >= 5 ? 2000 + Number(this.digits.slice(3, 5)) : null;
+        },
+
+        get program() {
+            return this.digits.length >= 3 ? (programs[this.digits.slice(0, 3)] ?? null) : null;
+        },
+
+        get state() {
+            if (this.digits.length < 5) {
+                return 'idle';
+            }
+
+            if (this.year > new Date().getFullYear()) {
+                return 'future';
+            }
+
+            return this.program ? 'known' : 'unknown';
+        },
+
+        get preview() {
+            if (this.state === 'known') {
+                return String(messages.preview ?? ':program, angkatan :year')
+                    .replace(':program', this.program)
+                    .replace(':year', this.year);
+            }
+
+            return this.state === 'future'
+                ? (messages.future ?? '')
+                : (messages.unknown ?? '');
+        },
+    }));
 });
 
 window.Alpine = Alpine;

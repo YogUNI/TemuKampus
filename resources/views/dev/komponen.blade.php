@@ -67,6 +67,12 @@
                     <x-select name="demo_kategori_error" label="Kategori" error="kategori wajib diisi.">
                         <option value="">Pilih kategori</option>
                     </x-select>
+                    <x-password-input name="demo_password" label="Password" hint="Minimal 8 karakter." checklist required />
+                    <x-password-input name="demo_password_error" label="Password" error="password minimal 8 karakter dengan huruf dan angka." required />
+                </div>
+
+                <div class="mt-6 max-w-sm">
+                    <x-auth-switch active="login" />
                 </div>
             </x-card>
         </section>
