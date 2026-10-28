@@ -5,11 +5,19 @@
     $descriptionId = $name.'-description';
 @endphp
 
+{{--
+    Trigger must live inside this Alpine scope: a bare x-on:click outside any x-data
+    is never initialised by Alpine. Pass it through the "trigger" slot.
+--}}
 <div
     x-data="modal"
     x-on:open-modal.window="if ($event.detail === '{{ $name }}') { show() }"
     x-on:keydown.escape.window="open && close()"
 >
+    @isset($trigger)
+        <div class="contents" x-on:click="show()">{{ $trigger }}</div>
+    @endisset
+
     <div
         x-show="open"
         x-cloak

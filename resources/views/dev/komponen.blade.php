@@ -6,7 +6,7 @@
     <title>Katalog komponen · TemuKampus</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-paper px-4 py-8 sm:px-6 lg:px-8">
+<body x-data class="min-h-screen bg-paper px-4 py-8 sm:px-6 lg:px-8">
     <header class="mx-auto mb-8 max-w-5xl">
         <p class="text-sm text-ink-500">Internal, hanya tampil di environment local</p>
         <h1 class="mt-1 font-display text-3xl font-semibold text-ink-900">Katalog komponen</h1>
@@ -117,9 +117,11 @@
         <section class="space-y-4">
             <h2 class="font-display text-2xl font-semibold text-ink-900">Modal</h2>
             <x-card>
-                <x-button x-on:click="$dispatch('open-modal', 'demo')">Buka modal</x-button>
-
                 <x-modal name="demo" title="Batalkan pendaftaran?" description="Kamu bisa daftar lagi selama pendaftaran masih dibuka.">
+                    <x-slot:trigger>
+                        <x-button>Buka modal</x-button>
+                    </x-slot:trigger>
+
                     <p class="text-sm text-ink-600">
                         Ini contoh isi modal. Fokus keyboard masuk ke panel, Tab berputar di dalam, Esc menutup.
                     </p>

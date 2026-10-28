@@ -111,6 +111,32 @@ it('renders a modal as an accessible dialog', function () {
         ->toContain('rounded-t-sheet');
 });
 
+it('wires the modal trigger inside the Alpine scope', function () {
+    // Regresi: tombol pemicu di luar x-data tidak pernah diinisialisasi Alpine
+    // sehingga modal tidak pernah terbuka (ditemukan lewat uji browser).
+    $html = Blade::render(
+        '<x-modal name="demo" title="Halo"><x-slot:trigger><x-button>Buka modal</x-button></x-slot:trigger>Isi</x-modal>'
+    );
+
+    expect($html)->toContain('x-data="modal"');
+    expect($html)->toContain('x-on:click="show()"');
+
+    $triggerPosition = strpos($html, 'x-on:click="show()"');
+    $dialogPosition = strpos($html, 'role="dialog"');
+
+    expect($triggerPosition)->toBeLessThan($dialogPosition);
+});
+
+it('keeps every button size at least 44px tall on mobile', function (string $size, string $expected) {
+    $html = Blade::render("<x-button size=\"{$size}\">Aksi</x-button>");
+
+    expect($html)->toContain($expected);
+})->with([
+    ['sm', 'min-h-11 px-3 text-sm sm:min-h-9'],
+    ['md', 'min-h-11 px-4'],
+    ['lg', 'min-h-12 px-6'],
+]);
+
 it('renders a live-region toast per type', function (string $type, string $class) {
     $html = Blade::render("<x-toast type=\"{$type}\">Pesan</x-toast>");
 

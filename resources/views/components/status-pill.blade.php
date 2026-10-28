@@ -14,7 +14,7 @@
         'amber' => 'bg-amber-100 text-amber-700',
         'signal' => 'bg-signal-100 text-ink-900',
         'mint' => 'bg-mint-100 text-mint-700',
-        'danger' => 'bg-danger-100 text-danger-600',
+        'danger' => 'bg-danger-100 text-danger-700',
         'ink' => 'bg-ink-100 text-ink-500',
     ];
 

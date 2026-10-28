@@ -11,7 +11,8 @@
     $base = 'inline-flex items-center justify-center gap-2 rounded-control font-medium transition-[transform,box-shadow,background-color,color] duration-150 ease-snap disabled:pointer-events-none disabled:opacity-60';
 
     $sizes = [
-        'sm' => 'min-h-9 px-3 text-sm',
+        // Target sentuh ≥ 44 px di mobile, boleh lebih rapat di desktop (DESIGN §5, §11).
+        'sm' => 'min-h-11 px-3 text-sm sm:min-h-9',
         'md' => 'min-h-11 px-4 text-sm sm:text-base',
         'lg' => 'min-h-12 px-6 text-base',
     ];

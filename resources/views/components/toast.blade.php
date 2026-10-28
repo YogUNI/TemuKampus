@@ -35,7 +35,7 @@
     <button
         type="button"
         x-on:click="dismiss()"
-        class="-m-2 inline-flex h-9 w-9 items-center justify-center rounded-control text-current hover:bg-ink-100/60"
+        class="-m-2 inline-flex h-11 w-11 items-center justify-center rounded-control text-current hover:bg-ink-100/60"
     >
         <span class="sr-only">Tutup</span>
         <x-icon name="x" :size="16" />

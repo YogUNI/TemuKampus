@@ -53,6 +53,9 @@
     --color-danger-100: #fde3e3;
     --color-danger-500: #d93c3c;
     --color-danger-600: #c62f2f;
+    /* DESIGN §2 memakai #C62F2F di atas #FDE3E3 = 4.488:1 (di bawah AA 4.5).
+       Token ini menaikkannya ke 5.36:1 untuk teks status. */
+    --color-danger-700: #b32626;
 
     /* Bentuk */
     --radius-chip: 999px;
