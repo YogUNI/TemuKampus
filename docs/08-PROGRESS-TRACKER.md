@@ -21,7 +21,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 0.6 | Laravel Boost + MCP Antigravity (opsional) | Plan 0.6 | Y | `main` | – |
 | [x] | 0.7 | Masukkan `AGENTS.md`, `docs/`, `CONTRIBUTING.md`, template PR, CODEOWNERS | Plan 0.7 | Y | `main` | – |
 | [x] | 0.8 | Baseline frontend: Vite, Tailwind v4, Alpine, font | Plan 0.8 | Y | `main` | – |
-| [ ] | 0.9 | Pint, Larastan, Pest contoh, (opsional) GitHub Actions | Plan 0.9 | Y | `chore/yoga/quality-gates` | – |
+| [x] | 0.9 | Pint, Larastan, Pest contoh, (opsional) GitHub Actions | Plan 0.9 | Y | `main` | – |
 | [ ] | 0.10 | Semua anggota `git pull` & bisa menjalankan proyek | – | semua | – | – |
 | [ ] | 0.11 | Pasang `scripts/sync.ps1` & `fresh.ps1`; buat DB `temukampus_test`; atur `phpunit.xml`; `DB::prohibitDestructiveCommands` | DevWorkflow §4,6 | Y | `chore/yoga/dev-workflow` | – |
 
