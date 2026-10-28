@@ -3,14 +3,30 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\AccountType;
+use App\Enums\Role;
+use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable([
+    'name',
+    'email',
+    'password',
+    'account_type',
+    'study_program_id',
+    'cohort_year',
+    'phone',
+    'institution_name',
+    'terms_accepted_at',
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -18,7 +34,8 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * Get the attributes that should be cast.
+     * `role`, `status`, `nim`, `suspended_*` sengaja TIDAK fillable
+     * (ARCH §4.2 aturan 10): hanya diubah lewat aksi khusus.
      *
      * @return array<string, string>
      */
@@ -27,6 +44,95 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => Role::class,
+            'account_type' => AccountType::class,
+            'status' => UserStatus::class,
+            'terms_accepted_at' => 'datetime',
+            'suspended_at' => 'datetime',
+            'cohort_year' => 'integer',
         ];
+    }
+
+    /**
+     * @return BelongsTo<StudyProgram, $this>
+     */
+    public function studyProgram(): BelongsTo
+    {
+        return $this->belongsTo(StudyProgram::class);
+    }
+
+    /**
+     * Fakultas diturunkan dari program studi (tidak disimpan ulang).
+     * Eager load lewat `studyProgram.faculty`.
+     */
+    public function faculty(): ?Faculty
+    {
+        return $this->studyProgram?->faculty;
+    }
+
+    /**
+     * @return HasMany<Registration, $this>
+     */
+    public function registrations(): HasMany
+    {
+        return $this->hasMany(Registration::class);
+    }
+
+    /**
+     * @return HasMany<OrganizationMember, $this>
+     */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(OrganizationMember::class);
+    }
+
+    /**
+     * @return BelongsToMany<Organization, $this>
+     */
+    public function organizations(): BelongsToMany
+    {
+        return $this->belongsToMany(Organization::class, 'organization_members')
+            ->withPivot('role')
+            ->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<OrganizerApplication, $this>
+     */
+    public function organizerApplications(): HasMany
+    {
+        return $this->hasMany(OrganizerApplication::class);
+    }
+
+    /**
+     * @return HasMany<OrganizerApplication, $this>
+     */
+    public function reviewedApplications(): HasMany
+    {
+        return $this->hasMany(OrganizerApplication::class, 'reviewed_by');
+    }
+
+    /**
+     * @return HasMany<Registration, $this>
+     */
+    public function verifiedRegistrations(): HasMany
+    {
+        return $this->hasMany(Registration::class, 'verified_by');
+    }
+
+    /**
+     * @return HasMany<Registration, $this>
+     */
+    public function checkedInRegistrations(): HasMany
+    {
+        return $this->hasMany(Registration::class, 'checked_in_by');
+    }
+
+    /**
+     * @return HasMany<ModerationLog, $this>
+     */
+    public function moderationLogs(): HasMany
+    {
+        return $this->hasMany(ModerationLog::class, 'actor_id');
     }
 }

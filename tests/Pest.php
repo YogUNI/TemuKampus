@@ -1,5 +1,15 @@
 <?php
 
+use App\Enums\AccountType;
+use App\Enums\Audience;
+use App\Enums\EventFormat;
+use App\Enums\EventStatus;
+use App\Enums\OrganizationType;
+use App\Enums\RegistrationStatus;
+use App\Models\Event;
+use App\Models\Organization;
+use App\Models\Registration;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -115,4 +125,93 @@ function insertRegistration(int $eventId, int $userId, array $attributes = []): 
         'amount_due' => 0,
         'consent_at' => now(),
     ], $attributes));
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper model (2.3) — memakai Eloquent, bukan DB facade
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * @param  array<string, mixed>  $attributes
+ */
+function makeOrganization(array $attributes = []): Organization
+{
+    static $counter = 0;
+    $counter++;
+
+    return Organization::create(array_merge([
+        'name' => 'HIMA TI',
+        'slug' => 'hima-ti-'.$counter,
+        'type' => OrganizationType::Hima,
+    ], $attributes))->refresh();
+}
+
+/**
+ * @param  array<string, mixed>  $attributes
+ */
+function makeUser(array $attributes = []): User
+{
+    static $counter = 0;
+    $counter++;
+
+    return User::create(array_merge([
+        'name' => 'Raka Pratama',
+        'email' => 'raka'.$counter.'@example.test',
+        'password' => 'rahasia',
+        'account_type' => AccountType::Umb,
+    ], $attributes))->refresh();
+}
+
+/**
+ * @param  array<string, mixed>  $attributes
+ */
+function makeEvent(array $attributes = [], EventStatus $status = EventStatus::Draft): Event
+{
+    static $counter = 0;
+    $counter++;
+
+    $event = Event::create(array_merge([
+        'organization_id' => makeOrganization()->id,
+        'created_by' => makeUser()->id,
+        'title' => 'Seminar Nasional',
+        'slug' => 'seminar-'.$counter,
+        'format' => EventFormat::Offline,
+        'audience' => Audience::UmbOnly,
+    ], $attributes));
+
+    // status & published_at tidak fillable: diubah lewat aksi/atribut langsung.
+    $event->status = $status;
+    $event->save();
+
+    return $event;
+}
+
+/**
+ * @param  array<string, mixed>  $attributes
+ * @param  array<string, mixed>  $state  kolom non-fillable (status, verified_*, checked_in_*)
+ */
+function makeRegistration(
+    Event $event,
+    User $user,
+    RegistrationStatus $status = RegistrationStatus::Confirmed,
+    array $attributes = [],
+    array $state = [],
+): Registration {
+    $registration = new Registration;
+    $registration->fill(array_merge([
+        'event_id' => $event->id,
+        'user_id' => $user->id,
+        'ticket_code' => 'TK-'.strtoupper(Str::random(6)),
+        'amount_due' => 0,
+        'consent_at' => now(),
+    ], $attributes));
+
+    // Kolom yang dikendalikan server: diisi langsung, bukan lewat mass assignment.
+    $registration->status = $status;
+    $registration->forceFill($state);
+    $registration->save();
+
+    return $registration;
 }

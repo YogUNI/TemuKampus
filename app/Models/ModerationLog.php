@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Append-only: hanya `created_at`, tanpa `updated_at`.
+ * `target_type`/`target_id` polimorfik tanpa foreign key (keputusan 1.3 #8).
+ */
+#[WithoutTimestamps]
+#[Fillable(['actor_id', 'action', 'target_type', 'target_id', 'reason', 'meta'])]
+class ModerationLog extends Model
+{
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'meta' => 'array',
+            'created_at' => 'datetime',
+            'target_id' => 'integer',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function actor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'actor_id');
+    }
+}

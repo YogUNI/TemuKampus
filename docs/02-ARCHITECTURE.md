@@ -83,7 +83,7 @@ temukampus/
 │  │  └─ Moderation/              # HideEvent, UnhideEvent, SuspendUser, UnsuspendUser, CorrectNim
 │  ├─ Console/Commands/           # PurgeExpiredProofs, PruneUnverifiedUsers
 │  ├─ Enums/                      # Role, AccountType, UserStatus, OrganizationType, OrganizationStatus, OrganizationRole,
-│  │                              # ApplicationStatus, EventStatus, EventFormat, Audience, RegistrationStatus
+│  │                              # ApplicationStatus, EventStatus, EventFormat, Audience, RegistrationStatus, FormFieldType
 │  ├─ Exceptions/                 # RegistrationException (kode + pesan Indonesia)
 │  ├─ Http/
 │  │  ├─ Controllers/{Public,Participant,Organizer,Admin}/
@@ -415,7 +415,7 @@ PK komposit `(event_id, faculty_id)` / `(event_id, study_program_id)`; FK cascad
 | event_id | FK restrict | |
 | user_id | FK restrict | |
 | ticket_code | varchar(16) | unique, mis. `TK-7F3KQ9` (tanpa karakter ambigu 0/O/1/I) |
-| status | varchar(30) | enum RegistrationStatus; index (event_id, status) |
+| status | varchar(30) | enum RegistrationStatus; index (event_id, status); **default di aplikasi** `pending_verification` (atribut model, bukan default kolom) |
 | amount_due | int unsigned | harga + kode unik |
 | unique_code | smallint unsigned null | 1–999 |
 | payment_proof_path | varchar(255) null | disk `proofs` |

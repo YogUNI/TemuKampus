@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\RegistrationStatus;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable([
+    'event_id',
+    'user_id',
+    'ticket_code',
+    'amount_due',
+    'unique_code',
+    'payment_proof_path',
+    'payment_proof_hash',
+    'proof_uploaded_at',
+    'answers',
+    'consent_at',
+])]
+class Registration extends Model
+{
+    /**
+     * Pendaftaran baru selalu dimulai sebagai `pending_verification`
+     * (ARCH §6.1); kolom `status` tidak punya default di database.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => 'pending_verification',
+    ];
+
+    /**
+     * `status`, `review_note`, `verified_*`, `checked_in_*`, `cancelled_at`
+     * tidak fillable: hanya diubah lewat Action dengan transisi yang sah.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => RegistrationStatus::class,
+            'answers' => 'array',
+            'consent_at' => 'datetime',
+            'proof_uploaded_at' => 'datetime',
+            'verified_at' => 'datetime',
+            'checked_in_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+            'amount_due' => 'integer',
+            'unique_code' => 'integer',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<Event, $this>
+     */
+    public function event(): BelongsTo
+    {
+        return $this->belongsTo(Event::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function checkedInBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'checked_in_by');
+    }
+
+    /**
+     * @return HasMany<RegistrationStatusLog, $this>
+     */
+    public function statusLogs(): HasMany
+    {
+        return $this->hasMany(RegistrationStatusLog::class)->orderBy('created_at');
+    }
+
+    /**
+     * Status yang dihitung terhadap kuota (ARCH §6.1).
+     */
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->whereIn('status', self::activeStatusValues());
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function activeStatusValues(): array
+    {
+        return array_values(array_map(
+            fn (RegistrationStatus $status): string => $status->value,
+            array_filter(RegistrationStatus::cases(), fn (RegistrationStatus $status): bool => $status->isActive()),
+        ));
+    }
+}
