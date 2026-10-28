@@ -1,0 +1,425 @@
+// TemuKampus — ERD (P3)
+// Sumber tunggal: docs/02-ARCHITECTURE.md §5.1 (relasi) dan §5.2 (kamus data).
+// Cara pakai: buka https://dbdiagram.io → New Diagram → tempel isi file ini,
+// atau `npx -p @dbml/cli dbml2sql docs/diagrams/erd.dbml --mysql`.
+// Validasi ulang setiap kali diubah: lihat docs/diagrams/ERD-SIGNOFF.md.
+// JANGAN mengubah file ini tanpa memperbarui §5.2 lebih dulu.
+// Setelah tag `erd-v1`, migration yang sudah di-merge tidak boleh diedit.
+
+Enum role {
+  user
+  admin
+  superadmin
+}
+
+Enum account_type {
+  umb
+  external
+}
+
+Enum user_status {
+  active
+  suspended
+}
+
+Enum organization_type {
+  bem_universitas
+  dpm
+  bem_fakultas
+  hima
+  ukm
+  ukk
+  kampus
+  lainnya
+}
+
+Enum organization_member_role {
+  owner
+  staff
+}
+
+Enum application_status {
+  pending
+  approved
+  rejected
+}
+
+Enum event_format {
+  offline
+  online
+  hybrid
+}
+
+Enum audience {
+  public
+  umb_only
+  restricted
+}
+
+Enum event_status {
+  draft
+  published
+  cancelled
+}
+
+Enum form_field_type {
+  text
+  textarea
+  select
+  radio
+  checkbox
+  number
+}
+
+Enum registration_status {
+  pending_verification
+  needs_revision
+  confirmed
+  rejected
+  cancelled
+}
+
+Table faculties {
+  id bigint [pk, increment]
+  code varchar(20) [not null, unique]
+  name varchar(150) [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table study_programs {
+  id bigint [pk, increment]
+  faculty_id bigint [not null, note: 'FK → faculties, restrict']
+  code char(3) [not null, unique, note: 'kode prodi, 3 digit pertama NIM']
+  name varchar(150) [not null]
+  degree_level varchar(10) [null, note: 'S1 / D3 / S2']
+  is_active boolean [not null, default: true]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table users {
+  id bigint [pk, increment]
+  name varchar(120) [not null]
+  email varchar(191) [not null, unique]
+  email_verified_at timestamp [null]
+  password varchar(255) [not null]
+  role role [not null, default: 'user', note: 'tidak pernah mass-assignable']
+  account_type account_type [not null, default: 'umb']
+  nim char(11) [null, unique, note: 'wajib bila account_type = umb']
+  study_program_id bigint [null, note: 'FK → study_programs, set null']
+  cohort_year smallint [null, note: 'diturunkan dari NIM']
+  phone varchar(20) [null, note: 'dinormalisasi E.164']
+  institution_name varchar(150) [null, note: 'untuk account_type = external']
+  terms_accepted_at timestamp [null]
+  status user_status [not null, default: 'active']
+  suspended_at timestamp [null]
+  suspended_reason text [null]
+  remember_token varchar(100) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    role [name: 'users_role_index']
+    status [name: 'users_status_index']
+  }
+
+  Note: 'study_program_id null + account_type umb = "perlu ditinjau"'
+}
+
+Table organizations {
+  id bigint [pk, increment]
+  name varchar(150) [not null]
+  slug varchar(191) [not null, unique]
+  type organization_type [not null]
+  faculty_id bigint [null, note: 'FK → faculties, set null']
+  study_program_id bigint [null, note: 'FK → study_programs, set null']
+  logo_path varchar(255) [null, note: 'disk public']
+  description text [null]
+  instagram varchar(60) [null]
+  contact_email varchar(150) [null]
+  status varchar(20) [not null, default: 'active', note: 'active / suspended']
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table organization_members {
+  id bigint [pk, increment]
+  organization_id bigint [not null, note: 'FK → organizations, cascade']
+  user_id bigint [not null, note: 'FK → users, cascade']
+  role organization_member_role [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    (organization_id, user_id) [unique, name: 'organization_members_org_user_unique']
+  }
+}
+
+Table organizer_applications {
+  id bigint [pk, increment]
+  user_id bigint [not null, note: 'FK → users, cascade']
+  organization_id bigint [null, note: 'FK → organizations, set null; diisi bila bergabung ke organisasi yang ada']
+  proposed_org_name varchar(150) [null, note: 'bila mengajukan organisasi baru']
+  proposed_org_type varchar(30) [null]
+  reason text [not null]
+  status application_status [not null, default: 'pending']
+  reviewed_by bigint [null, note: 'FK → users, set null']
+  reviewed_at timestamp [null]
+  review_note text [null, note: 'wajib saat ditolak']
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    (user_id, status) [name: 'organizer_applications_user_status_index']
+  }
+
+  Note: '"satu pending per user" ditegakkan di Action dengan lockForUpdate (MySQL tanpa partial unique index)'
+}
+
+Table categories {
+  id bigint [pk, increment]
+  name varchar(60) [not null]
+  slug varchar(80) [not null, unique]
+  sort_order smallint [not null, default: 0]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table events {
+  id bigint [pk, increment]
+  organization_id bigint [not null, note: 'FK → organizations, restrict']
+  created_by bigint [not null, note: 'FK → users, restrict']
+  category_id bigint [null, note: 'FK → categories, set null']
+  title varchar(160) [not null]
+  slug varchar(191) [not null, unique, note: 'terkunci setelah published_at terisi (BR-25)']
+  summary varchar(280) [null]
+  description text [null, note: 'Markdown; wajib saat publish']
+  poster_path varchar(255) [null, note: 'disk public, varian _800 / _1200']
+  format event_format [not null, default: 'offline']
+  location_name varchar(160) [null]
+  location_address varchar(255) [null]
+  online_url text [null, note: 'encrypted cast; BR-13']
+  start_at datetime [null, note: 'UTC; wajib saat publish']
+  end_at datetime [null, note: 'UTC; wajib saat publish']
+  registration_open_at datetime [null, note: 'default published_at']
+  registration_close_at datetime [null, note: 'default start_at']
+  quota int [null, note: 'null = tanpa batas']
+  is_paid boolean [not null, default: false]
+  price int [not null, default: 0, note: 'rupiah, unsigned']
+  use_unique_code boolean [not null, default: true]
+  payment_bank_name varchar(100) [null]
+  payment_account_number varchar(50) [null]
+  payment_account_name varchar(150) [null]
+  payment_qris_path varchar(255) [null, note: 'disk public']
+  payment_instructions text [null]
+  skp_points smallint [null, note: 'null = tanpa SKP']
+  certificate_provided boolean [not null, default: false]
+  audience audience [not null, default: 'umb_only']
+  cohort_min smallint [null]
+  cohort_max smallint [null]
+  wa_group_link text [null, note: 'encrypted cast; BR-13']
+  status event_status [not null, default: 'draft']
+  published_at timestamp [null]
+  hidden_at timestamp [null, note: 'moderasi superadmin']
+  hidden_by bigint [null, note: 'FK → users, set null']
+  hidden_reason text [null]
+  deleted_at timestamp [null, note: 'soft delete']
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    (status, start_at) [name: 'events_status_start_at_index']
+    organization_id [name: 'events_organization_id_index']
+    category_id [name: 'events_category_id_index']
+    hidden_at [name: 'events_hidden_at_index']
+    skp_points [name: 'events_skp_points_index']
+  }
+}
+
+Table event_faculties {
+  event_id bigint [not null]
+  faculty_id bigint [not null]
+
+  indexes {
+    (event_id, faculty_id) [pk]
+  }
+}
+
+Table event_study_programs {
+  event_id bigint [not null]
+  study_program_id bigint [not null]
+
+  indexes {
+    (event_id, study_program_id) [pk]
+  }
+}
+
+Table event_form_fields {
+  id bigint [pk, increment]
+  event_id bigint [not null, note: 'FK → events, cascade']
+  key varchar(60) [not null]
+  label varchar(160) [not null]
+  type form_field_type [not null]
+  options json [null]
+  is_required boolean [not null, default: false]
+  help_text varchar(255) [null]
+  sort_order smallint [not null, default: 0]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    (event_id, key) [unique, name: 'event_form_fields_event_key_unique']
+  }
+}
+
+Table registrations {
+  id bigint [pk, increment]
+  event_id bigint [not null, note: 'FK → events, restrict']
+  user_id bigint [not null, note: 'FK → users, restrict']
+  ticket_code varchar(16) [not null, unique, note: 'mis. TK-7F3KQ9, tanpa 0/O/1/I']
+  status registration_status [not null]
+  amount_due int [not null, note: 'harga + kode unik']
+  unique_code smallint [null, note: '1-999']
+  payment_proof_path varchar(255) [null, note: 'disk proofs (privat)']
+  payment_proof_hash char(64) [null, note: 'SHA-256 untuk deteksi bukti ganda']
+  proof_uploaded_at timestamp [null]
+  review_note text [null]
+  verified_by bigint [null, note: 'FK → users, set null']
+  verified_at timestamp [null]
+  answers json [null]
+  consent_at timestamp [not null]
+  checked_in_at timestamp [null]
+  checked_in_by bigint [null, note: 'FK → users, set null']
+  cancelled_at timestamp [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    (event_id, user_id) [unique, name: 'registrations_event_user_unique']
+    (event_id, status) [name: 'registrations_event_status_index']
+    (event_id, payment_proof_hash) [name: 'registrations_event_proof_hash_index']
+    ticket_code [name: 'registrations_ticket_code_index']
+  }
+}
+
+Table registration_status_logs {
+  id bigint [pk, increment]
+  registration_id bigint [not null, note: 'FK → registrations, cascade']
+  from_status varchar(30) [null, note: 'null saat baris pertama']
+  to_status varchar(30) [not null]
+  actor_id bigint [null, note: 'FK → users, set null; null = sistem']
+  note text [null]
+  created_at timestamp [not null, note: 'append-only, tanpa updated_at']
+}
+
+Table moderation_logs {
+  id bigint [pk, increment]
+  actor_id bigint [not null, note: 'FK → users, restrict']
+  action varchar(50) [not null, note: 'event.hide, user.suspend, nim.correct, ...']
+  target_type varchar(50) [not null]
+  target_id bigint [not null]
+  reason text [null]
+  meta json [null]
+  created_at timestamp [not null, note: 'append-only, tanpa updated_at']
+}
+
+// ---------------------------------------------------------------------------
+// Tabel bawaan Laravel yang tetap dipakai (tidak digambar di ERD P3, hanya
+// dicatat agar lengkap): password_reset_tokens, sessions, cache, cache_locks,
+// jobs, job_batches, failed_jobs. `notifications` ditambahkan di v1.5.
+// ---------------------------------------------------------------------------
+
+Table password_reset_tokens {
+  email varchar(191) [pk]
+  token varchar(255) [not null]
+  created_at timestamp [null]
+}
+
+Table sessions {
+  id varchar(191) [pk]
+  user_id bigint [null, note: 'FK → users, set null']
+  ip_address varchar(45) [null]
+  user_agent text [null]
+  payload longtext [not null]
+  last_activity int [not null]
+
+  indexes {
+    last_activity [name: 'sessions_last_activity_index']
+    user_id [name: 'sessions_user_id_index']
+  }
+}
+
+Table cache {
+  key varchar(191) [pk]
+  value mediumtext [not null]
+  expiration bigint [not null]
+}
+
+Table jobs {
+  id bigint [pk, increment]
+  queue varchar(255) [not null]
+  payload longtext [not null]
+  attempts tinyint [not null]
+  reserved_at int [null]
+  available_at int [not null]
+  created_at int [not null]
+
+  indexes {
+    queue [name: 'jobs_queue_index']
+  }
+}
+
+Table job_batches {
+  id varchar(255) [pk]
+  name varchar(255) [not null]
+  total_jobs int [not null]
+  pending_jobs int [not null]
+  failed_jobs int [not null]
+  failed_job_ids longtext [not null]
+  options mediumtext [null]
+  cancelled_at int [null]
+  created_at int [not null]
+  finished_at int [null]
+}
+
+Table failed_jobs {
+  id bigint [pk, increment]
+  uuid varchar(255) [not null, unique]
+  connection text [not null]
+  queue text [not null]
+  payload longtext [not null]
+  exception longtext [not null]
+  failed_at timestamp [not null]
+}
+
+// ---------------------------------------------------------------------------
+// Relasi + aksi hapus sesuai kamus data §5.2
+// ---------------------------------------------------------------------------
+
+Ref: study_programs.faculty_id > faculties.id [delete: restrict]
+Ref: users.study_program_id > study_programs.id [delete: set null]
+Ref: organizations.faculty_id > faculties.id [delete: set null]
+Ref: organizations.study_program_id > study_programs.id [delete: set null]
+Ref: organization_members.organization_id > organizations.id [delete: cascade]
+Ref: organization_members.user_id > users.id [delete: cascade]
+Ref: organizer_applications.user_id > users.id [delete: cascade]
+Ref: organizer_applications.organization_id > organizations.id [delete: set null]
+Ref: organizer_applications.reviewed_by > users.id [delete: set null]
+Ref: events.organization_id > organizations.id [delete: restrict]
+Ref: events.created_by > users.id [delete: restrict]
+Ref: events.category_id > categories.id [delete: set null]
+Ref: events.hidden_by > users.id [delete: set null]
+Ref: event_faculties.event_id > events.id [delete: cascade]
+Ref: event_faculties.faculty_id > faculties.id [delete: cascade]
+Ref: event_study_programs.event_id > events.id [delete: cascade]
+Ref: event_study_programs.study_program_id > study_programs.id [delete: cascade]
+Ref: event_form_fields.event_id > events.id [delete: cascade]
+Ref: registrations.event_id > events.id [delete: restrict]
+Ref: registrations.user_id > users.id [delete: restrict]
+Ref: registrations.verified_by > users.id [delete: set null]
+Ref: registrations.checked_in_by > users.id [delete: set null]
+Ref: registration_status_logs.registration_id > registrations.id [delete: cascade]
+Ref: registration_status_logs.actor_id > users.id [delete: set null]
+Ref: moderation_logs.actor_id > users.id [delete: restrict]
+Ref: sessions.user_id > users.id [delete: set null]
