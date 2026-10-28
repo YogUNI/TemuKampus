@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Database\Factories\ModerationLogFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -15,6 +17,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['actor_id', 'action', 'target_type', 'target_id', 'reason', 'meta'])]
 class ModerationLog extends Model
 {
+    /** @use HasFactory<ModerationLogFactory> */
+    use HasFactory;
+
     /**
      * @return array<string, string>
      */

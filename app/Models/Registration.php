@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\RegistrationStatus;
+use Database\Factories\RegistrationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,6 +26,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Registration extends Model
 {
+    /** @use HasFactory<RegistrationFactory> */
+    use HasFactory;
+
     /**
      * Pendaftaran baru selalu dimulai sebagai `pending_verification`
      * (ARCH §6.1); kolom `status` tidak punya default di database.

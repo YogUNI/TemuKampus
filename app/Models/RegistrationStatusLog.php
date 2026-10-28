@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Database\Factories\RegistrationStatusLogFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,6 +16,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['registration_id', 'from_status', 'to_status', 'actor_id', 'note'])]
 class RegistrationStatusLog extends Model
 {
+    /** @use HasFactory<RegistrationStatusLogFactory> */
+    use HasFactory;
+
     /**
      * @return array<string, string>
      */

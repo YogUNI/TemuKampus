@@ -142,6 +142,8 @@ flowchart LR
 8. **Waktu**: kolom datetime, cast `datetime`; tampilkan dengan Carbon locale `id` zona `Asia/Jakarta`.
 9. **Pesan error domain** dalam Bahasa Indonesia lewat `lang/id/registration.php`.
 10. **Mass assignment**: `$fillable` eksplisit; `role`, `status`, `nim`, `suspended_*` **tidak** fillable.
+11. **Konfigurasi model = atribut PHP Laravel 13**: `#[Fillable]`, `#[Hidden]`, `#[Scope]` (metode scope tanpa prefix `scope`), `#[WithoutTimestamps]`; bukan properti `$fillable`/`$hidden`.
+12. **Factory & data uji**: kolom yang sengaja tidak fillable diisi lewat `withProtected()` (trait `Database\Factories\Concerns\FillsProtectedColumns` → `forceFill`) **hanya di factory**; proteksi mass assignment di kode aplikasi tidak pernah dilonggarkan (`Model::unguarded` dilarang).
 
 ### 4.3 Middleware (alias di `bootstrap/app.php`)
 | Alias | Fungsi |
