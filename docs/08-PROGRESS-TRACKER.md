@@ -23,7 +23,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 0.8 | Baseline frontend: Vite, Tailwind v4, Alpine, font | Plan 0.8 | Y | `main` | – |
 | [x] | 0.9 | Pint, Larastan, Pest contoh, (opsional) GitHub Actions | Plan 0.9 | Y | `main` | – |
 | [ ] | 0.10 | Semua anggota `git pull` & bisa menjalankan proyek | – | semua | – | – |
-| [ ] | 0.11 | Pasang `scripts/sync.ps1` & `fresh.ps1`; buat DB `temukampus_test`; atur `phpunit.xml`; `DB::prohibitDestructiveCommands` | DevWorkflow §4,6 | Y | `chore/yoga/dev-workflow` | – |
+| [x] | 0.11 | Pasang `scripts/sync.ps1` & `fresh.ps1`; buat DB `temukampus_test`; atur `phpunit.xml`; `DB::prohibitDestructiveCommands` | DevWorkflow §4,6 | Y | `main` | – |
 
 ## Fase 1 — Dokumen UTS (P1–P3) 🏁
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |

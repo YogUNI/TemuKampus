@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +20,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Blocks db:wipe, migrate:fresh, migrate:refresh, migrate:reset and
+        // migrate:rollback whenever the app runs in production.
+        DB::prohibitDestructiveCommands($this->app->isProduction());
     }
 }
