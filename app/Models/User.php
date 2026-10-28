@@ -15,7 +15,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property Role $role
+ * @property AccountType $account_type
+ * @property string|null $nim
+ * @property int|null $study_program_id
+ * @property int|null $cohort_year
+ * @property string|null $phone
+ * @property string|null $institution_name
+ * @property UserStatus $status
+ * @property Carbon|null $email_verified_at
+ * @property Carbon|null $terms_accepted_at
+ * @property Carbon|null $suspended_at
+ * @property string|null $suspended_reason
+ */
 #[Fillable([
     'name',
     'email',
@@ -32,6 +50,26 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /**
+     * Nilai awal untuk kolom nullable, supaya instance model selalu punya
+     * kuncinya (Model::preventAccessingMissingAttributes aktif di non-produksi).
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => 'user',
+        'account_type' => 'umb',
+        'status' => 'active',
+        'nim' => null,
+        'study_program_id' => null,
+        'cohort_year' => null,
+        'institution_name' => null,
+        'phone' => null,
+        'suspended_at' => null,
+        'suspended_reason' => null,
+        'terms_accepted_at' => null,
+    ];
 
     /**
      * `role`, `status`, `nim`, `suspended_*` sengaja TIDAK fillable

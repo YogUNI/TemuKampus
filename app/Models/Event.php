@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AccountType;
 use App\Enums\Audience;
 use App\Enums\EventFormat;
 use App\Enums\EventStatus;
@@ -230,6 +231,87 @@ class Event extends Model
             $query->where('title', 'like', $like)
                 ->orWhere('summary', 'like', $like);
         });
+    }
+
+    /**
+     * BR-04: event yang boleh didaftari pengguna ini.
+     *
+     * `public` = akun terverifikasi; `umb_only` = akun UMB; `restricted` = UMB
+     * yang lolos (a) fakultas ATAU prodi (OR) dan (b) rentang angkatan (AND).
+     * Pengguna tanpa prodi dikenal tidak lolos event `restricted`.
+     *
+     * Dipakai beranda ("Cocok untuk kamu") dan filter katalog; EligibilityChecker
+     * (Fase 7) memakai scope yang sama agar aturannya tunggal.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function eligibleFor(Builder $query, User $user): void
+    {
+        $isUmb = $user->account_type === AccountType::Umb;
+        $isVerified = $user->email_verified_at !== null;
+
+        // Fakultas pengguna diturunkan dari prodi; query eksplisit agar tidak
+        // memicu lazy loading (Model::preventLazyLoading aktif di non-produksi).
+        $facultyId = $user->study_program_id === null
+            ? null
+            : StudyProgram::query()->whereKey($user->study_program_id)->value('faculty_id');
+
+        $query->where(function (Builder $query) use ($isUmb, $isVerified, $facultyId, $user): void {
+            if (! $isVerified && ! $isUmb) {
+                // Akun belum terverifikasi dan bukan mahasiswa UMB: tidak ada yang cocok.
+                $query->whereRaw('1 = 0');
+
+                return;
+            }
+
+            if ($isVerified) {
+                $query->orWhere('audience', Audience::Public);
+            }
+
+            if (! $isUmb) {
+                return;
+            }
+
+            $query->orWhere('audience', Audience::UmbOnly);
+
+            if ($user->study_program_id === null) {
+                return;
+            }
+
+            $query->orWhere(function (Builder $query) use ($facultyId, $user): void {
+                $query->where('audience', Audience::Restricted)
+                    // (a) daftar kosong = tanpa syarat; kalau ada, fakultas ATAU prodi
+                    ->where(function (Builder $query) use ($facultyId, $user): void {
+                        $query->where(function (Builder $query): void {
+                            $query->whereDoesntHave('faculties')
+                                ->whereDoesntHave('studyPrograms');
+                        })
+                            ->orWhereHas('faculties', fn (Builder $query) => $query->whereKey($facultyId))
+                            ->orWhereHas('studyPrograms', fn (Builder $query) => $query->whereKey($user->study_program_id));
+                    })
+                    // (b) rentang angkatan
+                    ->where(function (Builder $query) use ($user): void {
+                        $query->whereNull('cohort_min')
+                            ->orWhere('cohort_min', '<=', $user->cohort_year);
+                    })
+                    ->where(function (Builder $query) use ($user): void {
+                        $query->whereNull('cohort_max')
+                            ->orWhere('cohort_max', '>=', $user->cohort_year);
+                    });
+            });
+        });
+    }
+
+    /**
+     * Urutkan yang masih ada slot lebih dulu, lalu yang terdekat (F-15).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function availableFirst(Builder $query): void
+    {
+        $query->orderByRaw('(quota is null or registrations_count < quota) desc');
     }
 
     /**

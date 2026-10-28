@@ -54,7 +54,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 |---|---|---|---|---|---|---|
 | [x] | 3.1 | Layout app/panel/auth + navigasi + tab bar mobile | Design §5 | Y | `main` | – |
 | [x] | 3.2 | Komponen halaman (event-card, ticket, stepper, table, tabs) | Design §7 | Y | `main` | – |
-| [ ] | 3.3a | Beranda | F-15, Design 6.1 | | | |
+| [x] | 3.3a | Beranda | F-15, Design 6.1 | Y | `main` | – |
 | [ ] | 3.3b | Detail event | F-17, Design 6.2 | | | |
 | [ ] | 3.3c | Login & Registrasi (tampilan) | F-01, F-02 | | | |
 | [ ] | 3.3d | Tiket Saya | F-21 | | | |

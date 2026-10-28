@@ -48,7 +48,7 @@ class EventFactory extends Factory
             'is_paid' => false,
             'price' => 0,
             'use_unique_code' => false,
-            'skp_points' => 0,
+            'skp_points' => null,
             'certificate_provided' => false,
             'audience' => Audience::UmbOnly->value,
         ];

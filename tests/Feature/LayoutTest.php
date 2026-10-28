@@ -53,7 +53,7 @@ it('shows an empty state when nothing is upcoming', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('Belum ada acara mendatang')
-        ->assertSee('Ajukan jadi penyelenggara');
+        ->assertSee('Daftar sebagai penyelenggara');
 });
 
 it('shows the account menu and the mobile tab bar once signed in', function () {

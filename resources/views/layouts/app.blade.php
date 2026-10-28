@@ -15,8 +15,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@hasSection('title')@yield('title') — @endif TemuKampus</title>
+    <title>@hasSection('full-title')@yield('full-title')@else @hasSection('title')@yield('title') — @endif TemuKampus @endif</title>
     <meta name="description" content="@yield('description', 'Temukan acara kampus Universitas Mercu Buana: seminar, workshop, lomba, dan rekrutmen kepanitiaan. Lihat jadwal, cek syarat, daftar sekali jalan.')">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="TemuKampus">
+    <meta property="og:title" content="@yield('og-title', 'TemuKampus — Event kampus UMB')">
+    <meta property="og:description" content="@yield('description', 'Temukan acara kampus Universitas Mercu Buana: seminar, workshop, lomba, dan rekrutmen kepanitiaan.')">
     <meta name="theme-color" content="{{ config('temukampus.brand_color') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')

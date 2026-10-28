@@ -21,11 +21,7 @@
     ];
     $tone = $tones[$event->id % count($tones)];
 
-    $initials = collect(explode(' ', $event->organization->name))
-        ->reject(fn (string $word): bool => in_array(mb_strtolower($word), ['dan', 'of'], true))
-        ->take(2)
-        ->map(fn (string $word): string => mb_strtoupper(mb_substr($word, 0, 1)))
-        ->implode('');
+    $initials = $event->organization->initials();
 
     $cardClasses = 'group flex h-full flex-col overflow-hidden rounded-card border-[1.5px] border-ink-200 bg-surface '
         .'transition-[transform,border-color,box-shadow] duration-200 ease-snap '

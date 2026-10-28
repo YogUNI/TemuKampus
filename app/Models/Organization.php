@@ -101,4 +101,16 @@ class Organization extends Model
     {
         $query->where('status', OrganizationStatus::Active);
     }
+
+    /**
+     * Inisial dua huruf untuk poster geometris saat logo/poster belum ada.
+     */
+    public function initials(): string
+    {
+        return collect(explode(' ', $this->name))
+            ->reject(fn (string $word): bool => in_array(mb_strtolower($word), ['dan', 'of', 'the'], true))
+            ->take(2)
+            ->map(fn (string $word): string => mb_strtoupper(mb_substr($word, 0, 1)))
+            ->implode('');
+    }
 }

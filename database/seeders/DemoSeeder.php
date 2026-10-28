@@ -476,7 +476,7 @@ class DemoSeeder extends Seeder
                 'payment_bank_name' => $isPaid ? 'BCA' : null,
                 'payment_account_number' => $isPaid ? '1234567890' : null,
                 'payment_account_name' => $isPaid ? 'Kemahasiswaan UMB' : null,
-                'skp_points' => $spec['skp'] ?? 0,
+                'skp_points' => $spec['skp'] ?? null,
                 'certificate_provided' => true,
                 'audience' => ($spec['audience'] ?? Audience::UmbOnly)->value,
                 'status' => $status->value,

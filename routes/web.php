@@ -1,25 +1,16 @@
 <?php
 
 use App\Enums\RegistrationStatus;
+use App\Http\Controllers\Public\HomeController;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Halaman publik. Beranda masih memakai closure; controller khusus menyusul di
-| sub-step 3.3 (route map: docs/02-ARCHITECTURE.md §10.1).
+| Halaman publik (route map: docs/02-ARCHITECTURE.md §10.1).
 */
-Route::get('/', fn () => view('home', [
-    'upcoming' => Event::query()
-        ->with(['organization', 'category'])
-        ->withCount(['registrations as registrations_count' => fn ($query) => $query->active()])
-        ->visible()
-        ->upcoming()
-        ->orderBy('start_at')
-        ->take(3)
-        ->get(),
-]))->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 Route::view('/acara', 'events.index')->name('events.index');
 
