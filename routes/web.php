@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\RegistrationStatus;
+use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
 use App\Models\Event;
 use App\Models\Registration;
@@ -13,6 +14,15 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 
 Route::view('/acara', 'events.index')->name('events.index');
+
+Route::get('/e/{event:slug}', [EventController::class, 'show'])->name('events.show');
+
+/*
+| Halaman formulir pendaftaran menyusul di fase pendaftaran (F-19); untuk
+| sekarang rute ini menjaga tombol CTA tetap bisa diklik saat demo UTS.
+*/
+Route::get('/e/{event:slug}/daftar', fn (Event $event) => view('events.register', ['event' => $event]))
+    ->name('registrations.create');
 
 /*
 | Halaman internal: hanya hidup di laptop developer (sub-step 2.8 dan 3.1).

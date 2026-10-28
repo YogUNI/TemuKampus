@@ -12,11 +12,13 @@ document.addEventListener('alpine:init', () => {
         show() {
             this.trigger = document.activeElement;
             this.open = true;
+            document.documentElement.style.overflow = 'hidden';
             this.$nextTick(() => this.$refs.panel?.focus());
         },
 
         close() {
             this.open = false;
+            document.documentElement.style.overflow = '';
             this.trigger?.focus?.();
         },
 

@@ -114,9 +114,9 @@ it('renders a modal as an accessible dialog', function () {
 it('wires the modal trigger inside the Alpine scope', function () {
     // Regresi: tombol pemicu di luar x-data tidak pernah diinisialisasi Alpine
     // sehingga modal tidak pernah terbuka (ditemukan lewat uji browser).
-    $html = Blade::render(
-        '<x-modal name="demo" title="Halo"><x-slot:trigger><x-button>Buka modal</x-button></x-slot:trigger>Isi</x-modal>'
-    );
+    // Dirender dari berkas view, bukan Blade::render(), karena string-compiled
+    // view dengan slot meninggalkan output buffer terbuka (tes jadi "risky").
+    $html = view()->file(base_path('tests/Fixtures/views/modal-trigger.blade.php'))->render();
 
     expect($html)->toContain('x-data="modal"');
     expect($html)->toContain('x-on:click="show()"');

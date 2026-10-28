@@ -22,6 +22,7 @@
         x-show="open"
         x-cloak
         x-transition.opacity.duration.200ms
+        x-on:click.self="close()"
         class="fixed inset-0 z-50 flex items-end justify-center bg-ink-900/50 p-0 sm:items-center sm:p-6"
     >
         <div
