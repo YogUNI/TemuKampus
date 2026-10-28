@@ -15,11 +15,11 @@ Pembagian jobdesk (siapa memegang fase mana) diisi tim di `docs/08-PROGRESS-TRAC
 ## 2. Aturan emas
 1. `main` **selalu** bisa `migrate:fresh --seed`, `npm run build`, dan `php artisan test` hijau.
 2. Haikal & Lukman **tidak pernah** commit/push ke `main`. Satu bagian pekerjaan = satu branch = satu PR.
-3. Yoga boleh push langsung ke `main` **hanya** untuk: perbaikan kecil/hotfix, perubahan dokumen, merge PR, tag rilis. Perubahan fitur sebaiknya tetap lewat branch + PR agar ada jejak review.
+3. Yoga boleh commit **dan push langsung ke `main`** untuk setiap sub-step selama ia satu-satunya pengembang aktif (termasuk seluruh Fase 0). Branch fitur untuk Yoga bersifat opsional, bukan wajib. Agent yang bekerja atas nama Yoga menjalankan `git commit` + `git push` ke `main`; atas nama Haikal/Lukman agent **tidak** boleh push.
 4. Tidak ada `git push --force` ke `main` (siapa pun). Salah commit? Pakai `git revert`.
 5. Migration yang sudah di `main` **tidak diedit** setelah ERD dibekukan (tag `erd-v1`); buat migration baru.
 6. Tidak ada rahasia/data asli di Git (`.env`, backup DB, foto bukti bayar, data mahasiswa asli).
-7. Agent AI bekerja **hanya di branch**; manusia yang mem-push dan membuka PR.
+7. Agent AI atas nama **Yoga** boleh `git commit` **dan** `git push` ke `main` (lihat aturan 3). Agent atas nama **Haikal/Lukman** hanya bekerja di branch mereka dan **tidak** push; PR dibuka manusia.
 
 ## 3. Model branch
 
@@ -202,7 +202,7 @@ Satu commit = satu perubahan logis. Jangan commit file hasil build (`public/buil
 ## 12. Bekerja dengan agent Antigravity
 
 - Satu agent = satu branch = satu sub-step. Jangan biarkan dua agent mengedit file yang sama.
-- Instruksikan agent: *commit lokal boleh, jangan `git push`, jangan `--force`, jangan sentuh `main`*. Manusia yang push.
+- Instruksikan agent: *commit + push ke `main` hanya bila bekerja atas nama Yoga; atas nama Haikal/Lukman: commit di branch sendiri, jangan `git push`, jangan `--force`, jangan sentuh `main`*. Jangan pernah `git push --force`.
 - Setiap sesi dimulai dengan **Prompt pembuka sesi** (plan Lampiran A) memuat nomor sub-step.
 - Setelah agent selesai: baca diff **sendiri**, jalankan di browser, jalankan perintah kualitas, baru buka PR.
 - Agent kedua boleh dipakai sebagai peninjau (plan Lampiran B) tetapi keputusan akhir tetap manusia (Yoga).

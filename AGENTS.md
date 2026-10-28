@@ -57,8 +57,9 @@ Verify every Laravel 13 / package API with the Laravel Boost docs tool or offici
 - Mobile-first: event links are opened from WhatsApp on phones. Every page needs loading, empty and error states, visible keyboard focus, and AA contrast.
 
 ## Git rules (see CONTRIBUTING.md)
-- Work ONLY on a feature branch named `feat|fix|docs|test|chore/<owner>/<step>-<slug>` (owner = yoga | haikal | lukman). Never commit on `main`.
-- You may commit locally. NEVER run `git push`, `git push --force`, `git rebase` on shared branches, or touch `main`; the human pushes and opens the PR. Only Yoga may push to `main`; Haikal and Lukman always use branches + PR.
+- **Yoga (maintainer) works directly on `main`**: implement the sub-step, commit with a conventional message, and push to `main` in the same turn. The agent working on Yoga's behalf runs the `git commit` **and** `git push` commands; Yoga no longer pushes by hand.
+- **Haikal and Lukman never commit or push to `main`.** They work on `feat|fix|docs|test|chore/<owner>/<step>-<slug>` (owner = haikal | lukman) and open a PR. An agent acting for them must stay on that branch and must **not** run `git push` — only Yoga merges.
+- Never `git push --force` or rewrite history on `main`; fix a bad commit with `git revert`.
 - Never edit another person's branch or files outside your sub-step. Never create a migration unless your sub-step is a migration step (one person at a time). After tag `erd-v1`, never edit a merged migration.
 
 ## Workflow for every task
