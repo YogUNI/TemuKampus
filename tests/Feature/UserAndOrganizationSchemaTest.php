@@ -6,33 +6,8 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Kunci skema 2.2b terhadap docs/02-ARCHITECTURE.md §5.2 (tag `erd-v1`).
- *
- * @return array<string, array<string, mixed>>
+ * Helper `columnsOf()`, `insertUser()`, `insertOrganization()` ada di tests/Pest.php.
  */
-function columnsOf(string $table): array
-{
-    return collect(Schema::getColumns($table))->mapWithKeys(fn (array $c) => [$c['name'] => $c])->all();
-}
-
-function insertUser(string $email, ?string $nim = null): int
-{
-    return DB::table('users')->insertGetId([
-        'name' => 'Raka Pratama',
-        'email' => $email,
-        'password' => bcrypt('rahasia'),
-        'nim' => $nim,
-    ]);
-}
-
-function insertOrganization(string $slug, array $attributes = []): int
-{
-    return DB::table('organizations')->insertGetId(array_merge([
-        'name' => 'HIMA TI',
-        'slug' => $slug,
-        'type' => 'hima',
-    ], $attributes));
-}
-
 it('adds every documented column to users', function () {
     $columns = columnsOf('users');
 

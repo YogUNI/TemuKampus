@@ -386,8 +386,8 @@ Constraint "satu pending per user" ditegakkan di Action dengan mengunci baris us
 | is_paid | bool | default false |
 | price | int unsigned | default 0 (rupiah) |
 | use_unique_code | bool | default true |
-| payment_bank_name / payment_account_number / payment_account_name | varchar null | |
-| payment_qris_path | varchar null | disk public (QRIS memang untuk dibayar) |
+| payment_bank_name / payment_account_number / payment_account_name | varchar(100) / varchar(50) / varchar(150) null | |
+| payment_qris_path | varchar(255) null | disk public (QRIS memang untuk dibayar) |
 | payment_instructions | text null | |
 | skp_points | smallint unsigned null | null = tanpa SKP |
 | certificate_provided | bool | default false |
@@ -407,7 +407,7 @@ Index: `(status, start_at)`, `organization_id`, `category_id`, `hidden_at`, `skp
 PK komposit `(event_id, faculty_id)` / `(event_id, study_program_id)`; FK cascade. **Tanpa** `created_at`/`updated_at`: pivot murni penghubung, tidak ada yang membacanya.
 
 #### `event_form_fields` (v1.5)
-`event_id` FK cascade · `key` varchar(60) (unique per event) · `label` varchar(160) · `type` varchar(20) (`text`,`textarea`,`select`,`radio`,`checkbox`,`number`) · `options` json null · `is_required` bool · `help_text` varchar(255) null · `sort_order` smallint
+`event_id` FK cascade · `key` varchar(60) (unique per event) · `label` varchar(160) · `type` varchar(20) (`text`,`textarea`,`select`,`radio`,`checkbox`,`number`) · `options` json null · `is_required` bool default false · `help_text` varchar(255) null · `sort_order` smallint default 0
 
 #### `registrations`
 | Kolom | Tipe | Catatan |

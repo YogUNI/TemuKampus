@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /*
@@ -47,4 +49,54 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper skema (dipakai beberapa feature test)
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * @return array<string, array<string, mixed>>
+ */
+function columnsOf(string $table): array
+{
+    return collect(Schema::getColumns($table))->mapWithKeys(fn (array $c) => [$c['name'] => $c])->all();
+}
+
+function insertUser(string $email, ?string $nim = null): int
+{
+    return DB::table('users')->insertGetId([
+        'name' => 'Raka Pratama',
+        'email' => $email,
+        'password' => bcrypt('rahasia'),
+        'nim' => $nim,
+    ]);
+}
+
+/**
+ * @param  array<string, mixed>  $attributes
+ */
+function insertOrganization(string $slug, array $attributes = []): int
+{
+    return DB::table('organizations')->insertGetId(array_merge([
+        'name' => 'HIMA TI',
+        'slug' => $slug,
+        'type' => 'hima',
+    ], $attributes));
+}
+
+/**
+ * @param  array<string, mixed>  $attributes
+ */
+function insertEvent(string $slug, array $attributes = []): int
+{
+    return DB::table('events')->insertGetId(array_merge([
+        'organization_id' => insertOrganization('org-'.$slug),
+        'created_by' => insertUser($slug.'@example.test'),
+        'title' => 'Seminar Nasional',
+        'slug' => $slug,
+        'format' => 'offline',
+    ], $attributes));
 }
