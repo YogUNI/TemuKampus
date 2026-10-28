@@ -3,10 +3,12 @@
 use App\Enums\RegistrationStatus;
 use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\TicketController;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\StudyProgram;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Fortify;
 
@@ -41,6 +43,14 @@ if (! class_exists(Fortify::class)) {
 }
 
 /*
+| Tiket saya (sub-step 3.3d, F-21). Detail tiket tunggal menyusul di 8.4.
+*/
+Route::middleware('auth')->group(function () {
+    Route::get('/tiket', [TicketController::class, 'index'])->name('tickets.index');
+    Route::get('/tiket/{code}', [TicketController::class, 'show'])->name('tickets.show');
+});
+
+/*
 | Halaman internal: hanya hidup di laptop developer (sub-step 2.8 dan 3.1).
 */
 if (app()->environment('local')) {
@@ -48,6 +58,18 @@ if (app()->environment('local')) {
     Route::view('/_dev/layout', 'dev.layout')->name('dev.layout');
     Route::view('/_dev/layout/panel', 'dev.panel-preview')->name('dev.layout.panel');
     Route::view('/_dev/layout/auth', 'dev.auth-preview')->name('dev.layout.auth');
+
+    /*
+    | Jalan pintas demo: masuk sebagai pengguna mana pun TANPA password, hanya
+    | di APP_ENV=local. Dibutuhkan sebelum Fortify dipasang di Fase 4 supaya
+    | halaman ber-login (tiket, panel) bisa dicoba. Tidak pernah aktif di
+    | staging/produksi.
+    */
+    Route::get('/_dev/masuk/{user}', function (User $user) {
+        Auth::login($user);
+
+        return redirect()->route('tickets.index');
+    })->name('dev.masuk');
 
     /*
     | Katalog komponen halaman (sub-step 3.2) memakai data seeder sungguhan.

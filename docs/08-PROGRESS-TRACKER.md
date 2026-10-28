@@ -57,7 +57,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 3.3a | Beranda | F-15, Design 6.1 | Y | `main` | – |
 | [x] | 3.3b | Detail event | F-17, Design 6.2 | Y | `main` | – |
 | [x] | 3.3c | Login & Registrasi (tampilan) | F-01, F-02 | Y | `main` | – |
-| [ ] | 3.3d | Tiket Saya | F-21 | | | |
+| [x] | 3.3d | Tiket Saya | F-21 | Y | `main` | – |
 | [ ] | 3.3e | Form event panitia (wizard) **atau** daftar event | F-10 / F-24 | | | |
 | [ ] | 3.3f | Dashboard Superadmin | F-29, Design 6.7 | | | |
 | [ ] | 3.4 | QA responsif & aksesibilitas + screenshot laporan | Design §11 | | | |

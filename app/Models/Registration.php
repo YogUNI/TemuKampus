@@ -122,4 +122,62 @@ class Registration extends Model
             array_filter(RegistrationStatus::cases(), fn (RegistrationStatus $status): bool => $status->isActive()),
         ));
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Tab "Tiket saya" (F-21)
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Terkonfirmasi dan acaranya belum berakhir.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forUpcomingEvents(Builder $query): void
+    {
+        $query->where('status', RegistrationStatus::Confirmed)
+            ->whereHas('event', fn (Builder $event) => $event->where('end_at', '>=', now()));
+    }
+
+    /**
+     * Menunggu verifikasi panitia, termasuk yang diminta revisi.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function awaitingVerification(Builder $query): void
+    {
+        $query->whereIn('status', [
+            RegistrationStatus::PendingVerification->value,
+            RegistrationStatus::NeedsRevision->value,
+        ]);
+    }
+
+    /**
+     * Terkonfirmasi dan acaranya sudah berakhir.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forFinishedEvents(Builder $query): void
+    {
+        $query->where('status', RegistrationStatus::Confirmed)
+            ->whereHas('event', fn (Builder $event) => $event->where('end_at', '<', now()));
+    }
+
+    /**
+     * Dibatalkan peserta atau ditolak panitia.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function cancelledOrRejected(Builder $query): void
+    {
+        $query->whereIn('status', [
+            RegistrationStatus::Cancelled->value,
+            RegistrationStatus::Rejected->value,
+        ]);
+    }
 }

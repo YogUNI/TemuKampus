@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\RegistrationStatus;
+use App\Models\Event;
+use App\Models\Registration;
+use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+
+/**
+ * Tiket saya (F-21): empat tab, tab aktif tersimpan di query `?tab=`.
+ * Halaman tiket tunggal (stepper, grup WhatsApp, pembatalan) menyusul di 8.4.
+ */
+class TicketController
+{
+    /** @var array<int, string> */
+    public const TABS = ['akan-datang', 'menunggu', 'selesai', 'dibatalkan'];
+
+    public function index(Request $request): View
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $tab = (string) $request->query('tab', self::TABS[0]);
+
+        if (! in_array($tab, self::TABS, true)) {
+            $tab = self::TABS[0];
+        }
+
+        $statusCounts = Registration::query()
+            ->whereBelongsTo($user)
+            ->selectRaw('status, COUNT(*) AS total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $revisionCount = (int) ($statusCounts[RegistrationStatus::NeedsRevision->value] ?? 0);
+
+        return view('tickets.index', [
+            'tab' => $tab,
+            'registrations' => $this->queryFor($user, $tab)->paginate(10)->withQueryString(),
+            'counts' => [
+                'akan-datang' => $this->queryFor($user, 'akan-datang')->count(),
+                'menunggu' => (int) ($statusCounts[RegistrationStatus::PendingVerification->value] ?? 0) + $revisionCount,
+                'selesai' => $this->queryFor($user, 'selesai')->count(),
+                'dibatalkan' => (int) ($statusCounts[RegistrationStatus::Cancelled->value] ?? 0)
+                    + (int) ($statusCounts[RegistrationStatus::Rejected->value] ?? 0),
+            ],
+            'revisionCount' => $revisionCount,
+        ]);
+    }
+
+    /**
+     * Detail tiket masih berupa halaman sementara sampai sub-step 8.4.
+     */
+    public function show(Request $request, string $code): View
+    {
+        $registration = Registration::query()
+            ->with(['event.organization'])
+            ->where('ticket_code', $code)
+            ->whereBelongsTo($request->user())
+            ->firstOrFail();
+
+        return view('tickets.show', ['registration' => $registration]);
+    }
+
+    /**
+     * @return Builder<Registration>
+     */
+    private function base(User $user): Builder
+    {
+        return Registration::query()
+            ->whereBelongsTo($user)
+            ->with(['event.organization']);
+    }
+
+    /**
+     * @return Builder<Registration>
+     */
+    private function queryFor(User $user, string $tab): Builder
+    {
+        return match ($tab) {
+            'menunggu' => $this->base($user)
+                ->awaitingVerification()
+                ->orderByDesc('registrations.created_at'),
+            'selesai' => $this->base($user)
+                ->forFinishedEvents()
+                ->orderByDesc($this->eventSort('end_at')),
+            'dibatalkan' => $this->base($user)
+                ->cancelledOrRejected()
+                ->orderByDesc('registrations.updated_at'),
+            default => $this->base($user)
+                ->forUpcomingEvents()
+                ->orderBy($this->eventSort('start_at')),
+        };
+    }
+
+    /**
+     * Subquery untuk mengurutkan berdasarkan kolom event tanpa join.
+     *
+     * @return Builder<Event>
+     */
+    private function eventSort(string $column): Builder
+    {
+        return Event::query()
+            ->select($column)
+            ->whereColumn('events.id', 'registrations.event_id');
+    }
+}
