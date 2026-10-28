@@ -1,0 +1,31 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Domain configuration
+    |--------------------------------------------------------------------------
+    |
+    | Values from docs/02-ARCHITECTURE.md §16.2. Upload limits are in kilobytes
+    | because Laravel's "max" validation rule works in kilobytes.
+    |
+    */
+
+    'proof_retention_days' => (int) env('PROOF_RETENTION_DAYS', 90),
+
+    'max_proof_kb' => 4096,
+
+    'max_poster_kb' => 3072,
+
+    'must_verify_email' => true,
+
+    'unique_code_max' => 999,
+
+    'unique_code_ttl_minutes' => 120,
+
+    'ticket_code_prefix' => 'TK',
+
+    'unverified_prune_days' => 7,
+
+];

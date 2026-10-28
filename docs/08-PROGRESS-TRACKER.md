@@ -44,7 +44,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [ ] | 2.3 | Model: relasi, casts, fillable, scope | Arch §4 | | | |
 | [ ] | 2.4 | Factory + state | DB-Rules D | | | |
 | [ ] | 2.5 | Seeder referensi + superadmin + demo | DB-Rules D | | | |
-| [ ] | 2.6 | Konfigurasi aplikasi (strict, disk `proofs`, config temukampus) | Arch §16 | | | |
+| [x] | 2.6 | Konfigurasi aplikasi (strict, disk `proofs`, config temukampus) | Arch §16 | Y | `main` | – |
 | [ ] | 2.7 | Bahasa Indonesia (validasi, auth, domain) | Msg §1–3 | | | |
 | [ ] | 2.8 | Design token + komponen dasar + `/_dev/komponen` | Design §13,7 | | | |
 | [ ] | 2.9 | `migrate:fresh --seed` hijau + test relasi | – | | | |

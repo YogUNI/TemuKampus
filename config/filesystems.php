@@ -47,6 +47,19 @@ return [
             'report' => false,
         ],
 
+        /*
+        | Payment proofs. Private on purpose: never served directly, only through
+        | an authorized controller (docs/02-ARCHITECTURE.md §12).
+        */
+
+        'proofs' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/proofs'),
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
