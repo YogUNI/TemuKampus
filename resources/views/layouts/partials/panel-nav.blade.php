@@ -7,6 +7,11 @@
         >
             <x-icon :name="$item['icon']" :size="18" class="{{ $item['active'] ? 'text-white' : 'text-ink-500' }}" />
             <span>{{ $item['label'] }}</span>
+            @if (! empty($item['badge']))
+                <span class="ml-auto inline-flex items-center justify-center rounded-full bg-signal-500 px-2 py-0.5 text-xs font-bold text-ink-900">
+                    {{ $item['badge'] }}
+                </span>
+            @endif
         </a>
     @endforeach
 </nav>

@@ -49,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
      * - login: 5 per menit per (email+IP) (F-02)
      * - register: 5 per jam per IP (F-01)
      * - upload: 10 per menit per user/IP (F-07, §10.3, §10.4)
+     * - organizer-application: 3 per hari per user/IP (F-07)
      */
     protected function configureRateLimiting(): void
     {
@@ -68,6 +69,13 @@ class AppServiceProvider extends ServiceProvider
             $key = $user ? (string) $user->getAuthIdentifier() : (string) $request->ip();
 
             return Limit::perMinute(10)->by($key);
+        });
+
+        RateLimiter::for('organizer-application', function (Request $request): Limit {
+            $user = $request->user();
+            $key = $user ? (string) $user->getAuthIdentifier() : (string) $request->ip();
+
+            return Limit::perDay(3)->by($key);
         });
 
         // Pasang throttle:register pada rute POST /register Fortify (F-01, Arch §13)

@@ -5,11 +5,14 @@
      */
     $user = auth()->user();
     $isSuperadmin = $user?->role === \App\Enums\Role::Superadmin;
+    $pendingApplicationsCount = $isSuperadmin
+        ? \App\Models\OrganizerApplication::query()->where('status', \App\Enums\ApplicationStatus::Pending)->count()
+        : 0;
 
     $items = $isSuperadmin
         ? [
             ['label' => 'Ringkasan', 'href' => url('/admin'), 'icon' => 'gauge', 'active' => request()->is('admin')],
-            ['label' => 'Pengajuan penyelenggara', 'href' => url('/admin/pengajuan'), 'icon' => 'inbox', 'active' => request()->is('admin/pengajuan*')],
+            ['label' => 'Pengajuan penyelenggara', 'href' => url('/admin/pengajuan'), 'icon' => 'inbox', 'active' => request()->is('admin/pengajuan*'), 'badge' => $pendingApplicationsCount ?: null],
             ['label' => 'Moderasi acara', 'href' => url('/admin/acara'), 'icon' => 'shield-check', 'active' => request()->is('admin/acara*')],
             ['label' => 'Pengguna', 'href' => url('/admin/pengguna'), 'icon' => 'users', 'active' => request()->is('admin/pengguna*')],
             ['label' => 'Organisasi', 'href' => url('/admin/organisasi'), 'icon' => 'building', 'active' => request()->is('admin/organisasi*')],

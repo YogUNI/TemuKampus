@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Organizer\SubmitOrganizerApplication;
 use App\Enums\OrganizationStatus;
 use App\Enums\OrganizationType;
 use App\Enums\Role;
+use App\Http\Requests\StoreOrganizerApplicationRequest;
 use App\Models\Faculty;
 use App\Models\Organization;
 use App\Models\OrganizerApplication;
@@ -60,5 +62,22 @@ class OrganizerApplicationController extends Controller
             'faculties' => $faculties,
             'studyPrograms' => $studyPrograms,
         ]);
+    }
+
+    /**
+     * Simpan pengajuan penyelenggara baru (sub-step 5.2, F-07, BR-17).
+     */
+    public function store(
+        StoreOrganizerApplicationRequest $request,
+        SubmitOrganizerApplication $submitAction,
+    ): RedirectResponse {
+        /** @var User $user */
+        $user = $request->user();
+
+        $submitAction->handle($user, $request->validated());
+
+        return redirect()
+            ->route('applications.create')
+            ->with('status', 'Pengajuanmu terkirim. Kami kabari lewat email.');
     }
 }

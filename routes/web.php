@@ -37,6 +37,9 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
     Route::get('/ajukan-penyelenggara', [OrganizerApplicationController::class, 'create'])
         ->name('applications.create');
+    Route::post('/ajukan-penyelenggara', [OrganizerApplicationController::class, 'store'])
+        ->middleware('throttle:organizer-application')
+        ->name('applications.store');
 });
 
 /*
