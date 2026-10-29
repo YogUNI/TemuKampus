@@ -8,10 +8,10 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'reset' => 'Password kamu sudah diatur ulang.',
-    'sent' => 'Tautan atur ulang password sudah dikirim ke emailmu.',
-    'throttled' => 'Tunggu :seconds detik sebelum mencoba lagi.',
-    'token' => 'Token atur ulang password tidak valid.',
-    'user' => 'Kami tidak menemukan pengguna dengan alamat email itu.',
+    'reset' => 'Password diganti. Silakan masuk.',
+    'sent' => 'Jika email terdaftar, tautan atur ulang sudah dikirim.',
+    'throttled' => 'Terlalu banyak permintaan atur ulang password. Tunggu sebentar sebelum mencoba lagi.',
+    'token' => 'Tautan atur ulang password ini tidak valid atau sudah kedaluwarsa.',
+    'user' => 'Jika email terdaftar, tautan atur ulang sudah dikirim.',
 
 ];

@@ -7,8 +7,10 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Enums\UserStatus;
+use App\Http\Responses\FailedPasswordResetLinkRequestResponse;
 use App\Models\StudyProgram;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -16,6 +18,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse as FailedPasswordResetLinkRequestResponseContract;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -25,7 +28,7 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(FailedPasswordResetLinkRequestResponseContract::class, FailedPasswordResetLinkRequestResponse::class);
     }
 
     /**
@@ -59,6 +62,26 @@ class FortifyServiceProvider extends ServiceProvider
                 ->line('Satu langkah lagi. Verifikasi emailmu supaya bisa mendaftar event. Tautan berlaku 60 menit.')
                 ->action('Verifikasi email', $url)
                 ->line('Abaikan email ini jika kamu tidak merasa mendaftar akun di TemuKampus.');
+        });
+
+        // Kustomisasi pesan email lupa password (M2 - docs/07-MESSAGES-AND-EMAILS.md §4)
+        ResetPassword::toMailUsing(function (object $notifiable, string $token): MailMessage {
+            $name = $notifiable instanceof User ? $notifiable->name : 'Pengguna';
+            $email = method_exists($notifiable, 'getEmailForPasswordReset')
+                ? $notifiable->getEmailForPasswordReset()
+                : (string) ($notifiable->email ?? '');
+
+            $url = route('password.reset', [
+                'token' => $token,
+                'email' => $email,
+            ]);
+
+            return (new MailMessage)
+                ->subject('Atur ulang password TemuKampus')
+                ->greeting('Halo '.$name.',')
+                ->line('Kami menerima permintaan atur ulang password. Tautan berlaku 60 menit. Abaikan email ini kalau bukan kamu.')
+                ->action('Atur ulang password', $url)
+                ->line('Abaikan email ini jika kamu tidak merasa meminta atur ulang password.');
         });
 
         // Otentikasi kustom: tolak akun yang ditangguhkan dengan alasan (F-02, BR-16)
