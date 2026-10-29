@@ -61,7 +61,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 3.3e | Form event panitia (wizard) **atau** daftar event | F-10 / F-24 | Y | `main` | – |
 | [x] | 3.3f | Dashboard Superadmin | F-29, Design 6.7 | Y | `main` | – |
 | [x] | 3.4 | QA responsif & aksesibilitas + screenshot laporan | Design §11 | Y | `main` | – |
-| [ ] | 3.5 | Checklist kumpul UTS + tag `v0.1-uts` + konfirmasi 6 halaman ke dosen | Plan 3.5 | Y | `main` | |
+| [x] | 3.5 | Checklist kumpul UTS + tag `v0.1-uts` + konfirmasi 6 halaman ke dosen | Plan 3.5 | Y | `main` | tag `v0.1-uts` |
 
 ## Fase 4 — Autentikasi & profil
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |
