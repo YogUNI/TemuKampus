@@ -56,4 +56,3 @@ return [
         'delete_hint' => 'Ingin akunmu dihapus? Hubungi admin melalui halaman Bantuan.',
     ],
 ];
-

@@ -30,6 +30,14 @@
         </div>
     @endif
 
+    {{-- Flash Warning Alert (mis. diarahkan dari rute pendaftaran saat profil belum lengkap) --}}
+    @if (session('warning'))
+        <div role="alert" class="mb-6 flex items-start gap-3 rounded-control border-[1.5px] border-amber-400 bg-amber-100 p-4 text-sm text-amber-900 shadow-sticker">
+            <x-icon name="triangle-alert" :size="18" class="mt-0.5 shrink-0 text-amber-700" />
+            <p class="font-medium">{{ session('warning') }}</p>
+        </div>
+    @endif
+
     {{-- Flash Validation Error Alert --}}
     @if ($errors->any())
         <div role="alert" class="mb-6 flex items-start gap-3 rounded-control border-[1.5px] border-danger-500 bg-danger-100 p-4 text-sm text-danger-700 shadow-sticker">

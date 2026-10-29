@@ -31,6 +31,7 @@ Route::get('/e/{event:slug}', [EventController::class, 'show'])->name('events.sh
 */
 Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/e/{event:slug}/daftar', fn (Event $event) => view('events.register', ['event' => $event]))
+        ->middleware('profile.complete')
         ->name('registrations.create');
 
     Route::get('/ajukan-penyelenggara', fn () => response('Ajukan penyelenggara segera hadir', 200))
@@ -75,7 +76,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     | Ringkasan superadmin (sub-step 3.3f, F-29). Pemeriksaan role ada di
     | controller sampai policy lengkap di Fase 5.
     */
-    Route::get('/admin', AdminDashboardController::class)->name('admin.dashboard');
+    Route::get('/admin', AdminDashboardController::class)
+        ->middleware('role:superadmin')
+        ->name('admin.dashboard');
 });
 
 /*

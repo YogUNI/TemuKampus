@@ -88,4 +88,3 @@ class UpdateProfileRequest extends FormRequest
         ];
     }
 }
-
