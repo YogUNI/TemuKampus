@@ -2,6 +2,7 @@
 
 use App\Enums\RegistrationStatus;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\OrganizerApplicationController as AdminOrganizerApplicationController;
 use App\Http\Controllers\OrganizerApplicationController;
 use App\Http\Controllers\Panitia\EventController as PanitiaEventController;
 use App\Http\Controllers\ProfileController;
@@ -77,12 +78,15 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/panitia/acara/buat', [PanitiaEventController::class, 'create'])->name('panitia.events.create');
 
     /*
-    | Ringkasan superadmin (sub-step 3.3f, F-29). Pemeriksaan role ada di
-    | controller sampai policy lengkap di Fase 5.
+    | Rute Superadmin (F-08, F-29, docs/02-ARCHITECTURE.md §10.5).
     */
-    Route::get('/admin', AdminDashboardController::class)
-        ->middleware('role:superadmin')
-        ->name('admin.dashboard');
+    Route::middleware('role:superadmin')->prefix('admin')->as('admin.')->group(function () {
+        Route::get('/', AdminDashboardController::class)->name('dashboard');
+        Route::get('/pengajuan', [AdminOrganizerApplicationController::class, 'index'])->name('applications.index');
+        Route::get('/pengajuan/{application}', [AdminOrganizerApplicationController::class, 'show'])->name('applications.show');
+        Route::post('/pengajuan/{application}/setujui', [AdminOrganizerApplicationController::class, 'approve'])->name('applications.approve');
+        Route::post('/pengajuan/{application}/tolak', [AdminOrganizerApplicationController::class, 'reject'])->name('applications.reject');
+    });
 });
 
 /*

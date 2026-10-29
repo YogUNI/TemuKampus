@@ -199,6 +199,14 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Periksa apakah pengguna adalah mahasiswa UMB.
+     */
+    public function isUmbStudent(): bool
+    {
+        return $this->account_type === AccountType::Umb;
+    }
+
+    /**
      * Tentukan apakah profil pengguna sudah lengkap (FR-AUTH-008, F-05).
      * Profil lengkap = nama terisi, email terverifikasi, nomor WhatsApp terisi,
      * serta NIM terisi bila mahasiswa UMB (atau nama institusi bila eksternal).

@@ -11,7 +11,25 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int|null $organization_id
+ * @property string|null $proposed_org_name
+ * @property OrganizationType|null $proposed_org_type
+ * @property string $reason
+ * @property ApplicationStatus $status
+ * @property int|null $reviewed_by
+ * @property Carbon|null $reviewed_at
+ * @property string|null $review_note
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ * @property-read User $user
+ * @property-read Organization|null $organization
+ * @property-read User|null $reviewer
+ */
 #[Fillable([
     'user_id',
     'organization_id',

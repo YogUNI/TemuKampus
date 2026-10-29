@@ -87,7 +87,7 @@ class DashboardController
                 'organization' => $application->organization_id === null
                     ? $application->proposed_org_name
                     : $application->organization->name,
-                'created_at' => $application->created_at?->translatedFormat('j M, H.i') ?? '—',
+                'created_at' => $application->created_at->translatedFormat('j M, H.i'),
             ];
         }
 
