@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\OrganizationStatus;
 use App\Models\Category;
+use App\Models\Event;
 use App\Models\Faculty;
 use App\Models\Organization;
 use App\Models\OrganizationMember;
@@ -207,4 +209,104 @@ it('states the publish rules the server will enforce', function () {
         ->assertSee('Durasi acara maksimal 14 hari sejak waktu mulai.', false)
         ->assertSee('Alamat halaman minimal 3 karakter', false)
         ->assertSee('Mahasiswa UMB', false);
+});
+
+it('redirects guests attempting to access event edit page to login', function () {
+    $event = Event::factory()->draft()->create();
+
+    $this->get(route('organizer.events.edit', $event))
+        ->assertRedirect('/login');
+});
+
+it('blocks organizers from editing events of another organization (IDOR protection)', function () {
+    $orgA = Organization::factory()->create(['status' => OrganizationStatus::Active]);
+    $orgB = Organization::factory()->create(['status' => OrganizationStatus::Active]);
+
+    $adminB = User::factory()->admin()->create();
+    OrganizationMember::factory()->owner()->create([
+        'organization_id' => $orgB->id,
+        'user_id' => $adminB->id,
+    ]);
+
+    $eventA = Event::factory()->draft()->for($orgA)->create();
+
+    $this->actingAs($adminB)
+        ->get(route('organizer.events.edit', $eventA))
+        ->assertForbidden();
+});
+
+it('allows organization member to view the edit page preloaded with event data', function () {
+    $org = Organization::factory()->create(['status' => OrganizationStatus::Active]);
+    $admin = User::factory()->admin()->create();
+    OrganizationMember::factory()->owner()->create([
+        'organization_id' => $org->id,
+        'user_id' => $admin->id,
+    ]);
+
+    $event = Event::factory()->draft()->for($org)->create([
+        'title' => 'Workshop UI/UX Figma Hebat',
+        'slug' => 'workshop-uiux-figma-hebat',
+    ]);
+
+    $this->withoutVite();
+
+    $this->actingAs($admin)
+        ->get(route('organizer.events.edit', $event))
+        ->assertOk()
+        ->assertSee('Ubah Workshop UI/UX Figma Hebat')
+        ->assertSee('workshop-uiux-figma-hebat')
+        ->assertSee($org->name)
+        ->assertSee('Draf — belum tampil di katalog');
+});
+
+it('shows locked slug indicator on edit page when event is already published', function () {
+    $org = Organization::factory()->create(['status' => OrganizationStatus::Active]);
+    $admin = User::factory()->admin()->create();
+    OrganizationMember::factory()->owner()->create([
+        'organization_id' => $org->id,
+        'user_id' => $admin->id,
+    ]);
+
+    $event = Event::factory()->published()->for($org)->create([
+        'title' => 'Webinar AI Terbuka',
+        'slug' => 'webinar-ai-terbuka',
+    ]);
+
+    $this->withoutVite();
+
+    $this->actingAs($admin)
+        ->get(route('organizer.events.edit', $event))
+        ->assertOk()
+        ->assertSee('Terkunci karena acara sudah pernah terbit.')
+        ->assertSee('Dipublikasikan');
+});
+
+it('blocks committee members from editing hidden events (BR-15)', function () {
+    $org = Organization::factory()->create(['status' => OrganizationStatus::Active]);
+    $admin = User::factory()->admin()->create();
+    OrganizationMember::factory()->owner()->create([
+        'organization_id' => $org->id,
+        'user_id' => $admin->id,
+    ]);
+
+    $hiddenEvent = Event::factory()->hidden()->for($org)->create();
+
+    $this->actingAs($admin)
+        ->get(route('organizer.events.edit', $hiddenEvent))
+        ->assertForbidden();
+});
+
+it('allows superadmin to view edit page of any event', function () {
+    $superadmin = User::factory()->superadmin()->create();
+    $org = Organization::factory()->create(['status' => OrganizationStatus::Active]);
+    $event = Event::factory()->draft()->for($org)->create([
+        'title' => 'Acara Spesial Superadmin',
+    ]);
+
+    $this->withoutVite();
+
+    $this->actingAs($superadmin)
+        ->get(route('organizer.events.edit', $event))
+        ->assertOk()
+        ->assertSee('Acara Spesial Superadmin');
 });

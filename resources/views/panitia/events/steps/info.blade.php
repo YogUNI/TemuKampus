@@ -43,13 +43,18 @@
                     x-model="form.slug"
                     x-on:input="form.slugTouched = true"
                     x-bind:placeholder="slug"
+                    x-bind:readonly="form.is_published"
                     maxlength="80"
                     pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-                    class="min-h-11 min-w-0 flex-1 rounded-control border-[1.5px] border-ink-200 bg-surface px-3.5 py-2.5 text-base text-ink-900 placeholder:text-ink-400 hover:border-ink-300"
+                    class="min-h-11 min-w-0 flex-1 rounded-control border-[1.5px] border-ink-200 bg-surface px-3.5 py-2.5 text-base text-ink-900 placeholder:text-ink-400 hover:border-ink-300 read-only:bg-ink-100 read-only:text-ink-500 read-only:cursor-not-allowed"
                 >
             </div>
 
-            <p class="text-sm text-ink-500">{{ __('event.wizard.info.slug_hint') }}</p>
+            <p x-show="!form.is_published" class="text-sm text-ink-500">{{ __('event.wizard.info.slug_hint') }}</p>
+            <p x-show="form.is_published" x-cloak class="flex items-center gap-1.5 text-sm font-medium text-amber-700">
+                <x-icon name="lock" :size="14" />
+                {{ __('event.wizard.info.slug_locked') }}
+            </p>
         </div>
 
         <x-select name="category_id" :label="__('event.wizard.info.category')" required
@@ -141,7 +146,7 @@
                         <div class="mt-2 flex flex-wrap gap-2">
                             <label class="inline-flex min-h-9 cursor-pointer items-center rounded-control border-[1.5px] border-ink-900 bg-surface px-3 text-sm font-medium text-ink-900 hover:bg-ink-100">
                                 {{ __('event.wizard.info.poster_change') }}
-                                <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" x-on:change="pickPoster($event)">
+                                <input type="file" name="poster" accept="image/jpeg,image/png,image/webp" class="sr-only" x-on:change="pickPoster($event)">
                             </label>
                             <button type="button" x-on:click="removePoster()" class="inline-flex min-h-9 items-center rounded-control px-3 text-sm font-medium text-danger-600 hover:bg-danger-100">
                                 {{ __('event.wizard.info.poster_remove') }}
@@ -158,6 +163,7 @@
                     <span class="max-w-xs text-xs leading-relaxed text-ink-500">{{ __('event.wizard.info.poster_hint') }}</span>
                     <input
                         type="file"
+                        name="poster"
                         accept="image/jpeg,image/png,image/webp"
                         class="sr-only"
                         x-ref="poster"

@@ -106,7 +106,7 @@
                         <x-icon name="upload" :size="16" class="text-ink-500" />
                         <span class="truncate" x-show="form.qrisName" x-text="form.qrisName"></span>
                         <span class="truncate" x-show="!form.qrisName">{{ __('event.wizard.info.poster_pick') }}</span>
-                        <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" x-on:change="form.qrisName = $event.target.files?.[0]?.name ?? ''">
+                        <input type="file" name="payment_qris" accept="image/jpeg,image/png,image/webp" class="sr-only" x-on:change="form.qrisName = $event.target.files?.[0]?.name ?? ''">
                     </label>
 
                     <p class="text-xs text-ink-500">{{ __('event.wizard.payment.qris_hint') }}</p>

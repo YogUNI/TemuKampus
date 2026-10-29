@@ -379,4 +379,20 @@ class Event extends Model
 
         return $closesAt === null || $now->lessThan($closesAt);
     }
+
+    /**
+     * Tentukan apakah acara berstatus terbit (published).
+     */
+    public function isPublished(): bool
+    {
+        return $this->status === EventStatus::Published;
+    }
+
+    /**
+     * Tentukan apakah acara pernah dipublikasikan (slug terkunci, Errata #6).
+     */
+    public function wasEverPublished(): bool
+    {
+        return $this->published_at !== null;
+    }
 }

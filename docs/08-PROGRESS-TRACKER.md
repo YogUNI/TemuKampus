@@ -94,7 +94,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |
 |---|---|---|---|---|---|---|
 | [x] | 6.1 | `EventPolicy` + test IDOR | Arch §11 | Y | main | – |
-| [ ] | 6.2 | Wizard UI 4 langkah (Alpine) | F-10 | | | |
+| [x] | 6.2 | Wizard UI 4 langkah (Alpine) | F-10 | Y | main | – |
 | [ ] | 6.3 | `CreateEvent`/`UpdateEvent` + FormRequest | F-10, BR-14 | | | |
 | [ ] | 6.4 | Poster: validasi, proses, varian | F-11 | | | |
 | [ ] | 6.5 | Eligibility builder + `EligibilitySummary` | F-12 | | | |

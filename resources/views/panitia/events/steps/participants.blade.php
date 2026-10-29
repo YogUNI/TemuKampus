@@ -52,7 +52,14 @@
                     <div class="mt-2 max-h-44 space-y-1 overflow-y-auto rounded-control border-[1.5px] border-ink-200 bg-surface p-2">
                         @foreach ($faculties as $faculty)
                             <label class="flex min-h-9 cursor-pointer items-center gap-2 rounded-[6px] px-1.5 text-sm text-ink-700 hover:bg-ink-100/60">
-                                <input type="checkbox" value="{{ $faculty->name }}" x-model="form.faculties" class="h-4 w-4 rounded-[4px] border-[1.5px] border-ink-300 text-cobalt-500">
+                                <input
+                                    type="checkbox"
+                                    name="faculty_ids[]"
+                                    value="{{ $faculty->id }}"
+                                    x-bind:checked="isFacultySelected({{ $faculty->id }})"
+                                    x-on:change="toggleFaculty({{ $faculty->id }}, '{{ addslashes($faculty->name) }}')"
+                                    class="h-4 w-4 rounded-[4px] border-[1.5px] border-ink-300 text-cobalt-500"
+                                >
                                 {{ $faculty->name }}
                             </label>
                         @endforeach
@@ -67,7 +74,14 @@
                                 <p class="px-1.5 pb-1 text-xs font-medium text-ink-500">{{ $facultyName }}</p>
                                 @foreach ($group as $program)
                                     <label class="flex min-h-9 cursor-pointer items-center gap-2 rounded-[6px] px-1.5 text-sm text-ink-700 hover:bg-ink-100/60">
-                                        <input type="checkbox" value="{{ $program->name }}" x-model="form.programs" class="h-4 w-4 rounded-[4px] border-[1.5px] border-ink-300 text-cobalt-500">
+                                        <input
+                                            type="checkbox"
+                                            name="study_program_ids[]"
+                                            value="{{ $program->id }}"
+                                            x-bind:checked="isProgramSelected({{ $program->id }})"
+                                            x-on:change="toggleProgram({{ $program->id }}, '{{ addslashes($program->name) }}')"
+                                            class="h-4 w-4 rounded-[4px] border-[1.5px] border-ink-300 text-cobalt-500"
+                                        >
                                         {{ $program->name }}
                                     </label>
                                 @endforeach

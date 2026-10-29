@@ -10,6 +10,7 @@ return [
 
     'wizard' => [
         'title' => 'Buat acara',
+        'edit_title' => 'Ubah :title',
         'context' => 'Panitia',
         'draft_badge' => 'Draf — belum tampil di katalog',
         'organization' => 'Organisasi',

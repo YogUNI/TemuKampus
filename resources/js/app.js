@@ -204,7 +204,9 @@ document.addEventListener('alpine:init', () => {
             registration_close_at: '',
             audience: 'umb_only',
             faculties: [],
+            faculty_ids: [],
             programs: [],
+            program_ids: [],
             cohort_min: '',
             cohort_max: '',
             quota: '',
@@ -219,6 +221,8 @@ document.addEventListener('alpine:init', () => {
             payment_account_name: '',
             payment_instructions: '',
             qrisName: '',
+            qrisUrl: null,
+            is_published: false,
             ...initial,
         },
 
@@ -320,14 +324,28 @@ document.addEventListener('alpine:init', () => {
                 if (!Number(f.price)) {
                     fail('price', i18n.required);
                 }
-                if (!f.payment_bank_name.trim()) {
-                    fail('payment_bank_name', i18n.required);
-                }
-                if (!f.payment_account_number.trim()) {
-                    fail('payment_account_number', i18n.required);
-                }
-                if (!f.payment_account_name.trim()) {
-                    fail('payment_account_name', i18n.required);
+                const hasQris = Boolean(f.qrisName || f.qrisUrl);
+                const hasBank = Boolean(f.payment_bank_name.trim() && f.payment_account_number.trim() && f.payment_account_name.trim());
+                if (!hasBank && !hasQris) {
+                    if (!f.payment_bank_name.trim()) {
+                        fail('payment_bank_name', i18n.required);
+                    }
+                    if (!f.payment_account_number.trim()) {
+                        fail('payment_account_number', i18n.required);
+                    }
+                    if (!f.payment_account_name.trim()) {
+                        fail('payment_account_name', i18n.required);
+                    }
+                } else if (!hasQris) {
+                    if (!f.payment_bank_name.trim()) {
+                        fail('payment_bank_name', i18n.required);
+                    }
+                    if (!f.payment_account_number.trim()) {
+                        fail('payment_account_number', i18n.required);
+                    }
+                    if (!f.payment_account_name.trim()) {
+                        fail('payment_account_name', i18n.required);
+                    }
                 }
             }
 
@@ -347,6 +365,9 @@ document.addEventListener('alpine:init', () => {
         /* ---------------- Slug otomatis ---------------- */
 
         get slug() {
+            if (this.form.is_published) {
+                return this.form.slug;
+            }
             return this.form.slugTouched ? this.form.slug : this.slugify(this.form.title);
         },
 
@@ -459,11 +480,59 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
+        /* ---------------- Pemilihan Fakultas & Program Studi ---------------- */
+
+        toggleFaculty(id, name) {
+            const numId = Number(id);
+            const idx = this.form.faculty_ids.indexOf(numId);
+            if (idx === -1) {
+                this.form.faculty_ids.push(numId);
+                if (!this.form.faculties.includes(name)) {
+                    this.form.faculties.push(name);
+                }
+            } else {
+                this.form.faculty_ids.splice(idx, 1);
+                const nameIdx = this.form.faculties.indexOf(name);
+                if (nameIdx !== -1) {
+                    this.form.faculties.splice(nameIdx, 1);
+                }
+            }
+        },
+
+        toggleProgram(id, name) {
+            const numId = Number(id);
+            const idx = this.form.program_ids.indexOf(numId);
+            if (idx === -1) {
+                this.form.program_ids.push(numId);
+                if (!this.form.programs.includes(name)) {
+                    this.form.programs.push(name);
+                }
+            } else {
+                this.form.program_ids.splice(idx, 1);
+                const nameIdx = this.form.programs.indexOf(name);
+                if (nameIdx !== -1) {
+                    this.form.programs.splice(nameIdx, 1);
+                }
+            }
+        },
+
+        isFacultySelected(id) {
+            return this.form.faculty_ids.includes(Number(id));
+        },
+
+        isProgramSelected(id) {
+            return this.form.program_ids.includes(Number(id));
+        },
+
         /* ---------------- Syarat peserta ---------------- */
 
         get hasEligibilityTarget() {
             const f = this.form;
-            return f.faculties.length > 0 || f.programs.length > 0 || Boolean(f.cohort_min || f.cohort_max);
+            return (f.faculties && f.faculties.length > 0)
+                || (f.programs && f.programs.length > 0)
+                || (f.faculty_ids && f.faculty_ids.length > 0)
+                || (f.program_ids && f.program_ids.length > 0)
+                || Boolean(f.cohort_min || f.cohort_max);
         },
 
         get cohortLabel() {
