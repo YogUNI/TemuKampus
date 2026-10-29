@@ -109,4 +109,3 @@ class PruneUnverifiedUsers extends Command
         return self::SUCCESS;
     }
 }
-
