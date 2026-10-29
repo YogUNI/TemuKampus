@@ -91,6 +91,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     | Wizard event (sub-step 3.3e, F-10). Penyimpanan & POST menyusul di 6.3;
     | pemeriksaan keanggotaan organisasi sudah diterapkan di controller.
     */
+    Route::get('/panitia', fn () => redirect()->route('panitia.events.create'))->name('organizer.dashboard');
     Route::get('/panitia/acara/buat', [PanitiaEventController::class, 'create'])->name('panitia.events.create');
 
     /*
