@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AccountType;
+use App\Enums\OrganizationRole;
 use App\Enums\Role;
 use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
@@ -204,6 +205,27 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isUmbStudent(): bool
     {
         return $this->account_type === AccountType::Umb;
+    }
+
+    /**
+     * Periksa apakah pengguna adalah pemilik (owner) dari organisasi tertentu (F-09).
+     */
+    public function isOwnerOf(Organization $organization): bool
+    {
+        return $this->memberships()
+            ->where('organization_id', $organization->id)
+            ->where('role', OrganizationRole::Owner)
+            ->exists();
+    }
+
+    /**
+     * Periksa apakah pengguna adalah anggota dari organisasi tertentu (F-09).
+     */
+    public function isMemberOf(Organization $organization): bool
+    {
+        return $this->memberships()
+            ->where('organization_id', $organization->id)
+            ->exists();
     }
 
     /**

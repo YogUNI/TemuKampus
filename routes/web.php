@@ -5,9 +5,11 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrganizerApplicationController as AdminOrganizerApplicationController;
 use App\Http\Controllers\OrganizerApplicationController;
 use App\Http\Controllers\Panitia\EventController as PanitiaEventController;
+use App\Http\Controllers\Panitia\OrganizationProfileController as PanitiaOrganizationProfileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\OrganizationController as PublicOrganizationController;
 use App\Http\Controllers\TicketController;
 use App\Models\Event;
 use App\Models\Registration;
@@ -26,6 +28,8 @@ Route::view('/acara', 'events.index')->name('events.index');
 
 Route::get('/e/{event:slug}', [EventController::class, 'show'])->name('events.show');
 
+Route::get('/o/{organization:slug}', [PublicOrganizationController::class, 'show'])->name('organizations.show');
+
 /*
 | Rute peserta yang memerlukan autentikasi, status aktif, dan email terverifikasi (docs/02-ARCHITECTURE.md §10.3).
 | Halaman formulir pendaftaran penuh menyusul di fase pendaftaran (F-19).
@@ -41,6 +45,15 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::post('/ajukan-penyelenggara', [OrganizerApplicationController::class, 'store'])
         ->middleware('throttle:organizer-application')
         ->name('applications.store');
+
+    /*
+    | Profil organisasi oleh owner (sub-step 5.4, F-09).
+    */
+    Route::get('/panitia/organisasi/{organization}/ubah', [PanitiaOrganizationProfileController::class, 'edit'])
+        ->name('organizer.organization.edit');
+    Route::put('/panitia/organisasi/{organization}/ubah', [PanitiaOrganizationProfileController::class, 'update'])
+        ->middleware('throttle:upload')
+        ->name('organizer.organization.update');
 });
 
 /*

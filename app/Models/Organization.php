@@ -15,6 +15,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $slug
+ * @property OrganizationType $type
+ * @property int|null $faculty_id
+ * @property int|null $study_program_id
+ * @property string|null $logo_path
+ * @property string|null $description
+ * @property string|null $instagram
+ * @property string|null $contact_email
+ * @property OrganizationStatus $status
+ */
 #[Fillable([
     'name',
     'slug',
@@ -101,6 +114,22 @@ class Organization extends Model
     protected function active(Builder $query): void
     {
         $query->where('status', OrganizationStatus::Active);
+    }
+
+    /**
+     * Periksa apakah status organisasi aktif.
+     */
+    public function isActive(): bool
+    {
+        return $this->status === OrganizationStatus::Active;
+    }
+
+    /**
+     * Periksa apakah status organisasi ditangguhkan (suspended).
+     */
+    public function isSuspended(): bool
+    {
+        return $this->status === OrganizationStatus::Suspended;
     }
 
     /**
