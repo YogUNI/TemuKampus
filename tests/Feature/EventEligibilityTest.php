@@ -81,7 +81,7 @@ it('excludes umb_only and restricted events for external accounts', function () 
 it('treats a participant without a known study program as ineligible for restricted events', function () {
     $program = StudyProgram::factory()->create();
 
-    $participant = User::factory()->umb()->create(['study_program_id' => null]);
+    $participant = User::factory()->umb()->withUnknownNim()->create();
 
     $umbOnly = Event::factory()->published()->create(['audience' => Audience::UmbOnly]);
     $restricted = Event::factory()->published()->restrictedTo(studyPrograms: [$program])->create();

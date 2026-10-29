@@ -44,6 +44,25 @@ it('creates a UMB participant with a syntactically valid NIM', function () {
         ->and($user->email_verified_at)->not->toBeNull();
 });
 
+it('links a UMB participant to the study programme named by the NIM', function () {
+    $program = StudyProgram::factory()->create(['code' => '415']);
+
+    $user = User::factory()->umb()->create();
+
+    expect($user->study_program_id)->toBe($program->id)
+        ->and(substr($user->nim, 0, 3))->toBe('415');
+});
+
+it('builds an unknown-NIM participant without a study programme link', function () {
+    StudyProgram::factory()->create(['code' => '415']);
+
+    $user = User::factory()->umb()->withUnknownNim()->create();
+
+    expect($user->study_program_id)->toBeNull()
+        ->and($user->nim)->toMatch('/^\d{11}$/')
+        ->and(substr($user->nim, 0, 3))->toBeIn(['777', '888', '999']);
+});
+
 it('never repeats a NIM inside one run', function () {
     $nims = User::factory()->umb()->count(25)->create()->pluck('nim');
 

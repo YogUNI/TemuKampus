@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\AccountType;
 use App\Enums\Role;
 use App\Enums\UserStatus;
+use App\Models\StudyProgram;
 use App\Models\User;
 use Database\Factories\Concerns\FillsProtectedColumns;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -72,15 +73,39 @@ class UserFactory extends Factory
     {
         $cohort ??= fake()->numberBetween(2021, 2025);
 
+        $program = StudyProgram::query()
+            ->whereIn('code', self::STUDY_PROGRAM_CODES)
+            ->inRandomOrder()
+            ->first(['id', 'code']);
+
+        $fallbackCode = $program?->code ?? fake()->randomElement(self::STUDY_PROGRAM_CODES);
+
         return $this->state([
             'account_type' => AccountType::Umb->value,
             'cohort_year' => $cohort,
-        ])->afterMaking(function (User $user): void {
-            // Dihitung per model (bukan per factory) agar `->count(n)` tetap unik.
+        ])->afterMaking(function (User $user) use ($fallbackCode, $program): void {
+            // NIM = kode prodi + angkatan + urut (BR-01..03). `study_program_id`
+            // di-forceFill karena kolomnya sengaja tidak fillable; prodi mengikuti
+            // NIM supaya akun UMB tidak pernah dianggap "prodi tak dikenal".
             $user->forceFill([
-                'nim' => fake()->randomElement(self::STUDY_PROGRAM_CODES)
-                    .sprintf('%02d', (int) $user->cohort_year % 100)
-                    .sprintf('%06d', static::nextNimSequence()),
+                'nim' => $fallbackCode.sprintf('%02d', (int) $user->cohort_year % 100).sprintf('%06d', static::nextNimSequence()),
+                'study_program_id' => $user->study_program_id ?? $program?->id,
+            ]);
+        });
+    }
+
+    /**
+     * Akun UMB dengan NIM kode prodi tak dikenal (999/888/777) dan tanpa tautan
+     * prodi — untuk uji BR-01 dan panel "prodi tak dikenal" pada dashboard.
+     */
+    public function withUnknownNim(): static
+    {
+        return $this->afterMaking(function (User $user): void {
+            $code = fake()->randomElement(['777', '888', '999']);
+
+            $user->forceFill([
+                'nim' => $code.sprintf('%02d', (int) $user->cohort_year % 100).sprintf('%06d', static::nextNimSequence()),
+                'study_program_id' => null,
             ]);
         });
     }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\RegistrationStatus;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Panitia\EventController as PanitiaEventController;
 use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
@@ -55,6 +56,12 @@ Route::middleware('auth')->group(function () {
     | pemeriksaan keanggotaan organisasi sudah diterapkan di controller.
     */
     Route::get('/panitia/acara/buat', [PanitiaEventController::class, 'create'])->name('panitia.events.create');
+
+    /*
+    | Ringkasan superadmin (sub-step 3.3f, F-29). Pemeriksaan role ada di
+    | controller sampai policy lengkap di Fase 5.
+    */
+    Route::get('/admin', AdminDashboardController::class)->name('admin.dashboard');
 });
 
 /*

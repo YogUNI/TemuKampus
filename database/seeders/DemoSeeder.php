@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AccountType;
 use App\Enums\ApplicationStatus;
 use App\Enums\Audience;
 use App\Enums\EventFormat;
@@ -10,9 +11,12 @@ use App\Enums\OrganizationRole;
 use App\Enums\OrganizationStatus;
 use App\Enums\OrganizationType;
 use App\Enums\RegistrationStatus;
+use App\Enums\Role;
+use App\Enums\UserStatus;
 use App\Models\Category;
 use App\Models\Event;
 use App\Models\Faculty;
+use App\Models\ModerationLog;
 use App\Models\Organization;
 use App\Models\OrganizationMember;
 use App\Models\OrganizerApplication;
@@ -64,6 +68,8 @@ class DemoSeeder extends Seeder
         $events = $this->seedEvents($organizations, $committees);
         $this->seedRegistrations($events, $organizations, $committees);
         $this->seedApplications();
+        $this->backfillStudyPrograms();
+        $this->seedModerationLogs();
 
         $this->command?->info(sprintf(
             'DemoSeeder: %d organisasi, %d panitia, %d peserta, %d event, %d pendaftaran, %d pengajuan.',
@@ -791,5 +797,65 @@ class DemoSeeder extends Seeder
 
             $application->save();
         }
+    }
+
+    /**
+     * Log moderasi mengikuti keadaan yang sudah dibuat seeder: acara yang
+     * disembunyikan dan akun yang ditangguhkan. Tabelnya append-only.
+     */
+    protected function seedModerationLogs(): void
+    {
+        $superadmin = User::query()->where('role', Role::Superadmin->value)->first();
+
+        if ($superadmin === null) {
+            return;
+        }
+
+        $hiddenEvents = Event::query()->whereNotNull('hidden_at')->get(['id', 'hidden_reason']);
+
+        foreach ($hiddenEvents as $event) {
+            ModerationLog::query()->firstOrCreate(
+                ['action' => 'event.hide', 'target_type' => 'event', 'target_id' => $event->id],
+                [
+                    'actor_id' => $superadmin->id,
+                    'reason' => $event->hidden_reason ?? 'Melanggar syarat penggunaan.',
+                ],
+            );
+        }
+
+        $suspended = User::query()->where('status', UserStatus::Suspended->value)->get(['id', 'suspended_reason']);
+
+        foreach ($suspended as $user) {
+            ModerationLog::query()->firstOrCreate(
+                ['action' => 'user.suspend', 'target_type' => 'user', 'target_id' => $user->id],
+                [
+                    'actor_id' => $superadmin->id,
+                    'reason' => $user->suspended_reason ?? 'Laporan pelanggaran dari pengguna.',
+                ],
+            );
+        }
+    }
+
+    /**
+     * NIM UMB = 3 digit kode prodi + 2 digit angkatan + 4 digit urut.
+     * Seeder ulang harus memperbaiki akun lama yang belum tertaut prodi,
+     * kecuali kode prodinya memang sengaja tidak dikenal (data uji BR-01).
+     */
+    protected function backfillStudyPrograms(): void
+    {
+        $programs = StudyProgram::query()->pluck('id', 'code');
+
+        User::query()
+            ->where('account_type', AccountType::Umb->value)
+            ->whereNotNull('nim')
+            ->whereNull('study_program_id')
+            ->get(['id', 'nim'])
+            ->each(function (User $user) use ($programs): void {
+                $programId = $programs[substr((string) $user->nim, 0, 3)] ?? null;
+
+                if ($programId !== null) {
+                    $user->forceFill(['study_program_id' => $programId])->save();
+                }
+            });
     }
 }
