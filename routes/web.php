@@ -2,6 +2,7 @@
 
 use App\Enums\RegistrationStatus;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\OrganizerApplicationController;
 use App\Http\Controllers\Panitia\EventController as PanitiaEventController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\EventController;
@@ -34,7 +35,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         ->middleware('profile.complete')
         ->name('registrations.create');
 
-    Route::get('/ajukan-penyelenggara', fn () => response('Ajukan penyelenggara segera hadir', 200))
+    Route::get('/ajukan-penyelenggara', [OrganizerApplicationController::class, 'create'])
         ->name('applications.create');
 });
 
