@@ -7,6 +7,7 @@ use App\Enums\EventFormat;
 use App\Models\Event;
 use App\Models\User;
 use App\Services\PosterProcessor;
+use App\Services\QrisProcessor;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -15,7 +16,8 @@ use Illuminate\Validation\ValidationException;
 class UpdateEvent
 {
     public function __construct(
-        protected PosterProcessor $posterProcessor
+        protected PosterProcessor $posterProcessor,
+        protected QrisProcessor $qrisProcessor
     ) {}
 
     /**
@@ -103,6 +105,29 @@ class UpdateEvent
             $accountName = $isPaid ? ($data['payment_account_name'] ?? $event->payment_account_name) : null;
             $instructions = $isPaid ? ($data['payment_instructions'] ?? $event->payment_instructions) : null;
 
+            // F-13: Penanganan unggahan QRIS baru atau penghapusan QRIS lama
+            $oldQrisPath = $event->payment_qris_path;
+            $qrisPathUpdated = false;
+            $newQrisPath = null;
+
+            if (! $isPaid) {
+                // BR-20: Event gratis membersihkan seluruh data pembayaran termasuk QRIS
+                $newQrisPath = null;
+                $qrisPathUpdated = true;
+            } elseif (isset($data['payment_qris']) && $data['payment_qris'] instanceof UploadedFile) {
+                $newQrisPath = $this->qrisProcessor->process($data['payment_qris']);
+                $qrisPathUpdated = true;
+            } elseif (! empty($data['remove_qris'])) {
+                $newQrisPath = null;
+                $qrisPathUpdated = true;
+            }
+
+            if ($qrisPathUpdated && $oldQrisPath && $oldQrisPath !== $newQrisPath) {
+                DB::afterCommit(function () use ($oldQrisPath) {
+                    $this->qrisProcessor->delete($oldQrisPath);
+                });
+            }
+
             // Format lokasi / online
             $locationName = $format !== EventFormat::Online ? ($data['location_name'] ?? $event->location_name) : null;
             $locationAddress = $format !== EventFormat::Online ? ($data['location_address'] ?? $event->location_address) : null;
@@ -144,6 +169,10 @@ class UpdateEvent
 
             if ($posterPathUpdated) {
                 $updatePayload['poster_path'] = $newPosterPath;
+            }
+
+            if ($qrisPathUpdated) {
+                $updatePayload['payment_qris_path'] = $newQrisPath;
             }
 
             $event->update($updatePayload);

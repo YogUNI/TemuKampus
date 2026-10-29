@@ -98,7 +98,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 6.3 | `CreateEvent`/`UpdateEvent` + FormRequest | F-10, BR-14 | Y | main | – |
 | [x] | 6.4 | Poster: validasi, proses, varian | F-11 | Y | main | – |
 | [x] | 6.5 | Eligibility builder + `EligibilitySummary` | F-12 | Y | main | – |
-| [ ] | 6.6 | Pengaturan pembayaran + pratinjau | F-13 | | | |
+| [x] | 6.6 | Pengaturan pembayaran + pratinjau | F-13 | Y | main | – |
 | [ ] | 6.7 | Pratinjau, publish, batal publikasi, batalkan, hapus | F-14 | | | |
 | [ ] | 6.8 | Dashboard & daftar event panitia | F-24 | | | |
 | [ ] | 6.9 | Test aturan event (BR-14, 19–21, 25, 26, 31) | – | | | |

@@ -68,9 +68,17 @@ class UpdateEventRequest extends FormRequest
             'is_paid' => ['required', 'boolean'],
             'price' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             'use_unique_code' => ['nullable', 'boolean'],
-            'payment_bank_name' => ['nullable', 'string', 'max:100'],
-            'payment_account_number' => ['nullable', 'string', 'max:50'],
-            'payment_account_name' => ['nullable', 'string', 'max:150'],
+            'payment_bank_name' => ['nullable', 'string', 'max:60'],
+            'payment_account_number' => ['nullable', 'string', 'max:30', 'regex:/^[0-9]+$/'],
+            'payment_account_name' => ['nullable', 'string', 'max:100'],
+            'payment_qris' => [
+                'nullable',
+                'file',
+                'mimetypes:image/jpeg,image/png,image/webp',
+                'mimes:jpeg,jpg,png,webp',
+                'max:2048',
+            ],
+            'remove_qris' => ['nullable', 'boolean'],
             'payment_instructions' => ['nullable', 'string', 'max:1000'],
             'skp_points' => ['nullable', 'integer', 'min:1', 'max:100'],
             'certificate_provided' => ['nullable', 'boolean'],
@@ -164,8 +172,37 @@ class UpdateEventRequest extends FormRequest
 
                 if ($this->boolean('is_paid')) {
                     $price = (int) $this->input('price');
-                    if ($price < 1000) {
-                        $validator->errors()->add('price', 'Harga tiket minimal Rp 1.000 untuk acara berbayar.');
+                    if ($price < 1000 || $price > 10000000) {
+                        $validator->errors()->add('price', 'Harga tiket untuk acara berbayar harus antara Rp 1.000 sampai Rp 10.000.000.');
+                    }
+
+                    $hasNewQris = $this->hasFile('payment_qris');
+                    $qrisRemoved = $this->boolean('remove_qris');
+                    $hasExistingQris = ! empty($event->payment_qris_path) && ! $qrisRemoved;
+                    $hasQris = $hasNewQris || $hasExistingQris;
+
+                    $accountNumber = $this->input('payment_account_number');
+                    $bankName = $this->input('payment_bank_name');
+                    $accountName = $this->input('payment_account_name');
+
+                    $hasBankAccount = ! empty($accountNumber) || ! empty($bankName) || ! empty($accountName);
+
+                    if (! $hasQris && ! $hasBankAccount) {
+                        $validator->errors()->add('payment_bank_name', 'Acara berbayar wajib menyertakan minimal salah satu: rekening bank atau gambar QRIS.');
+                    }
+
+                    if ($hasBankAccount) {
+                        if (empty($bankName)) {
+                            $validator->errors()->add('payment_bank_name', 'Nama bank wajib diisi jika menggunakan rekening.');
+                        }
+                        if (empty($accountNumber)) {
+                            $validator->errors()->add('payment_account_number', 'Nomor rekening wajib diisi.');
+                        } elseif (strlen((string) $accountNumber) < 5 || strlen((string) $accountNumber) > 30) {
+                            $validator->errors()->add('payment_account_number', 'Nomor rekening harus terdiri dari 5 sampai 30 digit angka.');
+                        }
+                        if (empty($accountName)) {
+                            $validator->errors()->add('payment_account_name', 'Atas nama rekening wajib diisi.');
+                        }
                     }
                 }
 
@@ -191,6 +228,11 @@ class UpdateEventRequest extends FormRequest
             'poster.mimes' => 'Poster harus berupa berkas bertipe: jpeg, jpg, png, atau webp.',
             'poster.max' => 'Ukuran poster tidak boleh lebih dari 3 MB.',
             'poster.dimensions' => 'Dimensi poster minimal 600×750 piksel dan maksimal 6000×6000 piksel.',
+            'payment_qris.file' => 'Berkas QRIS tidak valid.',
+            'payment_qris.mimetypes' => 'QRIS harus berupa gambar bertipe JPG, PNG, atau WebP.',
+            'payment_qris.mimes' => 'QRIS harus berupa berkas bertipe: jpeg, jpg, png, atau webp.',
+            'payment_qris.max' => 'Ukuran QRIS tidak boleh lebih dari 2 MB.',
+            'payment_account_number.regex' => 'Nomor rekening hanya boleh berisi angka.',
         ];
     }
 }

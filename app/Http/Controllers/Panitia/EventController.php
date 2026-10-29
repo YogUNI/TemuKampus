@@ -16,7 +16,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Wizard event (F-10) — sub-step 6.2 & 6.3.
@@ -123,7 +122,7 @@ class EventController
             'payment_account_name' => $event->payment_account_name ?? '',
             'payment_instructions' => $event->payment_instructions ?? '',
             'qrisName' => $event->payment_qris_path ? basename($event->payment_qris_path) : '',
-            'qrisUrl' => $event->payment_qris_path ? Storage::disk('public')->url($event->payment_qris_path) : null,
+            'qrisUrl' => $event->qrisUrl(),
             'is_published' => $event->wasEverPublished(),
             'active_registrations_count' => $event->registrations()->active()->count(),
             'has_active_registrations' => $event->registrations()->active()->count() > 0,

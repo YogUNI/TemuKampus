@@ -9,6 +9,7 @@ use App\Models\Event;
 use App\Models\Organization;
 use App\Models\User;
 use App\Services\PosterProcessor;
+use App\Services\QrisProcessor;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -16,7 +17,8 @@ use Illuminate\Support\Str;
 class CreateEvent
 {
     public function __construct(
-        protected PosterProcessor $posterProcessor
+        protected PosterProcessor $posterProcessor,
+        protected QrisProcessor $qrisProcessor
     ) {}
 
     /**
@@ -57,6 +59,12 @@ class CreateEvent
             $accountName = $isPaid ? ($data['payment_account_name'] ?? null) : null;
             $instructions = $isPaid ? ($data['payment_instructions'] ?? null) : null;
 
+            // F-13: Unggah QRIS jika berbayar
+            $qrisPath = null;
+            if ($isPaid && isset($data['payment_qris']) && $data['payment_qris'] instanceof UploadedFile) {
+                $qrisPath = $this->qrisProcessor->process($data['payment_qris']);
+            }
+
             // Format lokasi / online
             $locationName = $format !== EventFormat::Online ? ($data['location_name'] ?? null) : null;
             $locationAddress = $format !== EventFormat::Online ? ($data['location_address'] ?? null) : null;
@@ -90,6 +98,7 @@ class CreateEvent
                 'payment_bank_name' => $bankName,
                 'payment_account_number' => $accountNumber,
                 'payment_account_name' => $accountName,
+                'payment_qris_path' => $qrisPath,
                 'payment_instructions' => $instructions,
                 'skp_points' => ! empty($data['skp_points']) ? (int) $data['skp_points'] : null,
                 'certificate_provided' => (bool) ($data['certificate_provided'] ?? false),

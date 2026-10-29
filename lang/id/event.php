@@ -157,7 +157,7 @@ return [
             'account_number' => 'Nomor rekening',
             'account_name' => 'Atas nama',
             'qris' => 'Gambar QRIS',
-            'qris_hint' => 'Opsional. JPG, PNG, atau WebP, maksimal 3 MB.',
+            'qris_hint' => 'Opsional. JPG, PNG, atau WebP, maksimal 2 MB.',
             'instructions' => 'Instruksi tambahan',
             'instructions_hint' => 'Misalnya langkah transfer atau kontak panitia.',
         ],

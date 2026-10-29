@@ -472,6 +472,22 @@ class Event extends Model
     }
 
     /**
+     * Dapatkan URL berkas QRIS pembayaran di disk publik (F-13).
+     */
+    public function qrisUrl(): ?string
+    {
+        if (! $this->payment_qris_path) {
+            return null;
+        }
+
+        $disk = Storage::disk('public');
+
+        return $disk->exists($this->payment_qris_path)
+            ? $disk->url($this->payment_qris_path)
+            : null;
+    }
+
+    /**
      * Ringkasan kalimat syarat kelayakan peserta (F-12, BR-04).
      */
     public function eligibilitySummary(): string

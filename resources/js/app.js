@@ -223,6 +223,8 @@ document.addEventListener('alpine:init', () => {
             payment_instructions: '',
             qrisName: '',
             qrisUrl: null,
+            qrisRemoved: false,
+            copiedPaymentPreview: false,
             is_published: false,
             ...initial,
         },
@@ -481,6 +483,63 @@ document.addEventListener('alpine:init', () => {
             if (this.$refs.poster) {
                 this.$refs.poster.value = '';
             }
+        },
+
+        /* ---------------- Unggah QRIS (F-13) ---------------- */
+
+        pickQris(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            if (this.form.qrisUrl && this.form.qrisUrl.startsWith('blob:')) {
+                URL.revokeObjectURL(this.form.qrisUrl);
+            }
+
+            this.form.qrisUrl = URL.createObjectURL(file);
+            this.form.qrisName = file.name;
+            this.form.qrisRemoved = false;
+        },
+
+        removeQris() {
+            if (this.form.qrisUrl && this.form.qrisUrl.startsWith('blob:')) {
+                URL.revokeObjectURL(this.form.qrisUrl);
+            }
+            this.form.qrisUrl = null;
+            this.form.qrisName = '';
+            this.form.qrisRemoved = true;
+            if (this.$refs.qris) {
+                this.$refs.qris.value = '';
+            }
+        },
+
+        get paymentPreviewTotal() {
+            const price = Number(this.form.price) || 0;
+            return this.form.use_unique_code ? price + 137 : price;
+        },
+
+        get paymentPreviewText() {
+            const price = Number(this.form.price) || 0;
+            if (price <= 0) return 'Rp 0';
+            const total = this.paymentPreviewTotal;
+            const formatted = new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+            }).format(total);
+
+            return this.form.use_unique_code
+                ? `${formatted} (kode unik 137)`
+                : formatted;
+        },
+
+        copyPaymentPreview() {
+            const text = this.paymentPreviewTotal.toString();
+            navigator.clipboard?.writeText(text).then(() => {
+                this.form.copiedPaymentPreview = true;
+                setTimeout(() => {
+                    this.form.copiedPaymentPreview = false;
+                }, 2000);
+            });
         },
 
         /* ---------------- Pemilihan Fakultas & Program Studi ---------------- */
