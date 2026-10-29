@@ -42,6 +42,14 @@
                     </label>
                 @endforeach
             </div>
+
+            {{-- Peringatan F-12: Mengubah audiens setelah ada pendaftar aktif --}}
+            <div x-show="initial.has_active_registrations && form.audience !== initial.audience" x-cloak class="mt-3 rounded-control border-[1.5px] border-amber-500 bg-amber-50 p-3 text-sm text-amber-900">
+                <p class="flex items-center gap-1.5 font-medium">
+                    <x-icon name="info" :size="16" class="text-amber-600" />
+                    Pendaftar yang sudah masuk tidak ikut terpengaruh.
+                </p>
+            </div>
         </fieldset>
 
         {{-- Sub-form terbatas --}}
@@ -66,14 +74,51 @@
                     </div>
                 </fieldset>
 
-                <fieldset>
-                    <legend class="text-sm font-medium text-ink-700">{{ __('event.wizard.participants.programs') }}</legend>
+                <fieldset x-data="{ programSearch: '' }">
+                    <div class="flex items-center justify-between gap-2">
+                        <legend class="text-sm font-medium text-ink-700">{{ __('event.wizard.participants.programs') }}</legend>
+                        <span class="text-xs text-ink-500 tabular" x-show="form.program_ids.length > 0" x-text="form.program_ids.length + ' dipilih'"></span>
+                    </div>
+
+                    {{-- Kotak Pencarian Program Studi (F-12) --}}
+                    <div class="relative mt-1.5">
+                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-ink-400">
+                            <x-icon name="search" :size="14" />
+                        </span>
+                        <input
+                            type="text"
+                            x-model="programSearch"
+                            placeholder="Cari program studi..."
+                            class="min-h-9 w-full rounded-control border-[1.5px] border-ink-200 bg-surface pl-8 pr-7 text-xs text-ink-900 placeholder:text-ink-400 hover:border-ink-300 focus:border-cobalt-500 focus:outline-none"
+                        >
+                        <button
+                            type="button"
+                            x-show="programSearch"
+                            x-on:click="programSearch = ''"
+                            class="absolute inset-y-0 right-0 flex items-center pr-2 text-ink-400 hover:text-ink-600"
+                        >
+                            <x-icon name="x" :size="12" />
+                        </button>
+                    </div>
+
                     <div class="mt-2 max-h-44 space-y-2 overflow-y-auto rounded-control border-[1.5px] border-ink-200 bg-surface p-2">
                         @foreach ($programGroups as $facultyName => $group)
-                            <div>
-                                <p class="px-1.5 pb-1 text-xs font-medium text-ink-500">{{ $facultyName }}</p>
+                            <div
+                                x-data="{
+                                    matchesFacultyGroup() {
+                                        if (!programSearch.trim()) return true;
+                                        const query = programSearch.toLowerCase().trim();
+                                        return {{ Js::from($group->pluck('name')->all()) }}.some(n => n.toLowerCase().includes(query));
+                                    }
+                                }"
+                                x-show="matchesFacultyGroup()"
+                            >
+                                <p class="px-1.5 pb-1 text-xs font-semibold text-ink-500">{{ $facultyName }}</p>
                                 @foreach ($group as $program)
-                                    <label class="flex min-h-9 cursor-pointer items-center gap-2 rounded-[6px] px-1.5 text-sm text-ink-700 hover:bg-ink-100/60">
+                                    <label
+                                        x-show="!programSearch.trim() || '{{ strtolower(addslashes($program->name)) }}'.includes(programSearch.toLowerCase().trim())"
+                                        class="flex min-h-9 cursor-pointer items-center gap-2 rounded-[6px] px-1.5 text-sm text-ink-700 hover:bg-ink-100/60"
+                                    >
                                         <input
                                             type="checkbox"
                                             name="study_program_ids[]"
@@ -82,7 +127,7 @@
                                             x-on:change="toggleProgram({{ $program->id }}, '{{ addslashes($program->name) }}')"
                                             class="h-4 w-4 rounded-[4px] border-[1.5px] border-ink-300 text-cobalt-500"
                                         >
-                                        {{ $program->name }}
+                                        <span>{{ $program->name }}</span>
                                     </label>
                                 @endforeach
                             </div>

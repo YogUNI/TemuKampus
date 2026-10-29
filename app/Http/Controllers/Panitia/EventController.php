@@ -125,6 +125,8 @@ class EventController
             'qrisName' => $event->payment_qris_path ? basename($event->payment_qris_path) : '',
             'qrisUrl' => $event->payment_qris_path ? Storage::disk('public')->url($event->payment_qris_path) : null,
             'is_published' => $event->wasEverPublished(),
+            'active_registrations_count' => $event->registrations()->active()->count(),
+            'has_active_registrations' => $event->registrations()->active()->count() > 0,
         ];
 
         return view('panitia.events.edit', [

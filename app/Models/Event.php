@@ -6,6 +6,7 @@ use App\Enums\AccountType;
 use App\Enums\Audience;
 use App\Enums\EventFormat;
 use App\Enums\EventStatus;
+use App\Support\EligibilitySummary;
 use Carbon\CarbonInterface;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -468,5 +469,13 @@ class Event extends Model
     public function posterAlt(): string
     {
         return 'Poster '.$this->title;
+    }
+
+    /**
+     * Ringkasan kalimat syarat kelayakan peserta (F-12, BR-04).
+     */
+    public function eligibilitySummary(): string
+    {
+        return EligibilitySummary::for($this);
     }
 }
