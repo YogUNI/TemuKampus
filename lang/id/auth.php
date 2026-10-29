@@ -84,4 +84,35 @@ return [
         'nim_preview' => ':program, angkatan :year',
     ],
 
+    'forgot' => [
+        'title' => 'Atur ulang password',
+        'subtitle' => 'Masukkan email akunmu. Kami akan mengirimkan tautan untuk membuat password baru.',
+        'email' => 'Email',
+        'submit' => 'Kirim tautan atur ulang',
+        'loading' => 'Mengirim tautan…',
+        'back_to_login' => 'Kembali ke halaman masuk',
+    ],
+
+    'reset' => [
+        'title' => 'Buat password baru',
+        'subtitle' => 'Pilih password baru yang aman untuk akun TemuKampus kamu.',
+        'email' => 'Email',
+        'password' => 'Password baru',
+        'password_confirmation' => 'Ulangi password baru',
+        'submit' => 'Simpan password baru',
+        'loading' => 'Menyimpan…',
+        'back_to_login' => 'Kembali ke halaman masuk',
+    ],
+
+    'verify' => [
+        'title' => 'Verifikasi emailmu',
+        'subtitle' => 'Satu langkah lagi untuk mulai mendaftar dan mengikuti berbagai acara kampus.',
+        'notice' => 'Kami telah mengirimkan tautan verifikasi ke email kamu. Buka kotak masuk emailmu dan klik tautan tersebut untuk mengaktifkan akun secara penuh.',
+        'check_spam' => 'Tidak menemukan email? Cek folder spam atau kirim ulang tautan verifikasi.',
+        'sent' => 'Tautan verifikasi baru sudah dikirim ke alamat email yang kamu daftarkan.',
+        'resend_button' => 'Kirim ulang email verifikasi',
+        'resend_loading' => 'Mengirim ulang…',
+        'logout_button' => 'Keluar atau ganti akun',
+    ],
+
 ];
