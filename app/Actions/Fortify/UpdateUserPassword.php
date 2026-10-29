@@ -5,17 +5,16 @@ namespace App\Actions\Fortify;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\UpdatesUserPasswords;
 
 class UpdateUserPassword implements UpdatesUserPasswords
 {
-    use PasswordValidationRules;
-
     /**
-     * Validate and update the user's password.
+     * Validate and update the user's password (F-05).
      *
-     * @param  array<string, string>  $input
+     * @param  array<string, mixed>  $input
      *
      * @throws ValidationException
      */
@@ -23,13 +22,28 @@ class UpdateUserPassword implements UpdatesUserPasswords
     {
         Validator::make($input, [
             'current_password' => ['required', 'string', 'current_password:web'],
-            'password' => $this->passwordRules(),
+            'password' => [
+                'required',
+                'string',
+                Password::min(8)->letters()->numbers(),
+                'confirmed',
+                'different:current_password',
+                function (string $attribute, mixed $value, \Closure $fail) use ($user): void {
+                    if (is_string($value) && strtolower(trim($value)) === strtolower(trim($user->email))) {
+                        $fail('Password tidak boleh sama dengan email.');
+                    }
+                },
+            ],
         ], [
-            'current_password.current_password' => __('The provided password does not match your current password.'),
+            'current_password.required' => 'Password saat ini wajib diisi.',
+            'current_password.current_password' => 'Password saat ini yang kamu masukkan salah.',
+            'password.required' => 'Password baru wajib diisi.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            'password.different' => 'Password baru harus berbeda dari password saat ini.',
         ])->validateWithBag('updatePassword');
 
         $user->forceFill([
-            'password' => Hash::make($input['password']),
+            'password' => Hash::make((string) $input['password']),
         ])->save();
     }
 }

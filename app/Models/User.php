@@ -189,4 +189,80 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->status === UserStatus::Suspended;
     }
+
+    /**
+     * Tentukan apakah profil pengguna sudah lengkap (FR-AUTH-008, F-05).
+     * Profil lengkap = nama terisi, email terverifikasi, nomor WhatsApp terisi,
+     * serta NIM terisi bila mahasiswa UMB (atau nama institusi bila eksternal).
+     */
+    public function isProfileComplete(): bool
+    {
+        if (empty($this->name) || ! $this->hasVerifiedEmail() || empty($this->phone)) {
+            return false;
+        }
+
+        if ($this->account_type === AccountType::Umb && empty($this->nim)) {
+            return false;
+        }
+
+        if ($this->account_type === AccountType::External && empty($this->institution_name)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Dapatkan rincian status kelengkapan data profil per item (F-05).
+     *
+     * @return array<string, array{label: string, complete: bool, action_route: string|null, action_label: string|null, target_id: string|null}>
+     */
+    public function profileCompletionDetails(): array
+    {
+        $isUmb = $this->account_type === AccountType::Umb;
+
+        $items = [
+            'name' => [
+                'label' => __('profile.completion.name'),
+                'complete' => ! empty($this->name),
+                'action_route' => null,
+                'action_label' => null,
+                'target_id' => 'name',
+            ],
+            'email' => [
+                'label' => __('profile.completion.email'),
+                'complete' => $this->hasVerifiedEmail(),
+                'action_route' => $this->hasVerifiedEmail() ? null : route('verification.notice'),
+                'action_label' => $this->hasVerifiedEmail() ? null : __('profile.completion.action_verify'),
+                'target_id' => null,
+            ],
+            'phone' => [
+                'label' => __('profile.completion.phone'),
+                'complete' => ! empty($this->phone),
+                'action_route' => null,
+                'action_label' => ! empty($this->phone) ? null : __('profile.completion.action_fill_phone'),
+                'target_id' => 'phone',
+            ],
+        ];
+
+        if ($isUmb) {
+            $items['nim'] = [
+                'label' => __('profile.completion.nim'),
+                'complete' => ! empty($this->nim),
+                'action_route' => null,
+                'action_label' => null,
+                'target_id' => null,
+            ];
+        } else {
+            $items['institution'] = [
+                'label' => __('profile.completion.institution'),
+                'complete' => ! empty($this->institution_name),
+                'action_route' => null,
+                'action_label' => null,
+                'target_id' => 'institution_name',
+            ];
+        }
+
+        return $items;
+    }
 }

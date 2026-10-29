@@ -4,7 +4,6 @@ use App\Enums\UserStatus;
 use App\Http\Middleware\EnsureActive;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -240,4 +239,3 @@ describe('Sub-step 4.5 Suspended user handling', function () {
         expect($suspendedUser->isSuspended())->toBeTrue();
     });
 });
-

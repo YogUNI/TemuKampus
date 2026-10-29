@@ -74,7 +74,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 4.3d | Test registrasi lengkap + E-01..E-06 | DB-Rules E | Y | `main` | – |
 | [x] | 4.4 | Verifikasi email + banner + middleware | F-03 | Y | `main` | – |
 | [x] | 4.5 | Suspended: login block + middleware `active` | F-02, F-06 | Y | `main` | – |
-| [ ] | 4.6 | Profil + kelengkapan profil | F-05 | | | |
+| [x] | 4.6 | Profil + kelengkapan profil | F-05 | Y | `main` | – |
 | [ ] | 4.7 | Middleware role/active/profile.complete | Arch §4.3 | | | |
 | [ ] | 4.8 | Rate limiter bernama | Arch §13 | | | |
 | [ ] | 4.9 | Redirect `intended` + reset password | F-04 | | | |

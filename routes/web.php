@@ -3,6 +3,7 @@
 use App\Enums\RegistrationStatus;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Panitia\EventController as PanitiaEventController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\TicketController;
@@ -54,6 +55,13 @@ if (! class_exists(Fortify::class)) {
 | Tiket saya (sub-step 3.3d, F-21). Detail tiket tunggal menyusul di 8.4.
 */
 Route::middleware(['auth', 'active'])->group(function () {
+    /*
+    | Profil & Keamanan Akun (sub-step 4.6, F-05).
+    */
+    Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+
     Route::get('/tiket', [TicketController::class, 'index'])->name('tickets.index');
     Route::get('/tiket/{code}', [TicketController::class, 'show'])->name('tickets.show');
 
