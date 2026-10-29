@@ -94,7 +94,7 @@ class EventController
             'category' => (string) $event->category_id,
             'summary' => $event->summary ?? '',
             'description' => $event->description ?? '',
-            'posterUrl' => $event->poster_path ? Storage::disk('public')->url($event->poster_path) : null,
+            'posterUrl' => $event->posterUrl(),
             'posterName' => $event->poster_path ? basename($event->poster_path) : '',
             'format' => $event->format->value,
             'location_name' => $event->location_name ?? '',

@@ -194,6 +194,7 @@ document.addEventListener('alpine:init', () => {
             description: '',
             posterUrl: null,
             posterName: '',
+            posterRemoved: false,
             format: 'offline',
             location_name: '',
             location_address: '',
@@ -461,20 +462,22 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
 
-            if (this.form.posterUrl) {
+            if (this.form.posterUrl && this.form.posterUrl.startsWith('blob:')) {
                 URL.revokeObjectURL(this.form.posterUrl);
             }
 
             this.form.posterUrl = URL.createObjectURL(file);
             this.form.posterName = file.name;
+            this.form.posterRemoved = false;
         },
 
         removePoster() {
-            if (this.form.posterUrl) {
+            if (this.form.posterUrl && this.form.posterUrl.startsWith('blob:')) {
                 URL.revokeObjectURL(this.form.posterUrl);
             }
             this.form.posterUrl = null;
             this.form.posterName = '';
+            this.form.posterRemoved = true;
             if (this.$refs.poster) {
                 this.$refs.poster.value = '';
             }

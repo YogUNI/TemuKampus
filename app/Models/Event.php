@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property EventStatus $status
@@ -394,5 +396,77 @@ class Event extends Model
     public function wasEverPublished(): bool
     {
         return $this->published_at !== null;
+    }
+
+    /**
+     * Dapatkan URL poster event untuk varian tertentu (atau varian utama).
+     * Jika file tidak ada atau rusak (E-21), catat peringatan dan kembalikan fallback.
+     */
+    public function posterUrl(?string $variant = null): ?string
+    {
+        if (! $this->poster_path) {
+            return null;
+        }
+
+        $disk = Storage::disk('public');
+        $path = $this->poster_path;
+
+        if ($variant === '800') {
+            $variantPath = preg_replace('/\.webp$/i', '_800.webp', $path);
+            if ($variantPath && $disk->exists($variantPath)) {
+                return $disk->url($variantPath);
+            }
+        } elseif ($variant === '1200') {
+            $variantPath = preg_replace('/\.webp$/i', '_1200.webp', $path);
+            if ($variantPath && $disk->exists($variantPath)) {
+                return $disk->url($variantPath);
+            }
+        }
+
+        if ($disk->exists($path)) {
+            return $disk->url($path);
+        }
+
+        // E-21: Poster dihapus/rusak di disk -> log peringatan dan kembalikan URL fallback bermotif tiket
+        Log::warning("Poster event [ID: {$this->id}, Path: {$path}] tidak ditemukan di disk publik.");
+
+        return $this->posterFallbackUrl();
+    }
+
+    /**
+     * URL fallback gambar bermotif tiket bila file poster rusak/hilang (E-21).
+     */
+    public function posterFallbackUrl(): string
+    {
+        return asset('images/poster-fallback.svg');
+    }
+
+    /**
+     * Dapatkan atribut srcset untuk gambar responsif (800w, 1200w) (ARCHITECTURE §15.2).
+     */
+    public function posterSrcset(): ?string
+    {
+        if (! $this->poster_path) {
+            return null;
+        }
+
+        $url800 = $this->posterUrl('800');
+        $url1200 = $this->posterUrl('1200');
+
+        if ($url800 && $url1200 && $url800 !== $url1200) {
+            return "{$url800} 800w, {$url1200} 1200w";
+        }
+
+        $urlMain = $this->posterUrl();
+
+        return $urlMain ? "{$urlMain} 1200w" : null;
+    }
+
+    /**
+     * Teks alternatif poster acara (F-11: alt = "Poster <judul>").
+     */
+    public function posterAlt(): string
+    {
+        return 'Poster '.$this->title;
     }
 }

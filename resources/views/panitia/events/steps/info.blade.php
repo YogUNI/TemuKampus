@@ -11,6 +11,7 @@
             <li x-show="errorFor('title')" x-text="errorFor('title')"></li>
             <li x-show="errorFor('slug')" x-text="errorFor('slug')"></li>
             <li x-show="errorFor('category')" x-text="errorFor('category')"></li>
+            <li x-show="errorFor('poster')" x-text="errorFor('poster')"></li>
         </ul>
     </div>
 
@@ -132,13 +133,14 @@
             <p class="text-sm text-ink-500">{{ __('event.wizard.info.description_hint') }}</p>
         </div>
 
-        {{-- Poster: pratinjau lokal, unggahan sungguhan menyusul di F-11 --}}
+        {{-- Poster: unggah, validasi, dan pratinjau (F-11) --}}
         <div class="space-y-1.5">
             <x-label>{{ __('event.wizard.info.poster') }}</x-label>
+            <input type="hidden" name="remove_poster" :value="form.posterRemoved ? '1' : '0'">
 
             <div class="rounded-card border-[1.5px] border-dashed border-ink-300 bg-paper/60 p-3">
                 <div x-show="form.posterUrl" x-cloak class="flex items-start gap-3">
-                    <img :src="form.posterUrl" alt="" class="h-28 w-[90px] shrink-0 rounded-[10px] border-[1.5px] border-ink-900 object-cover">
+                    <img :src="form.posterUrl" :alt="'Poster ' + (form.title || 'acara')" class="h-28 w-[90px] shrink-0 rounded-[10px] border-[1.5px] border-ink-900 object-cover">
                     <div class="min-w-0">
                         <p class="truncate text-sm font-medium text-ink-900" x-text="form.posterName"></p>
                         <p class="mt-0.5 text-xs text-ink-500">{{ __('event.wizard.info.poster_hint') }}</p>
@@ -171,6 +173,10 @@
                     >
                 </label>
             </div>
+
+            @error('poster')
+                <p class="mt-1 text-sm text-danger-600">{{ $message }}</p>
+            @enderror
 
             <p class="text-xs text-ink-500">{{ __('event.wizard.info.poster_required') }}</p>
         </div>

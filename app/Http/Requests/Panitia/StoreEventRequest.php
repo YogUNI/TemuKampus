@@ -85,6 +85,14 @@ class StoreEventRequest extends FormRequest
             'cohort_min' => ['nullable', 'integer', 'min:2000', 'max:'.($currentYear + 1)],
             'cohort_max' => ['nullable', 'integer', 'min:2000', 'max:'.($currentYear + 1)],
             'wa_group_link' => ['nullable', 'string', 'url', 'max:500'],
+            'poster' => [
+                'nullable',
+                'file',
+                'mimetypes:image/jpeg,image/png,image/webp',
+                'mimes:jpeg,jpg,png,webp',
+                'max:'.(int) config('temukampus.max_poster_kb', 3072),
+                'dimensions:min_width=600,min_height=750,max_width=6000,max_height=6000',
+            ],
             'faculty_ids' => ['nullable', 'array'],
             'faculty_ids.*' => ['integer', 'exists:faculties,id'],
             'study_program_ids' => ['nullable', 'array'],
@@ -153,6 +161,22 @@ class StoreEventRequest extends FormRequest
                     }
                 }
             },
+        ];
+    }
+
+    /**
+     * Pesan kustom untuk validasi berkas poster (F-11).
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'poster.file' => 'Berkas poster tidak valid.',
+            'poster.mimetypes' => 'Poster harus berupa gambar bertipe JPG, PNG, atau WebP.',
+            'poster.mimes' => 'Poster harus berupa berkas bertipe: jpeg, jpg, png, atau webp.',
+            'poster.max' => 'Ukuran poster tidak boleh lebih dari 3 MB.',
+            'poster.dimensions' => 'Dimensi poster minimal 600×750 piksel dan maksimal 6000×6000 piksel.',
         ];
     }
 }

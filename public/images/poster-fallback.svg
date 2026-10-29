@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255, 255, 255, 0.05)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="1000" fill="url(#bg-grad)"/>
+  <rect width="800" height="1000" fill="url(#grid)"/>
+
+  <!-- Border Card Frame -->
+  <rect x="40" y="40" width="720" height="920" rx="24" fill="none" stroke="rgba(255, 255, 255, 0.12)" stroke-width="2"/>
+
+  <!-- Ticket Graphic Center -->
+  <g transform="translate(250, 320)">
+    <!-- Ticket Body -->
+    <rect x="0" y="0" width="300" height="200" rx="16" fill="#2447f5"/>
+    <!-- Left Notch -->
+    <circle cx="0" cy="100" r="22" fill="#141e33"/>
+    <!-- Right Notch -->
+    <circle cx="300" cy="100" r="22" fill="#141e33"/>
+    <!-- Dashed Perforation Line -->
+    <line x1="80" y1="100" x2="220" y2="100" stroke="rgba(255, 255, 255, 0.4)" stroke-width="3" stroke-dasharray="8,6"/>
+    <!-- Ticket Star / Symbol -->
+    <circle cx="150" cy="55" r="24" fill="rgba(255, 255, 255, 0.2)"/>
+    <path d="M 150 42 L 154 51 L 164 52 L 156 59 L 159 69 L 150 63 L 141 69 L 144 59 L 136 52 L 146 51 Z" fill="#ffffff"/>
+    <rect x="110" y="135" width="80" height="12" rx="6" fill="rgba(255, 255, 255, 0.3)"/>
+    <rect x="125" y="157" width="50" height="8" rx="4" fill="rgba(255, 255, 255, 0.2)"/>
+  </g>
+
+  <!-- Brand / Text -->
+  <text x="400" y="600" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="700" fill="#ffffff" letter-spacing="-0.5">
+    TemuKampus
+  </text>
+  <text x="400" y="640" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="500" fill="#94a3b8">
+    Poster acara belum tersedia
+  </text>
+</svg>
+

@@ -6,12 +6,18 @@ use App\Enums\Audience;
 use App\Enums\EventFormat;
 use App\Models\Event;
 use App\Models\User;
+use App\Services\PosterProcessor;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class UpdateEvent
 {
+    public function __construct(
+        protected PosterProcessor $posterProcessor
+    ) {}
+
     /**
      * Perbarui data event (F-10, BR-14, BR-19..21, BR-25, BR-26).
      *
@@ -50,6 +56,25 @@ class UpdateEvent
                 $slug = $event->slug;
             } else {
                 $slug = $this->resolveSlug($data['slug'] ?? null, (string) ($data['title'] ?? $event->title), $event->id);
+            }
+
+            // F-11: Penanganan unggahan poster baru atau penghapusan poster lama
+            $oldPosterPath = $event->poster_path;
+            $posterPathUpdated = false;
+            $newPosterPath = null;
+
+            if (isset($data['poster']) && $data['poster'] instanceof UploadedFile) {
+                $newPosterPath = $this->posterProcessor->process($data['poster']);
+                $posterPathUpdated = true;
+            } elseif (! empty($data['remove_poster'])) {
+                $newPosterPath = null;
+                $posterPathUpdated = true;
+            }
+
+            if ($posterPathUpdated && $oldPosterPath && $oldPosterPath !== $newPosterPath) {
+                DB::afterCommit(function () use ($oldPosterPath) {
+                    $this->posterProcessor->deleteVariants($oldPosterPath);
+                });
             }
 
             // BR-26: Sanitasi Markdown: buang tag script beserta isinya dan tag HTML mentah
@@ -116,6 +141,10 @@ class UpdateEvent
                 'cohort_max' => $cohortMax !== null && $cohortMax !== '' ? (int) $cohortMax : null,
                 'wa_group_link' => $data['wa_group_link'] ?? $event->wa_group_link,
             ];
+
+            if ($posterPathUpdated) {
+                $updatePayload['poster_path'] = $newPosterPath;
+            }
 
             $event->update($updatePayload);
 

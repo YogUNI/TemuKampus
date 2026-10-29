@@ -8,13 +8,19 @@ use App\Enums\EventStatus;
 use App\Models\Event;
 use App\Models\Organization;
 use App\Models\User;
+use App\Services\PosterProcessor;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class CreateEvent
 {
+    public function __construct(
+        protected PosterProcessor $posterProcessor
+    ) {}
+
     /**
-     * Buat draf event baru (F-10, BR-14, BR-19..21, BR-25, BR-26).
+     * Buat draf event baru (F-10, F-11, BR-14, BR-19..21, BR-25, BR-26).
      *
      * @param  array<string, mixed>  $data
      */
@@ -22,6 +28,12 @@ class CreateEvent
     {
         return DB::transaction(function () use ($user, $organization, $data): Event {
             $slug = $this->resolveSlug($data['slug'] ?? null, (string) $data['title']);
+
+            // F-11: Proses unggahan poster jika ada
+            $posterPath = null;
+            if (isset($data['poster']) && $data['poster'] instanceof UploadedFile) {
+                $posterPath = $this->posterProcessor->process($data['poster']);
+            }
 
             // BR-26: Sanitasi Markdown: buang tag script beserta isinya dan tag HTML mentah
             $cleanDescription = isset($data['description']) && $data['description'] !== ''
@@ -60,6 +72,7 @@ class CreateEvent
                 'category_id' => $data['category_id'] ?? null,
                 'title' => trim((string) $data['title']),
                 'slug' => $slug,
+                'poster_path' => $posterPath,
                 'summary' => $summary,
                 'description' => $cleanDescription,
                 'format' => $format,
