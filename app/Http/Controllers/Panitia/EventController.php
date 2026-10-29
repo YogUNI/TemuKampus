@@ -23,9 +23,8 @@ class EventController
         /** @var User $user */
         $user = $request->user();
 
-        // Organisasi aktif: untuk sekarang organisasi pertama yang diikuti.
-        // Pemilih organisasi (FR-ORG-009) menyusul bersama panel panitia.
-        $organization = $user->organizations()->orderBy('organizations.name')->first();
+        // Organisasi aktif dari sesi pengguna (F-09, FR-ORG-009).
+        $organization = $user->activeOrganization();
 
         if (! $organization instanceof Organization) {
             return view('panitia.events.no-organization');

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AccountType;
 use App\Enums\OrganizationRole;
+use App\Enums\OrganizationStatus;
 use App\Enums\Role;
 use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
@@ -226,6 +227,84 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->memberships()
             ->where('organization_id', $organization->id)
             ->exists();
+    }
+
+    protected ?Organization $cachedActiveOrganization = null;
+
+    protected bool $activeOrganizationResolved = false;
+
+    /**
+     * Dapatkan organisasi aktif yang sedang dikelola oleh pengguna (F-09, FR-ORG-009).
+     *
+     * Membaca `active_organization_id` dari sesi dan memvalidasi keanggotaan
+     * pengguna di setiap request. Jika tidak valid / bukan anggota / organisasi
+     * berstatus suspended, maka sesi di-reset ke organisasi pertama yang aktif.
+     */
+    public function activeOrganization(): ?Organization
+    {
+        if ($this->activeOrganizationResolved) {
+            return $this->cachedActiveOrganization;
+        }
+
+        $activeId = session('active_organization_id');
+
+        if ($activeId) {
+            /** @var Organization|null $org */
+            $org = $this->organizations()
+                ->where('organizations.id', $activeId)
+                ->where('organizations.status', OrganizationStatus::Active)
+                ->first();
+
+            if ($org) {
+                $this->cachedActiveOrganization = $org;
+                $this->activeOrganizationResolved = true;
+
+                return $org;
+            }
+        }
+
+        // Default: organisasi aktif pertama yang diikuti user
+        /** @var Organization|null $defaultOrg */
+        $defaultOrg = $this->organizations()
+            ->where('organizations.status', OrganizationStatus::Active)
+            ->orderBy('organizations.name')
+            ->first();
+
+        if ($defaultOrg) {
+            session(['active_organization_id' => $defaultOrg->id]);
+        } else {
+            session()->forget('active_organization_id');
+        }
+
+        $this->cachedActiveOrganization = $defaultOrg;
+        $this->activeOrganizationResolved = true;
+
+        return $defaultOrg;
+    }
+
+    /**
+     * Alihkan organisasi aktif pengguna ke organisasi lain (F-09, FR-ORG-009).
+     */
+    public function switchOrganization(Organization $organization): bool
+    {
+        if (! $this->isMemberOf($organization) || $organization->isSuspended()) {
+            return false;
+        }
+
+        session(['active_organization_id' => $organization->id]);
+        $this->cachedActiveOrganization = $organization;
+        $this->activeOrganizationResolved = true;
+
+        return true;
+    }
+
+    /**
+     * Reset memoized organisasi aktif (berguna saat pengujian atau perubahan sesi).
+     */
+    public function flushActiveOrganizationCache(): void
+    {
+        $this->cachedActiveOrganization = null;
+        $this->activeOrganizationResolved = false;
     }
 
     /**

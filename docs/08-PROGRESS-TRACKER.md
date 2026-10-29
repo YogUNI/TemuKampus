@@ -87,7 +87,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 5.2 | `SubmitOrganizerApplication` (lock, satu pending) | F-07 | Y | main | – |
 | [x] | 5.3 | Review Superadmin + Approve/Reject | F-08, Arch §7.6 | Y | main | – |
 | [x] | 5.4 | Organisasi publik + edit owner + logo | F-09 | Y | main | – |
-| [ ] | 5.5 | Org switcher | F-09 | | | |
+| [x] | 5.5 | Org switcher | F-09 | Y | main | – |
 | [ ] | 5.6 | Email M10/M11 + test alur penuh | Msg §4 | | | |
 
 ## Fase 6 — Manajemen event

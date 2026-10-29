@@ -80,6 +80,10 @@
                     {{ $isSuperadmin ? 'Superadmin' : 'Panitia' }}
                 </p>
 
+                @if (! $isSuperadmin)
+                    @include('layouts.partials.org-switcher', ['user' => $user, 'idPrefix' => 'desktop'])
+                @endif
+
                 <div class="mt-2">
                     @include('layouts.partials.panel-nav', ['items' => $items])
                 </div>
@@ -126,6 +130,10 @@
                     </button>
                 </div>
 
+                @if (! $isSuperadmin)
+                    @include('layouts.partials.org-switcher', ['user' => $user, 'idPrefix' => 'mobile'])
+                @endif
+
                 <div class="mt-4">
                     @include('layouts.partials.panel-nav', ['items' => $items])
                 </div>
@@ -143,7 +151,7 @@
         <div class="min-w-0 flex-1">
             <header class="hidden items-center gap-4 border-b border-ink-200 bg-surface px-8 py-3 lg:flex">
                 <div class="min-w-0">
-                    <p class="text-xs font-medium text-ink-500">@yield('context', $isSuperadmin ? 'Superadmin' : 'Panitia')</p>
+                    <p class="text-xs font-medium text-ink-500">@yield('context', $isSuperadmin ? 'Superadmin' : ($user?->activeOrganization()?->name ?? 'Panitia'))</p>
                     <h1 class="truncate font-display text-lg font-semibold">@yield('title', 'Panel')</h1>
                 </div>
 

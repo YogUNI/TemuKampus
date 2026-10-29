@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\OrganizerApplicationController as AdminOrganizerA
 use App\Http\Controllers\OrganizerApplicationController;
 use App\Http\Controllers\Panitia\EventController as PanitiaEventController;
 use App\Http\Controllers\Panitia\OrganizationProfileController as PanitiaOrganizationProfileController;
+use App\Http\Controllers\Panitia\SwitchOrganizationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
@@ -47,13 +48,15 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         ->name('applications.store');
 
     /*
-    | Profil organisasi oleh owner (sub-step 5.4, F-09).
+    | Profil & pemilih organisasi aktif oleh panitia (sub-step 5.4 & 5.5, F-09).
     */
     Route::get('/panitia/organisasi/{organization}/ubah', [PanitiaOrganizationProfileController::class, 'edit'])
         ->name('organizer.organization.edit');
     Route::put('/panitia/organisasi/{organization}/ubah', [PanitiaOrganizationProfileController::class, 'update'])
         ->middleware('throttle:upload')
         ->name('organizer.organization.update');
+    Route::post('/panitia/organisasi-aktif', SwitchOrganizationController::class)
+        ->name('organizer.switch');
 });
 
 /*
