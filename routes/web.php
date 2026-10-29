@@ -24,11 +24,11 @@ Route::view('/acara', 'events.index')->name('events.index');
 Route::get('/e/{event:slug}', [EventController::class, 'show'])->name('events.show');
 
 /*
-| Rute peserta yang memerlukan autentikasi dan email terverifikasi (docs/02-ARCHITECTURE.md §10.3).
+| Rute peserta yang memerlukan autentikasi, status aktif, dan email terverifikasi (docs/02-ARCHITECTURE.md §10.3).
 | Halaman formulir pendaftaran penuh menyusul di fase pendaftaran (F-19).
 | Pengajuan penyelenggara menyusul di Fase 5 (F-07).
 */
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/e/{event:slug}/daftar', fn (Event $event) => view('events.register', ['event' => $event]))
         ->name('registrations.create');
 
@@ -53,7 +53,7 @@ if (! class_exists(Fortify::class)) {
 /*
 | Tiket saya (sub-step 3.3d, F-21). Detail tiket tunggal menyusul di 8.4.
 */
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/tiket', [TicketController::class, 'index'])->name('tickets.index');
     Route::get('/tiket/{code}', [TicketController::class, 'show'])->name('tickets.show');
 

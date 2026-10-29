@@ -132,13 +132,15 @@ class UserFactory extends Factory
         return $this->withProtected(['role' => Role::Admin->value]);
     }
 
-    public function suspended(): static
+    public function suspended(?string $reason = null): static
     {
-        return $this->withProtected([
-            'status' => UserStatus::Suspended->value,
-            'suspended_at' => now(),
-            'suspended_reason' => 'Melanggar ketentuan platform.',
-        ]);
+        return $this->afterMaking(function (User $user) use ($reason): void {
+            $user->forceFill([
+                'status' => UserStatus::Suspended->value,
+                'suspended_at' => now(),
+                'suspended_reason' => $reason ?? $user->suspended_reason ?? 'Melanggar ketentuan platform.',
+            ]);
+        });
     }
 
     /**

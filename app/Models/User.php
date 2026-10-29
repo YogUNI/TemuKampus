@@ -173,4 +173,20 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(ModerationLog::class, 'actor_id');
     }
+
+    /**
+     * Periksa apakah status akun aktif.
+     */
+    public function isActive(): bool
+    {
+        return $this->status === UserStatus::Active;
+    }
+
+    /**
+     * Periksa apakah akun sedang ditangguhkan.
+     */
+    public function isSuspended(): bool
+    {
+        return $this->status === UserStatus::Suspended;
+    }
 }

@@ -11,6 +11,8 @@ return [
     'failed' => 'Email atau password yang kamu masukkan salah.',
     'password' => 'Password yang kamu masukkan salah.',
     'throttle' => 'Terlalu banyak percobaan masuk. Coba lagi dalam :seconds detik.',
+    'suspended' => 'Akunmu ditangguhkan. Alasan: :reason. Hubungi admin untuk bantuan.',
+    'suspended_without_reason' => 'Akunmu ditangguhkan. Hubungi admin untuk bantuan.',
 
     'email_placeholder' => 'nama@example.com',
     'password_show' => 'Tampilkan password',
