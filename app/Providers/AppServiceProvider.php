@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Enums\OrganizationStatus;
+use App\Enums\Role;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +13,7 @@ use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -42,6 +46,30 @@ class AppServiceProvider extends ServiceProvider
         Date::use(CarbonImmutable::class);
 
         $this->configureRateLimiting();
+        $this->registerGates();
+    }
+
+    /**
+     * Daftarkan Gate otorisasi global (docs/02-ARCHITECTURE.md §11).
+     */
+    protected function registerGates(): void
+    {
+        Gate::define('access-organizer-area', function (User $user): bool {
+            if (! $user->isActive()) {
+                return false;
+            }
+
+            if ($user->role === Role::Superadmin) {
+                return true;
+            }
+
+            return $user->role === Role::Admin
+                && $user->organizations()->where('organizations.status', OrganizationStatus::Active)->exists();
+        });
+
+        Gate::define('access-admin-area', function (User $user): bool {
+            return $user->isActive() && $user->role === Role::Superadmin;
+        });
     }
 
     /**

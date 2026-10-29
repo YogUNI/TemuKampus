@@ -93,7 +93,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 ## Fase 6 — Manajemen event
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |
 |---|---|---|---|---|---|---|
-| [ ] | 6.1 | `EventPolicy` + test IDOR | Arch §11 | | | |
+| [x] | 6.1 | `EventPolicy` + test IDOR | Arch §11 | Y | main | – |
 | [ ] | 6.2 | Wizard UI 4 langkah (Alpine) | F-10 | | | |
 | [ ] | 6.3 | `CreateEvent`/`UpdateEvent` + FormRequest | F-10, BR-14 | | | |
 | [ ] | 6.4 | Poster: validasi, proses, varian | F-11 | | | |
