@@ -78,7 +78,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 4.7 | Middleware role/active/profile.complete | Arch §4.3 | Y | `main` | – |
 | [x] | 4.8 | Rate limiter bernama | Arch §13 | Y | `main` | – |
 | [x] | 4.9 | Redirect `intended` + reset password | F-04 | Y | `main` | – |
-| [ ] | 4.10 | Command `users:prune-unverified` | F-35, BR-29 | | | |
+| [x] | 4.10 | Command `users:prune-unverified` | F-35, BR-29 | Y | `main` | – |
 
 ## Fase 5 — Alur penyelenggara
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |
