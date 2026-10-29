@@ -8,6 +8,7 @@ use App\Enums\UserStatus;
 use App\Models\User;
 use App\Support\Nim;
 use App\Support\Phone;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -154,37 +155,55 @@ class CreateNewUser implements CreatesNewUsers
 
         $accountTypeEnum = AccountType::from((string) $accountType);
 
-        return DB::transaction(function () use ($input, $accountTypeEnum): User {
-            $user = new User;
+        try {
+            return DB::transaction(function () use ($input, $accountTypeEnum): User {
+                $user = new User;
 
-            $userData = [
-                'name' => (string) $input['name'],
-                'email' => (string) $input['email'],
-                'password' => Hash::make((string) $input['password']),
-                'account_type' => $accountTypeEnum,
-                'role' => Role::User,
-                'status' => UserStatus::Active,
-                'terms_accepted_at' => now(),
-                'phone' => Phone::normalize(isset($input['phone']) && is_string($input['phone']) ? $input['phone'] : null),
-            ];
+                $userData = [
+                    'name' => (string) $input['name'],
+                    'email' => (string) $input['email'],
+                    'password' => Hash::make((string) $input['password']),
+                    'account_type' => $accountTypeEnum,
+                    'role' => Role::User,
+                    'status' => UserStatus::Active,
+                    'terms_accepted_at' => now(),
+                    'phone' => Phone::normalize(isset($input['phone']) && is_string($input['phone']) ? $input['phone'] : null),
+                ];
 
-            if ($accountTypeEnum === AccountType::Umb) {
-                $nim = Nim::parse((string) $input['nim']);
-                $userData['nim'] = $nim->value;
-                $userData['cohort_year'] = $nim->cohortYear;
-                $userData['study_program_id'] = $nim->studyProgram()?->id;
-                $userData['institution_name'] = null;
-            } else {
-                $userData['nim'] = null;
-                $userData['cohort_year'] = null;
-                $userData['study_program_id'] = null;
-                $userData['institution_name'] = (string) $input['institution_name'];
+                if ($accountTypeEnum === AccountType::Umb) {
+                    $nim = Nim::parse((string) $input['nim']);
+                    $userData['nim'] = $nim->value;
+                    $userData['cohort_year'] = $nim->cohortYear;
+                    $userData['study_program_id'] = $nim->studyProgram()?->id;
+                    $userData['institution_name'] = null;
+                } else {
+                    $userData['nim'] = null;
+                    $userData['cohort_year'] = null;
+                    $userData['study_program_id'] = null;
+                    $userData['institution_name'] = (string) $input['institution_name'];
+                }
+
+                $user->forceFill($userData);
+                $user->save();
+
+                return $user;
+            });
+        } catch (QueryException $e) {
+            $message = $e->getMessage();
+
+            if (str_contains($message, 'users_nim_unique') || str_contains($message, 'users.nim')) {
+                throw ValidationException::withMessages([
+                    'nim' => ['NIM ini sudah dipakai akun lain. Bukan kamu yang mendaftar? Hubungi admin lewat halaman Bantuan.'],
+                ]);
             }
 
-            $user->forceFill($userData);
-            $user->save();
+            if (str_contains($message, 'users_email_unique') || str_contains($message, 'users.email')) {
+                throw ValidationException::withMessages([
+                    'email' => ['Email sudah terdaftar. Masuk atau atur ulang password.'],
+                ]);
+            }
 
-            return $user;
-        });
+            throw $e;
+        }
     }
 }
