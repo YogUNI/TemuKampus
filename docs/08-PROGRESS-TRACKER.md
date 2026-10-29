@@ -66,7 +66,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 ## Fase 4 — Autentikasi & profil
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |
 |---|---|---|---|---|---|---|
-| [ ] | 4.1 | Fortify + hapus migration 2FA + `MustVerifyEmail` | Arch §4.4 | | | |
+| [x] | 4.1 | Fortify + hapus migration 2FA + `MustVerifyEmail` | Arch §4.4 | Y | `main` | – |
 | [ ] | 4.2 | Hubungkan view Blade ke Fortify | – | | | |
 | [ ] | 4.3a | `Nim` parser + unit test | Arch §7.1 | | | |
 | [ ] | 4.3b | `CreateNewUser` (NIM, prodi, angkatan, E.164 phone) | F-01 | | | |
