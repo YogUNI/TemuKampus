@@ -129,6 +129,29 @@
     </div>
 </header>
 
+@if ($user && ! $user->hasVerifiedEmail())
+    <aside aria-label="Peringatan verifikasi email" class="border-b border-amber-300 bg-amber-100 px-4 py-2.5 text-xs sm:text-sm text-amber-900">
+        <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-4 gap-y-1 sm:px-2">
+            <div class="flex items-center gap-2">
+                <x-icon name="info" :size="16" class="shrink-0 text-amber-700" />
+                <span>{{ __('auth.verify.banner') }}</span>
+            </div>
+            <a href="{{ route('verification.notice') }}" class="inline-flex min-h-11 items-center font-medium text-cobalt-700 underline decoration-cobalt-300 underline-offset-2 hover:text-cobalt-800">
+                {{ __('auth.verify.banner_action') }} <x-icon name="arrow-right" :size="14" class="ml-1" />
+            </a>
+        </div>
+    </aside>
+@endif
+
+@if (request('verified') == 1)
+    <div role="status" class="border-b border-mint-500 bg-mint-100 px-4 py-2.5 text-xs sm:text-sm text-mint-700">
+        <div class="mx-auto flex max-w-[1200px] items-center gap-2 sm:px-2">
+            <x-icon name="check" :size="16" class="shrink-0" />
+            <span>{{ __('auth.verify.success') }}</span>
+        </div>
+    </div>
+@endif
+
 <main id="konten" class="flex-1">
     @yield('content')
 </main>

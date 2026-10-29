@@ -7,8 +7,11 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Models\StudyProgram;
+use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -44,6 +47,18 @@ class FortifyServiceProvider extends ServiceProvider
             'request' => $request,
         ]));
         Fortify::verifyEmailView(fn () => view('auth.verify-email'));
+
+        // Kustomisasi pesan email verifikasi (M1 - docs/07-MESSAGES-AND-EMAILS.md §4)
+        VerifyEmail::toMailUsing(function (object $notifiable, string $url): MailMessage {
+            $name = $notifiable instanceof User ? $notifiable->name : 'Pengguna';
+
+            return (new MailMessage)
+                ->subject('Verifikasi emailmu di TemuKampus')
+                ->greeting('Halo '.$name.',')
+                ->line('Satu langkah lagi. Verifikasi emailmu supaya bisa mendaftar event. Tautan berlaku 60 menit.')
+                ->action('Verifikasi email', $url)
+                ->line('Abaikan email ini jika kamu tidak merasa mendaftar akun di TemuKampus.');
+        });
 
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());

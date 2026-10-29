@@ -247,12 +247,14 @@ it('offers a free registration link for an open free event', function () {
         ->assertSee('/e/'.$event->slug.'/daftar', false);
 });
 
-it('keeps the registration form route reachable for the demo', function () {
+it('keeps the registration form route reachable for verified users', function () {
     $event = Event::factory()->published()->create();
+    $user = User::factory()->umb()->create();
 
     $this->withoutVite();
 
-    $this->get('/e/'.$event->slug.'/daftar')
+    $this->actingAs($user)
+        ->get('/e/'.$event->slug.'/daftar')
         ->assertOk()
         ->assertSee('Formulir pendaftaran segera hadir');
 });

@@ -24,11 +24,17 @@ Route::view('/acara', 'events.index')->name('events.index');
 Route::get('/e/{event:slug}', [EventController::class, 'show'])->name('events.show');
 
 /*
-| Halaman formulir pendaftaran menyusul di fase pendaftaran (F-19); untuk
-| sekarang rute ini menjaga tombol CTA tetap bisa diklik saat demo UTS.
+| Rute peserta yang memerlukan autentikasi dan email terverifikasi (docs/02-ARCHITECTURE.md §10.3).
+| Halaman formulir pendaftaran penuh menyusul di fase pendaftaran (F-19).
+| Pengajuan penyelenggara menyusul di Fase 5 (F-07).
 */
-Route::get('/e/{event:slug}/daftar', fn (Event $event) => view('events.register', ['event' => $event]))
-    ->name('registrations.create');
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/e/{event:slug}/daftar', fn (Event $event) => view('events.register', ['event' => $event]))
+        ->name('registrations.create');
+
+    Route::get('/ajukan-penyelenggara', fn () => response('Ajukan penyelenggara segera hadir', 200))
+        ->name('applications.create');
+});
 
 /*
 | Tampilan masuk & daftar (sub-step 3.3c). Setelah Laravel Fortify dipasang di

@@ -113,6 +113,9 @@ return [
         'resend_button' => 'Kirim ulang email verifikasi',
         'resend_loading' => 'Mengirim ulang…',
         'logout_button' => 'Keluar atau ganti akun',
+        'banner' => 'Email kamu belum diverifikasi. Verifikasi emailmu untuk mendaftar acara dan mengajukan diri sebagai penyelenggara.',
+        'banner_action' => 'Verifikasi sekarang',
+        'success' => 'Email kamu berhasil diverifikasi. Selamat datang di TemuKampus!',
     ],
 
 ];
