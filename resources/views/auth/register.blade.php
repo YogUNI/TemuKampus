@@ -207,6 +207,6 @@
 
     <p class="mt-5 border-t border-ink-100 pt-4 text-center text-sm text-ink-600">
         {{ __('auth.register.have_account') }}
-        <a href="{{ url('/login') }}" class="font-medium text-cobalt-600 hover:text-cobalt-700">{{ __('auth.register.login_link') }}</a>
+        <a href="{{ url('/login') }}" class="inline-flex min-h-11 items-center px-1 font-medium text-cobalt-600 hover:text-cobalt-700">{{ __('auth.register.login_link') }}</a>
     </p>
 @endsection

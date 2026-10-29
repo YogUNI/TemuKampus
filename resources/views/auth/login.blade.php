@@ -78,7 +78,7 @@
 
     <p class="mt-5 border-t border-ink-100 pt-4 text-center text-sm text-ink-600">
         {{ __('auth.login.no_account') }}
-        <a href="{{ url('/register') }}" class="font-medium text-cobalt-600 hover:text-cobalt-700">{{ __('auth.login.register_link') }}</a>
+        <a href="{{ url('/register') }}" class="inline-flex min-h-11 items-center px-1 font-medium text-cobalt-600 hover:text-cobalt-700">{{ __('auth.login.register_link') }}</a>
     </p>
 
     <p class="mt-3 text-center text-xs leading-relaxed text-ink-500">{{ __('auth.login.help') }}</p>

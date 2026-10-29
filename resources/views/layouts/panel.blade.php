@@ -51,14 +51,14 @@
             <x-icon name="menu" />
         </button>
 
-        <a href="{{ url('/') }}" class="flex items-center gap-2" aria-label="TemuKampus — ke beranda">
+        <a href="{{ url('/') }}" class="flex min-h-11 items-center gap-2" aria-label="TemuKampus — ke beranda">
             <span class="flex h-8 w-8 items-center justify-center rounded-[9px] bg-cobalt-500 text-white">
                 <x-icon name="ticket" :size="18" />
             </span>
             <span class="font-display text-base font-semibold tracking-tight">TemuKampus</span>
         </a>
 
-        <a href="{{ url('/') }}" class="ml-auto text-sm font-medium text-ink-600 hover:text-cobalt-600">Lihat situs</a>
+        <a href="{{ url('/') }}" class="ml-auto inline-flex min-h-11 items-center px-2 text-sm font-medium text-ink-600 hover:text-cobalt-600">Lihat situs</a>
     </div>
 
     <div class="mx-auto flex w-full max-w-[1440px]">

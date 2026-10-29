@@ -85,13 +85,13 @@
                         type="button"
                         x-on:click="tab = 'tulis'"
                         x-bind:class="tab === 'tulis' ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-ink-100'"
-                        class="min-h-9 rounded-[6px] px-2.5 font-medium"
+                        class="min-h-11 rounded-[6px] px-3 font-medium"
                     >{{ __('event.wizard.info.write') }}</button>
                     <button
                         type="button"
                         x-on:click="tab = 'pratinjau'"
                         x-bind:class="tab === 'pratinjau' ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-ink-100'"
-                        class="min-h-9 rounded-[6px] px-2.5 font-medium"
+                        class="min-h-11 rounded-[6px] px-3 font-medium"
                     >{{ __('event.wizard.info.preview_tab') }}</button>
                 </div>
             </div>
@@ -99,13 +99,13 @@
             <div x-show="tab === 'tulis'">
                 <div class="flex flex-wrap items-center gap-0.5 rounded-t-control border-[1.5px] border-b-0 border-ink-200 bg-paper p-1">
                     <button type="button" x-on:click="insertMarkdown('bold')" :aria-label="'{{ __('event.wizard.info.toolbar.bold') }}'" :title="'{{ __('event.wizard.info.toolbar.bold') }}'"
-                        class="inline-flex h-9 w-9 items-center justify-center rounded-[6px] font-display text-sm font-bold text-ink-700 hover:bg-ink-100">B</button>
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[6px] font-display text-sm font-bold text-ink-700 hover:bg-ink-100">B</button>
                     <button type="button" x-on:click="insertMarkdown('italic')" :aria-label="'{{ __('event.wizard.info.toolbar.italic') }}'" :title="'{{ __('event.wizard.info.toolbar.italic') }}'"
-                        class="inline-flex h-9 w-9 items-center justify-center rounded-[6px] font-display text-sm italic text-ink-700 hover:bg-ink-100">I</button>
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[6px] font-display text-sm italic text-ink-700 hover:bg-ink-100">I</button>
                     <button type="button" x-on:click="insertMarkdown('list')" :aria-label="'{{ __('event.wizard.info.toolbar.list') }}'" :title="'{{ __('event.wizard.info.toolbar.list') }}'"
-                        class="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-ink-700 hover:bg-ink-100"><x-icon name="menu" :size="16" /></button>
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[6px] text-ink-700 hover:bg-ink-100"><x-icon name="menu" :size="16" /></button>
                     <button type="button" x-on:click="insertMarkdown('link')" :aria-label="'{{ __('event.wizard.info.toolbar.link') }}'" :title="'{{ __('event.wizard.info.toolbar.link') }}'"
-                        class="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-ink-700 hover:bg-ink-100"><x-icon name="arrow-right" :size="16" class="-rotate-45" /></button>
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[6px] text-ink-700 hover:bg-ink-100"><x-icon name="arrow-right" :size="16" class="-rotate-45" /></button>
                 </div>
 
                 <textarea

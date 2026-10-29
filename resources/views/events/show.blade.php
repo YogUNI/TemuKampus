@@ -77,7 +77,7 @@
                 </h1>
 
                 <div class="mt-4 flex flex-wrap items-center gap-3">
-                    <a href="{{ url('/o/'.$event->organization->slug) }}" class="group flex items-center gap-2.5">
+                    <a href="{{ url('/o/'.$event->organization->slug) }}" class="group flex min-h-11 items-center gap-2.5">
                         <span class="flex h-10 w-10 items-center justify-center rounded-[10px] bg-ink-900 font-display text-sm font-bold text-white">
                             {{ $event->organization->initials() }}
                         </span>

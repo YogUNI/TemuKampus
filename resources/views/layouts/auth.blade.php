@@ -31,15 +31,15 @@
 
             <ul class="mt-8 space-y-3 text-sm text-ink-100">
                 <li class="flex items-start gap-2">
-                    <x-icon name="check" :size="18" class="mt-0.5 text-signal-500" />
+                    <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-signal-500 text-ink-900" aria-hidden="true"><x-icon name="check" :size="12" /></span>
                     Jadwal dan syarat peserta jelas, tanpa tanya-tanya di grup.
                 </li>
                 <li class="flex items-start gap-2">
-                    <x-icon name="check" :size="18" class="mt-0.5 text-signal-500" />
+                    <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-signal-500 text-ink-900" aria-hidden="true"><x-icon name="check" :size="12" /></span>
                     Daftar sekali, tiket langsung di tangan.
                 </li>
                 <li class="flex items-start gap-2">
-                    <x-icon name="check" :size="18" class="mt-0.5 text-signal-500" />
+                    <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-signal-500 text-ink-900" aria-hidden="true"><x-icon name="check" :size="12" /></span>
                     Pembayaran diperiksa panitia, statusnya transparan.
                 </li>
             </ul>
@@ -52,7 +52,7 @@
 
     {{-- Formulir --}}
     <section class="w-full">
-        <a href="{{ url('/') }}" class="mb-6 flex items-center gap-2 lg:hidden" aria-label="TemuKampus — ke beranda">
+        <a href="{{ url('/') }}" class="mb-6 flex min-h-11 items-center gap-2 lg:hidden" aria-label="TemuKampus — ke beranda">
             <span class="flex h-9 w-9 items-center justify-center rounded-[10px] bg-cobalt-500 text-white shadow-sticker">
                 <x-icon name="ticket" :size="20" />
             </span>

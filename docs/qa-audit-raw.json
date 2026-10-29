@@ -1,0 +1,1951 @@
+[
+  {
+    "id": "beranda",
+    "path": "/",
+    "auth": null,
+    "viewports": {
+      "360": {
+        "metrics": {
+          "scrollW": 376,
+          "clientW": 376,
+          "hasHorizontalScroll": false,
+          "overflowCount": 11,
+          "overflowSample": [
+            {
+              "tag": "svg",
+              "id": "",
+              "class": "",
+              "right": 387,
+              "width": 157
+            },
+            {
+              "tag": "svg",
+              "id": "",
+              "class": "",
+              "right": 387,
+              "width": 157
+            },
+            {
+              "tag": "svg",
+              "id": "",
+              "class": "",
+              "right": 387,
+              "width": 157
+            },
+            {
+              "tag": "svg",
+              "id": "",
+              "class": "",
+              "right": 387,
+              "width": 157
+            },
+            {
+              "tag": "svg",
+              "id": "",
+              "class": "",
+              "right": 387,
+              "width": 157
+            }
+          ],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Event kampus UMB, tanpa cari-cari di grup WA."
+            },
+            {
+              "level": 2,
+              "text": "Segera berlangsung"
+            },
+            {
+              "level": 3,
+              "text": "Rekrutmen Panitia FASILKOM"
+            },
+            {
+              "level": 3,
+              "text": "Pameran Foto Kampus"
+            },
+            {
+              "level": 3,
+              "text": "Webinar Cyber Security"
+            },
+            {
+              "level": 3,
+              "text": "Seminar Kecerdasan Artifisial 2026"
+            },
+            {
+              "level": 3,
+              "text": "Seminar Karier FASILKOM"
+            },
+            {
+              "level": 3,
+              "text": "Workshop UI/UX untuk Pemula"
+            },
+            {
+              "level": 3,
+              "text": "Workshop Figma (Hybrid)"
+            },
+            {
+              "level": 3,
+              "text": "Konser Akustik Malam Kampus"
+            },
+            {
+              "level": 2,
+              "text": "Ber-SKP"
+            },
+            {
+              "level": 3,
+              "text": "Seminar Kecerdasan Artifisial 2026"
+            },
+            {
+              "level": 3,
+              "text": "Seminar Karier FASILKOM"
+            },
+            {
+              "level": 3,
+              "text": "OASE Technology Summit"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "beranda-360.png"
+      },
+      "768": {
+        "metrics": {
+          "scrollW": 768,
+          "clientW": 768,
+          "hasHorizontalScroll": false,
+          "overflowCount": 15,
+          "overflowSample": [
+            {
+              "tag": "span",
+              "id": "",
+              "class": "pointer-events-none absolute -right-8 -top-8 block",
+              "right": 775,
+              "width": 132
+            },
+            {
+              "tag": "svg",
+              "id": "",
+              "class": "",
+              "right": 787,
+              "width": 157
+            },
+            {
+              "tag": "path",
+              "id": "",
+              "class": "",
+              "right": 771,
+              "width": 124
+            },
+            {
+              "tag": "span",
+              "id": "",
+              "class": "pointer-events-none absolute -right-8 -top-8 block",
+              "right": 775,
+              "width": 132
+            },
+            {
+              "tag": "svg",
+              "id": "",
+              "class": "",
+              "right": 787,
+              "width": 157
+            }
+          ],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Event kampus UMB,\ntanpa cari-cari di grup WA."
+            },
+            {
+              "level": 2,
+              "text": "Segera berlangsung"
+            },
+            {
+              "level": 3,
+              "text": "Rekrutmen Panitia FASILKOM"
+            },
+            {
+              "level": 3,
+              "text": "Pameran Foto Kampus"
+            },
+            {
+              "level": 3,
+              "text": "Webinar Cyber Security"
+            },
+            {
+              "level": 3,
+              "text": "Seminar Kecerdasan Artifisial 2026"
+            },
+            {
+              "level": 3,
+              "text": "Seminar Karier FASILKOM"
+            },
+            {
+              "level": 3,
+              "text": "Workshop UI/UX untuk Pemula"
+            },
+            {
+              "level": 3,
+              "text": "Workshop Figma (Hybrid)"
+            },
+            {
+              "level": 3,
+              "text": "Konser Akustik Malam Kampus"
+            },
+            {
+              "level": 2,
+              "text": "Ber-SKP"
+            },
+            {
+              "level": 3,
+              "text": "Seminar Kecerdasan Artifisial 2026"
+            },
+            {
+              "level": 3,
+              "text": "Seminar Karier FASILKOM"
+            },
+            {
+              "level": 3,
+              "text": "OASE Technology Summit"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 2,
+          "smallTargetsSample": [
+            {
+              "tag": "a",
+              "text": "Masuk",
+              "width": 67,
+              "height": 36
+            },
+            {
+              "tag": "a",
+              "text": "Daftar",
+              "width": 66,
+              "height": 36
+            }
+          ],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "beranda-768.png"
+      },
+      "1440": {
+        "metrics": {
+          "scrollW": 1440,
+          "clientW": 1440,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Event kampus UMB,\ntanpa cari-cari di grup WA."
+            },
+            {
+              "level": 2,
+              "text": "Segera berlangsung"
+            },
+            {
+              "level": 3,
+              "text": "Rekrutmen Panitia FASILKOM"
+            },
+            {
+              "level": 3,
+              "text": "Pameran Foto Kampus"
+            },
+            {
+              "level": 3,
+              "text": "Webinar Cyber Security"
+            },
+            {
+              "level": 3,
+              "text": "Seminar Kecerdasan Artifisial 2026"
+            },
+            {
+              "level": 3,
+              "text": "Seminar Karier FASILKOM"
+            },
+            {
+              "level": 3,
+              "text": "Workshop UI/UX untuk Pemula"
+            },
+            {
+              "level": 3,
+              "text": "Workshop Figma (Hybrid)"
+            },
+            {
+              "level": 3,
+              "text": "Konser Akustik Malam Kampus"
+            },
+            {
+              "level": 2,
+              "text": "Ber-SKP"
+            },
+            {
+              "level": 3,
+              "text": "Seminar Kecerdasan Artifisial 2026"
+            },
+            {
+              "level": 3,
+              "text": "Seminar Karier FASILKOM"
+            },
+            {
+              "level": 3,
+              "text": "OASE Technology Summit"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 2,
+          "smallTargetsSample": [
+            {
+              "tag": "a",
+              "text": "Masuk",
+              "width": 67,
+              "height": 36
+            },
+            {
+              "tag": "a",
+              "text": "Daftar",
+              "width": 66,
+              "height": 36
+            }
+          ],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "beranda-1440.png"
+      }
+    },
+    "zoom200": {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "overflow": false
+    },
+    "reducedMotion": {
+      "transitionDuration": "1e-05s",
+      "isReduced": true
+    }
+  },
+  {
+    "id": "acara",
+    "path": "/acara",
+    "auth": null,
+    "viewports": {
+      "360": {
+        "metrics": {
+          "scrollW": 376,
+          "clientW": 376,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Acara kampus"
+            },
+            {
+              "level": 2,
+              "text": "Katalog dengan filter segera hadir"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "acara-360.png"
+      },
+      "768": {
+        "metrics": {
+          "scrollW": 768,
+          "clientW": 768,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Acara kampus"
+            },
+            {
+              "level": 2,
+              "text": "Katalog dengan filter segera hadir"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 2,
+          "smallTargetsSample": [
+            {
+              "tag": "a",
+              "text": "Masuk",
+              "width": 67,
+              "height": 36
+            },
+            {
+              "tag": "a",
+              "text": "Daftar",
+              "width": 66,
+              "height": 36
+            }
+          ],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "acara-768.png"
+      },
+      "1440": {
+        "metrics": {
+          "scrollW": 1440,
+          "clientW": 1440,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Acara kampus"
+            },
+            {
+              "level": 2,
+              "text": "Katalog dengan filter segera hadir"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 2,
+          "smallTargetsSample": [
+            {
+              "tag": "a",
+              "text": "Masuk",
+              "width": 67,
+              "height": 36
+            },
+            {
+              "tag": "a",
+              "text": "Daftar",
+              "width": 66,
+              "height": 36
+            }
+          ],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "acara-1440.png"
+      }
+    },
+    "zoom200": {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "overflow": false
+    },
+    "reducedMotion": {
+      "transitionDuration": "1e-05s",
+      "isReduced": true
+    }
+  },
+  {
+    "id": "detail-event",
+    "path": "/e/seminar-ai-2026",
+    "auth": null,
+    "viewports": {
+      "360": {
+        "metrics": {
+          "scrollW": 376,
+          "clientW": 376,
+          "hasHorizontalScroll": false,
+          "overflowCount": 1,
+          "overflowSample": [
+            {
+              "tag": "svg",
+              "id": "",
+              "class": "",
+              "right": 388,
+              "width": 166
+            }
+          ],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Seminar Kecerdasan Artifisial 2026"
+            },
+            {
+              "level": 2,
+              "text": "Syarat peserta"
+            },
+            {
+              "level": 2,
+              "text": "Tentang acara"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "detail-event-360.png"
+      },
+      "768": {
+        "metrics": {
+          "scrollW": 768,
+          "clientW": 768,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Seminar Kecerdasan Artifisial 2026"
+            },
+            {
+              "level": 2,
+              "text": "Syarat peserta"
+            },
+            {
+              "level": 2,
+              "text": "Tentang acara"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 2,
+          "smallTargetsSample": [
+            {
+              "tag": "a",
+              "text": "Masuk",
+              "width": 67,
+              "height": 36
+            },
+            {
+              "tag": "a",
+              "text": "Daftar",
+              "width": 66,
+              "height": 36
+            }
+          ],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "detail-event-768.png"
+      },
+      "1440": {
+        "metrics": {
+          "scrollW": 1440,
+          "clientW": 1440,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Seminar Kecerdasan Artifisial 2026"
+            },
+            {
+              "level": 2,
+              "text": "Syarat peserta"
+            },
+            {
+              "level": 2,
+              "text": "Tentang acara"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 2,
+          "smallTargetsSample": [
+            {
+              "tag": "a",
+              "text": "Masuk",
+              "width": 67,
+              "height": 36
+            },
+            {
+              "tag": "a",
+              "text": "Daftar",
+              "width": 66,
+              "height": 36
+            }
+          ],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "detail-event-1440.png"
+      }
+    },
+    "zoom200": {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "overflow": false
+    },
+    "reducedMotion": {
+      "transitionDuration": "1e-05s",
+      "isReduced": true
+    }
+  },
+  {
+    "id": "login",
+    "path": "/login",
+    "auth": null,
+    "viewports": {
+      "360": {
+        "metrics": {
+          "scrollW": 360,
+          "clientW": 360,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 2,
+              "text": "Satu tempat untuksemua acara kampus."
+            },
+            {
+              "level": 1,
+              "text": "Masuk ke TemuKampus"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "login-360.png"
+      },
+      "768": {
+        "metrics": {
+          "scrollW": 768,
+          "clientW": 768,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 2,
+              "text": "Satu tempat untuksemua acara kampus."
+            },
+            {
+              "level": 1,
+              "text": "Masuk ke TemuKampus"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "login-768.png"
+      },
+      "1440": {
+        "metrics": {
+          "scrollW": 1440,
+          "clientW": 1440,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 2,
+              "text": "Satu tempat untuk\nsemua acara kampus."
+            },
+            {
+              "level": 1,
+              "text": "Masuk ke TemuKampus"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "login-1440.png"
+      }
+    },
+    "zoom200": {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "overflow": false
+    },
+    "reducedMotion": {
+      "transitionDuration": "1e-05s",
+      "isReduced": true
+    }
+  },
+  {
+    "id": "register",
+    "path": "/register",
+    "auth": null,
+    "viewports": {
+      "360": {
+        "metrics": {
+          "scrollW": 360,
+          "clientW": 360,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 2,
+              "text": "Satu tempat untuksemua acara kampus."
+            },
+            {
+              "level": 1,
+              "text": "Buat akun TemuKampus"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "register-360.png"
+      },
+      "768": {
+        "metrics": {
+          "scrollW": 768,
+          "clientW": 768,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 2,
+              "text": "Satu tempat untuksemua acara kampus."
+            },
+            {
+              "level": 1,
+              "text": "Buat akun TemuKampus"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 1,
+          "smallTargetsSample": [
+            {
+              "tag": "input",
+              "text": "terms",
+              "width": 18,
+              "height": 18
+            }
+          ],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "register-768.png"
+      },
+      "1440": {
+        "metrics": {
+          "scrollW": 1440,
+          "clientW": 1440,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 2,
+              "text": "Satu tempat untuk\nsemua acara kampus."
+            },
+            {
+              "level": 1,
+              "text": "Buat akun TemuKampus"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "register-1440.png"
+      }
+    },
+    "zoom200": {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "overflow": false
+    },
+    "reducedMotion": {
+      "transitionDuration": "1e-05s",
+      "isReduced": true
+    }
+  },
+  {
+    "id": "tiket-saya",
+    "path": "/tiket",
+    "auth": 10,
+    "viewports": {
+      "360": {
+        "metrics": {
+          "scrollW": 360,
+          "clientW": 360,
+          "hasHorizontalScroll": false,
+          "overflowCount": 7,
+          "overflowSample": [
+            {
+              "tag": "ul",
+              "id": "",
+              "class": "flex w-max gap-1.5",
+              "right": 557,
+              "width": 541
+            },
+            {
+              "tag": "li",
+              "id": "",
+              "class": "",
+              "right": 418,
+              "width": 110
+            },
+            {
+              "tag": "a",
+              "id": "",
+              "class": "flex min-h-11 items-center gap-2 rounded-control b",
+              "right": 418,
+              "width": 110
+            },
+            {
+              "tag": "span",
+              "id": "",
+              "class": "inline-flex min-w-6 items-center justify-center ro",
+              "right": 403,
+              "width": 24
+            },
+            {
+              "tag": "li",
+              "id": "",
+              "class": "",
+              "right": 557,
+              "width": 134
+            }
+          ],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Tiket saya"
+            },
+            {
+              "level": 3,
+              "text": "Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 3,
+              "text": "Rekrutmen Panitia FASILKOM"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "tiket-saya-360.png"
+      },
+      "768": {
+        "metrics": {
+          "scrollW": 768,
+          "clientW": 768,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Tiket saya"
+            },
+            {
+              "level": 3,
+              "text": "Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 3,
+              "text": "Rekrutmen Panitia FASILKOM"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "tiket-saya-768.png"
+      },
+      "1440": {
+        "metrics": {
+          "scrollW": 1440,
+          "clientW": 1440,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Tiket saya"
+            },
+            {
+              "level": 3,
+              "text": "Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 3,
+              "text": "Rekrutmen Panitia FASILKOM"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "tiket-saya-1440.png"
+      }
+    },
+    "zoom200": {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "overflow": false
+    },
+    "reducedMotion": {
+      "transitionDuration": "1e-05s",
+      "isReduced": true
+    }
+  },
+  {
+    "id": "tiket-detail",
+    "path": "/tiket/TK-D9K49Q",
+    "auth": 10,
+    "viewports": {
+      "360": {
+        "metrics": {
+          "scrollW": 360,
+          "clientW": 360,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Tiket Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 3,
+              "text": "Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 2,
+              "text": "Halaman tiket lengkap segera hadir"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "tiket-detail-360.png"
+      },
+      "768": {
+        "metrics": {
+          "scrollW": 768,
+          "clientW": 768,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Tiket Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 3,
+              "text": "Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 2,
+              "text": "Halaman tiket lengkap segera hadir"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "tiket-detail-768.png"
+      },
+      "1440": {
+        "metrics": {
+          "scrollW": 1440,
+          "clientW": 1440,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Tiket Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 3,
+              "text": "Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 2,
+              "text": "Halaman tiket lengkap segera hadir"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "tiket-detail-1440.png"
+      }
+    },
+    "zoom200": {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "overflow": false
+    },
+    "reducedMotion": {
+      "transitionDuration": "1e-05s",
+      "isReduced": true
+    }
+  },
+  {
+    "id": "panitia-wizard",
+    "path": "/panitia/acara/buat",
+    "auth": 2,
+    "viewports": {
+      "360": {
+        "metrics": {
+          "scrollW": 360,
+          "clientW": 360,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Buat acara"
+            },
+            {
+              "level": 2,
+              "text": "Info acara"
+            },
+            {
+              "level": 2,
+              "text": "Waktu & tempat"
+            },
+            {
+              "level": 2,
+              "text": "Peserta & kuota"
+            },
+            {
+              "level": 2,
+              "text": "Pembayaran"
+            },
+            {
+              "level": 3,
+              "text": "Judul acara muncul di sini"
+            },
+            {
+              "level": 2,
+              "text": "Pratinjau kartu event"
+            },
+            {
+              "level": 3,
+              "text": "Judul acara muncul di sini"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "panitia-wizard-360.png"
+      },
+      "768": {
+        "metrics": {
+          "scrollW": 768,
+          "clientW": 768,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Buat acara"
+            },
+            {
+              "level": 2,
+              "text": "Info acara"
+            },
+            {
+              "level": 2,
+              "text": "Waktu & tempat"
+            },
+            {
+              "level": 2,
+              "text": "Peserta & kuota"
+            },
+            {
+              "level": 2,
+              "text": "Pembayaran"
+            },
+            {
+              "level": 3,
+              "text": "Judul acara muncul di sini"
+            },
+            {
+              "level": 2,
+              "text": "Pratinjau kartu event"
+            },
+            {
+              "level": 3,
+              "text": "Judul acara muncul di sini"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "panitia-wizard-768.png"
+      },
+      "1440": {
+        "metrics": {
+          "scrollW": 1440,
+          "clientW": 1440,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Buat acara"
+            },
+            {
+              "level": 2,
+              "text": "Info acara"
+            },
+            {
+              "level": 2,
+              "text": "Waktu & tempat"
+            },
+            {
+              "level": 2,
+              "text": "Peserta & kuota"
+            },
+            {
+              "level": 2,
+              "text": "Pembayaran"
+            },
+            {
+              "level": 3,
+              "text": "Judul acara muncul di sini"
+            },
+            {
+              "level": 2,
+              "text": "Pratinjau kartu event"
+            },
+            {
+              "level": 3,
+              "text": "Judul acara muncul di sini"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "panitia-wizard-1440.png"
+      }
+    },
+    "zoom200": {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "overflow": false
+    },
+    "reducedMotion": {
+      "transitionDuration": "1e-05s",
+      "isReduced": true
+    }
+  },
+  {
+    "id": "admin-dashboard",
+    "path": "/admin",
+    "auth": 1,
+    "viewports": {
+      "360": {
+        "metrics": {
+          "scrollW": 391,
+          "clientW": 391,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Ringkasan"
+            },
+            {
+              "level": 2,
+              "text": "Pengajuan terbaru"
+            },
+            {
+              "level": 2,
+              "text": "Aktivitas terbaru"
+            },
+            {
+              "level": 2,
+              "text": "Akun dengan prodi tak dikenal"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "admin-dashboard-360.png"
+      },
+      "768": {
+        "metrics": {
+          "scrollW": 768,
+          "clientW": 768,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Ringkasan"
+            },
+            {
+              "level": 2,
+              "text": "Pengajuan terbaru"
+            },
+            {
+              "level": 2,
+              "text": "Aktivitas terbaru"
+            },
+            {
+              "level": 2,
+              "text": "Akun dengan prodi tak dikenal"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 3,
+          "smallTargetsSample": [
+            {
+              "tag": "a",
+              "text": "Tinjau",
+              "width": 64,
+              "height": 36
+            },
+            {
+              "tag": "a",
+              "text": "Tinjau",
+              "width": 64,
+              "height": 36
+            },
+            {
+              "tag": "a",
+              "text": "Tinjau",
+              "width": 64,
+              "height": 36
+            }
+          ],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "admin-dashboard-768.png"
+      },
+      "1440": {
+        "metrics": {
+          "scrollW": 1440,
+          "clientW": 1440,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Ringkasan"
+            },
+            {
+              "level": 2,
+              "text": "Pengajuan terbaru"
+            },
+            {
+              "level": 2,
+              "text": "Aktivitas terbaru"
+            },
+            {
+              "level": 2,
+              "text": "Akun dengan prodi tak dikenal"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 3,
+          "smallTargetsSample": [
+            {
+              "tag": "a",
+              "text": "Tinjau",
+              "width": 64,
+              "height": 36
+            },
+            {
+              "tag": "a",
+              "text": "Tinjau",
+              "width": 64,
+              "height": 36
+            },
+            {
+              "tag": "a",
+              "text": "Tinjau",
+              "width": 64,
+              "height": 36
+            }
+          ],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "admin-dashboard-1440.png"
+      }
+    },
+    "zoom200": {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "overflow": false
+    },
+    "reducedMotion": {
+      "transitionDuration": "1e-05s",
+      "isReduced": true
+    }
+  },
+  {
+    "id": "dev-komponen",
+    "path": "/_dev/komponen",
+    "auth": null,
+    "viewports": {
+      "360": {
+        "metrics": {
+          "scrollW": 360,
+          "clientW": 360,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Katalog komponen"
+            },
+            {
+              "level": 2,
+              "text": "Warna & tipografi"
+            },
+            {
+              "level": 2,
+              "text": "Tombol"
+            },
+            {
+              "level": 2,
+              "text": "Form"
+            },
+            {
+              "level": 2,
+              "text": "Badge & status"
+            },
+            {
+              "level": 2,
+              "text": "Kartu"
+            },
+            {
+              "level": 3,
+              "text": "Kartu diam"
+            },
+            {
+              "level": 3,
+              "text": "Kartu sorotan"
+            },
+            {
+              "level": 2,
+              "text": "Toast"
+            },
+            {
+              "level": 2,
+              "text": "Modal"
+            },
+            {
+              "level": 2,
+              "text": "Batalkan pendaftaran?"
+            },
+            {
+              "level": 2,
+              "text": "Empty state"
+            },
+            {
+              "level": 2,
+              "text": "Belum ada tiket"
+            },
+            {
+              "level": 2,
+              "text": "Ikon"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": false
+        },
+        "screenshot": "dev-komponen-360.png"
+      },
+      "768": {
+        "metrics": {
+          "scrollW": 768,
+          "clientW": 768,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Katalog komponen"
+            },
+            {
+              "level": 2,
+              "text": "Warna & tipografi"
+            },
+            {
+              "level": 2,
+              "text": "Tombol"
+            },
+            {
+              "level": 2,
+              "text": "Form"
+            },
+            {
+              "level": 2,
+              "text": "Badge & status"
+            },
+            {
+              "level": 2,
+              "text": "Kartu"
+            },
+            {
+              "level": 3,
+              "text": "Kartu diam"
+            },
+            {
+              "level": 3,
+              "text": "Kartu sorotan"
+            },
+            {
+              "level": 2,
+              "text": "Toast"
+            },
+            {
+              "level": 2,
+              "text": "Modal"
+            },
+            {
+              "level": 2,
+              "text": "Batalkan pendaftaran?"
+            },
+            {
+              "level": 2,
+              "text": "Empty state"
+            },
+            {
+              "level": 2,
+              "text": "Belum ada tiket"
+            },
+            {
+              "level": 2,
+              "text": "Ikon"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 1,
+          "smallTargetsSample": [
+            {
+              "tag": "button",
+              "text": "Kecil",
+              "width": 57,
+              "height": 36
+            }
+          ],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": false
+        },
+        "screenshot": "dev-komponen-768.png"
+      },
+      "1440": {
+        "metrics": {
+          "scrollW": 1440,
+          "clientW": 1440,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Katalog komponen"
+            },
+            {
+              "level": 2,
+              "text": "Warna & tipografi"
+            },
+            {
+              "level": 2,
+              "text": "Tombol"
+            },
+            {
+              "level": 2,
+              "text": "Form"
+            },
+            {
+              "level": 2,
+              "text": "Badge & status"
+            },
+            {
+              "level": 2,
+              "text": "Kartu"
+            },
+            {
+              "level": 3,
+              "text": "Kartu diam"
+            },
+            {
+              "level": 3,
+              "text": "Kartu sorotan"
+            },
+            {
+              "level": 2,
+              "text": "Toast"
+            },
+            {
+              "level": 2,
+              "text": "Modal"
+            },
+            {
+              "level": 2,
+              "text": "Batalkan pendaftaran?"
+            },
+            {
+              "level": 2,
+              "text": "Empty state"
+            },
+            {
+              "level": 2,
+              "text": "Belum ada tiket"
+            },
+            {
+              "level": 2,
+              "text": "Ikon"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 1,
+          "smallTargetsSample": [
+            {
+              "tag": "button",
+              "text": "Kecil",
+              "width": 57,
+              "height": 36
+            }
+          ],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": false
+        },
+        "screenshot": "dev-komponen-1440.png"
+      }
+    },
+    "zoom200": {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "overflow": false
+    },
+    "reducedMotion": {
+      "transitionDuration": "1e-05s",
+      "isReduced": true
+    }
+  },
+  {
+    "id": "dev-halaman",
+    "path": "/_dev/halaman",
+    "auth": null,
+    "viewports": {
+      "360": {
+        "metrics": {
+          "scrollW": 376,
+          "clientW": 376,
+          "hasHorizontalScroll": false,
+          "overflowCount": 6,
+          "overflowSample": [
+            {
+              "tag": "svg",
+              "id": "",
+              "class": "",
+              "right": 387,
+              "width": 157
+            },
+            {
+              "tag": "svg",
+              "id": "",
+              "class": "",
+              "right": 387,
+              "width": 157
+            },
+            {
+              "tag": "svg",
+              "id": "",
+              "class": "",
+              "right": 387,
+              "width": 157
+            },
+            {
+              "tag": "svg",
+              "id": "",
+              "class": "",
+              "right": 387,
+              "width": 157
+            },
+            {
+              "tag": "button",
+              "id": "tab-terkonfirmasi",
+              "class": "inline-flex min-h-11 items-center gap-2 whitespace",
+              "right": 438,
+              "width": 159
+            }
+          ],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Komponen halaman (sub-step 3.2)"
+            },
+            {
+              "level": 2,
+              "text": "Kartu event"
+            },
+            {
+              "level": 3,
+              "text": "Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 3,
+              "text": "Rekrutmen Panitia FASILKOM"
+            },
+            {
+              "level": 3,
+              "text": "Pameran Foto Kampus"
+            },
+            {
+              "level": 3,
+              "text": "Webinar Cyber Security"
+            },
+            {
+              "level": 2,
+              "text": "Tiket peserta"
+            },
+            {
+              "level": 3,
+              "text": "Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 2,
+              "text": "Kartu statistik"
+            },
+            {
+              "level": 2,
+              "text": "Tabel pendaftar"
+            },
+            {
+              "level": 2,
+              "text": "Tabs"
+            },
+            {
+              "level": 2,
+              "text": "Chip filter"
+            },
+            {
+              "level": 2,
+              "text": "Field panjang"
+            },
+            {
+              "level": 2,
+              "text": "Kerangka memuat"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 0,
+          "smallTargetsSample": [],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "dev-halaman-360.png"
+      },
+      "768": {
+        "metrics": {
+          "scrollW": 768,
+          "clientW": 768,
+          "hasHorizontalScroll": false,
+          "overflowCount": 6,
+          "overflowSample": [
+            {
+              "tag": "span",
+              "id": "",
+              "class": "pointer-events-none absolute -right-8 -top-8 block",
+              "right": 775,
+              "width": 132
+            },
+            {
+              "tag": "svg",
+              "id": "",
+              "class": "",
+              "right": 787,
+              "width": 157
+            },
+            {
+              "tag": "path",
+              "id": "",
+              "class": "",
+              "right": 771,
+              "width": 124
+            },
+            {
+              "tag": "span",
+              "id": "",
+              "class": "pointer-events-none absolute -right-8 -top-8 block",
+              "right": 775,
+              "width": 132
+            },
+            {
+              "tag": "svg",
+              "id": "",
+              "class": "",
+              "right": 787,
+              "width": 157
+            }
+          ],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Komponen halaman (sub-step 3.2)"
+            },
+            {
+              "level": 2,
+              "text": "Kartu event"
+            },
+            {
+              "level": 3,
+              "text": "Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 3,
+              "text": "Rekrutmen Panitia FASILKOM"
+            },
+            {
+              "level": 3,
+              "text": "Pameran Foto Kampus"
+            },
+            {
+              "level": 3,
+              "text": "Webinar Cyber Security"
+            },
+            {
+              "level": 2,
+              "text": "Tiket peserta"
+            },
+            {
+              "level": 3,
+              "text": "Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 2,
+              "text": "Kartu statistik"
+            },
+            {
+              "level": 2,
+              "text": "Tabel pendaftar"
+            },
+            {
+              "level": 2,
+              "text": "Tabs"
+            },
+            {
+              "level": 2,
+              "text": "Chip filter"
+            },
+            {
+              "level": 2,
+              "text": "Field panjang"
+            },
+            {
+              "level": 2,
+              "text": "Kerangka memuat"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 2,
+          "smallTargetsSample": [
+            {
+              "tag": "a",
+              "text": "Masuk",
+              "width": 67,
+              "height": 36
+            },
+            {
+              "tag": "a",
+              "text": "Daftar",
+              "width": 66,
+              "height": 36
+            }
+          ],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "dev-halaman-768.png"
+      },
+      "1440": {
+        "metrics": {
+          "scrollW": 1440,
+          "clientW": 1440,
+          "hasHorizontalScroll": false,
+          "overflowCount": 0,
+          "overflowSample": [],
+          "headings": [
+            {
+              "level": 1,
+              "text": "Komponen halaman (sub-step 3.2)"
+            },
+            {
+              "level": 2,
+              "text": "Kartu event"
+            },
+            {
+              "level": 3,
+              "text": "Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 3,
+              "text": "Rekrutmen Panitia FASILKOM"
+            },
+            {
+              "level": 3,
+              "text": "Pameran Foto Kampus"
+            },
+            {
+              "level": 3,
+              "text": "Webinar Cyber Security"
+            },
+            {
+              "level": 2,
+              "text": "Tiket peserta"
+            },
+            {
+              "level": 3,
+              "text": "Coding Bootcamp HIMA TI"
+            },
+            {
+              "level": 2,
+              "text": "Kartu statistik"
+            },
+            {
+              "level": 2,
+              "text": "Tabel pendaftar"
+            },
+            {
+              "level": 2,
+              "text": "Tabs"
+            },
+            {
+              "level": 2,
+              "text": "Chip filter"
+            },
+            {
+              "level": 2,
+              "text": "Field panjang"
+            },
+            {
+              "level": 2,
+              "text": "Kerangka memuat"
+            }
+          ],
+          "h1Count": 1,
+          "smallTargetsCount": 2,
+          "smallTargetsSample": [
+            {
+              "tag": "a",
+              "text": "Masuk",
+              "width": 67,
+              "height": 36
+            },
+            {
+              "tag": "a",
+              "text": "Daftar",
+              "width": 66,
+              "height": 36
+            }
+          ],
+          "imagesWithoutAltCount": 0,
+          "invalidSignalTextCount": 0,
+          "hasSkipLink": true
+        },
+        "screenshot": "dev-halaman-1440.png"
+      }
+    },
+    "zoom200": {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "overflow": false
+    },
+    "reducedMotion": {
+      "transitionDuration": "1e-05s",
+      "isReduced": true
+    }
+  }
+]
