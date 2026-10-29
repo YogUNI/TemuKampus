@@ -88,7 +88,7 @@ class UserFactory extends Factory
             // di-forceFill karena kolomnya sengaja tidak fillable; prodi mengikuti
             // NIM supaya akun UMB tidak pernah dianggap "prodi tak dikenal".
             $user->forceFill([
-                'nim' => $fallbackCode.sprintf('%02d', (int) $user->cohort_year % 100).sprintf('%06d', static::nextNimSequence()),
+                'nim' => $user->nim ?? ($fallbackCode.sprintf('%02d', (int) $user->cohort_year % 100).sprintf('%06d', static::nextNimSequence())),
                 'study_program_id' => $user->study_program_id ?? $program?->id,
             ]);
         });

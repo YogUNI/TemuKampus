@@ -69,7 +69,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 4.1 | Fortify + hapus migration 2FA + `MustVerifyEmail` | Arch §4.4 | Y | `main` | – |
 | [x] | 4.2 | Hubungkan view Blade ke Fortify | – | Y | `main` | – |
 | [x] | 4.3a | `Nim` parser + unit test | Arch §7.1 | Y | `main` | – |
-| [ ] | 4.3b | `CreateNewUser` (NIM, prodi, angkatan, E.164 phone) | F-01 | | | |
+| [x] | 4.3b | `CreateNewUser` (NIM, prodi, angkatan, E.164 phone) | F-01 | Y | `main` | – |
 | [ ] | 4.3c | UI toggle jenis akun + pratinjau prodi | F-01 | | | |
 | [ ] | 4.3d | Test registrasi lengkap + E-01..E-06 | DB-Rules E | | | |
 | [ ] | 4.4 | Verifikasi email + banner + middleware | F-03 | | | |
