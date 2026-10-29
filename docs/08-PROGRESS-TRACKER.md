@@ -76,7 +76,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 4.5 | Suspended: login block + middleware `active` | F-02, F-06 | Y | `main` | – |
 | [x] | 4.6 | Profil + kelengkapan profil | F-05 | Y | `main` | – |
 | [x] | 4.7 | Middleware role/active/profile.complete | Arch §4.3 | Y | `main` | – |
-| [ ] | 4.8 | Rate limiter bernama | Arch §13 | | | |
+| [x] | 4.8 | Rate limiter bernama | Arch §13 | Y | `main` | – |
 | [ ] | 4.9 | Redirect `intended` + reset password | F-04 | | | |
 | [ ] | 4.10 | Command `users:prune-unverified` | F-35, BR-29 | | | |
 

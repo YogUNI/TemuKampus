@@ -3,10 +3,17 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
+use Laravel\Fortify\Fortify;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -33,5 +40,41 @@ class AppServiceProvider extends ServiceProvider
         Model::shouldBeStrict(! $this->app->isProduction());
 
         Date::use(CarbonImmutable::class);
+
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Konfigurasi rate limiter bernama (sub-step 4.8, docs/02-ARCHITECTURE.md §13).
+     * - login: 5 per menit per (email+IP) (F-02)
+     * - register: 5 per jam per IP (F-01)
+     * - upload: 10 per menit per user/IP (F-07, §10.3, §10.4)
+     */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('login', function (Request $request): Limit {
+            $username = class_exists(Fortify::class) ? Fortify::username() : 'email';
+            $throttleKey = Str::transliterate(Str::lower((string) $request->input($username, $request->input('email', ''))).'|'.$request->ip());
+
+            return Limit::perMinute(5)->by($throttleKey);
+        });
+
+        RateLimiter::for('register', function (Request $request): Limit {
+            return Limit::perHour(5)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('upload', function (Request $request): Limit {
+            $user = $request->user();
+            $key = $user ? (string) $user->getAuthIdentifier() : (string) $request->ip();
+
+            return Limit::perMinute(10)->by($key);
+        });
+
+        // Pasang throttle:register pada rute POST /register Fortify (F-01, Arch §13)
+        Event::listen(RouteMatched::class, function (RouteMatched $event): void {
+            if ($event->route->getName() === 'register.store') {
+                $event->route->middleware('throttle:register');
+            }
+        });
     }
 }
