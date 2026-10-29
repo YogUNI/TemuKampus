@@ -43,4 +43,3 @@ describe('Phone helper', function () {
         'letters' => '0812ABCDEF',
     ]);
 });
-

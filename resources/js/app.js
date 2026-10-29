@@ -128,8 +128,17 @@ document.addEventListener('alpine:init', () => {
      * Pratinjau NIM (F-01): tiga digit pertama = kode prodi, digit 4-5 = angkatan.
      * Hanya tampilan; validasi sebenarnya di server (Fase 4).
      */
-    Alpine.data('nimPreview', (programs = {}, messages = {}) => ({
-        value: '',
+    Alpine.data('nimPreview', (programs = {}, messages = {}, initial = '') => ({
+        value: initial || '',
+
+        init() {
+            if (!this.value) {
+                const input = this.$el.querySelector('input[name="nim"]');
+                if (input && input.value) {
+                    this.value = input.value;
+                }
+            }
+        },
 
         get digits() {
             return String(this.value).replace(/\D+/g, '').slice(0, 11);

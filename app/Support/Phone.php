@@ -61,4 +61,3 @@ final class Phone
         return (bool) preg_match('/^\+628[1-9][0-9]{6,11}$/', $normalized);
     }
 }
-

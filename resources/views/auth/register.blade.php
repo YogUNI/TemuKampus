@@ -106,7 +106,7 @@
                 'unknown' => __('auth.register.nim_unknown'),
                 'future' => __('auth.register.nim_future'),
                 'preview' => __('auth.register.nim_preview'),
-            ]))"
+            ]), @js(old('nim', '')))"
         >
             <x-input
                 name="nim"
@@ -123,11 +123,15 @@
                 :error="$errors->first('nim')"
             />
 
-            <p class="mt-1.5 flex items-center gap-1.5 text-sm" x-show="digits.length >= 5" x-cloak>
-                <x-icon name="id-card" :size="16" class="text-ink-400" />
+            <p class="mt-1.5 flex items-center gap-1.5 text-sm" x-show="digits.length >= 5" x-cloak aria-live="polite">
+                <x-icon
+                    name="id-card"
+                    :size="16"
+                    x-bind:class="state === 'future' ? 'text-danger-600' : (state === 'known' ? 'text-cobalt-600' : 'text-ink-400')"
+                />
                 <span
                     x-text="preview"
-                    :class="state === 'known' ? 'font-medium text-ink-700' : 'text-ink-500'"
+                    :class="state === 'known' ? 'font-medium text-ink-700' : (state === 'future' ? 'font-medium text-danger-600' : 'text-ink-500')"
                 ></span>
                 <span class="ml-auto shrink-0 text-xs tabular text-ink-400" x-text="digits.length + '/11'"></span>
             </p>
