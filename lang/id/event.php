@@ -14,8 +14,8 @@ return [
         'context' => 'Panitia',
         'draft_badge' => 'Draf — belum tampil di katalog',
         'organization' => 'Organisasi',
-        'preview_note' => 'Pratinjau tampilan (sub-step 3.3e). Penyimpanan dan validasi server menyusul di sub-step 6.3, jadi tombol simpan masih terkunci.',
-        'save_locked' => 'Aktif setelah sub-step 6.3',
+        'preview_note' => 'Kamu dapat menyimpan draf kapan saja dari langkah mana pun. Acara baru akan tampil di katalog setelah dipublikasikan.',
+        'save_locked' => 'Publikasi aktif di sub-step 6.7',
 
         'steps' => [
             'info' => 'Info',

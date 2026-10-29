@@ -78,6 +78,27 @@
         <p>{{ __('event.wizard.preview_note') }}</p>
     </div>
 
+    @if (session('status'))
+        <div role="status" class="mt-4 flex items-center gap-2 rounded-control border-[1.5px] border-mint-500 bg-mint-50 p-3 text-sm font-medium text-mint-700">
+            <x-icon name="check" :size="16" class="text-mint-600" />
+            <p>{{ session('status') }}</p>
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div role="alert" class="mt-4 rounded-control border-[1.5px] border-danger-500 bg-danger-100 p-3 text-sm text-danger-700">
+            <p class="flex items-center gap-1.5 font-medium">
+                <x-icon name="triangle-alert" :size="16" />
+                Ada yang perlu diperbaiki:
+            </p>
+            <ul class="mt-1 list-disc space-y-0.5 pl-5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     {{-- Stepper dengan penanda galat per langkah --}}
     <ol class="mt-5 flex flex-wrap items-center gap-x-1.5 gap-y-2" aria-label="Tahapan">
         <template x-for="(label, index) in steps" :key="index">
@@ -122,7 +143,12 @@
 
     <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start xl:gap-8">
 
-        <form x-on:submit.prevent class="min-w-0 space-y-5">
+        <form
+            method="POST"
+            action="{{ $mode === 'edit' ? route('organizer.events.update', $event) : route('organizer.events.store') }}"
+            enctype="multipart/form-data"
+            class="min-w-0 space-y-5"
+        >
             @csrf
             @if (isset($mode) && $mode === 'edit')
                 @method('PUT')
@@ -143,8 +169,6 @@
                     <x-button
                         type="submit"
                         variant="secondary"
-                        disabled
-                        title="{{ __('event.wizard.save_locked') }}"
                     >
                         {{ __('event.wizard.nav.save_draft') }}
                     </x-button>
@@ -154,7 +178,7 @@
                     </x-button>
 
                     <x-button
-                        type="submit"
+                        type="button"
                         x-show="step === 3"
                         disabled
                         title="{{ __('event.wizard.save_locked') }}"
@@ -171,8 +195,6 @@
                         {{ __('event.wizard.nav.preview') }}
                     </x-button>
                 </div>
-
-                <p class="w-full text-xs text-ink-500 xl:hidden">{{ __('event.wizard.save_locked') }}</p>
             </div>
         </form>
 

@@ -88,12 +88,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/tiket/{code}', [TicketController::class, 'show'])->name('tickets.show');
 
     /*
-    | Wizard event (sub-step 3.3e & 6.2, F-10). Penyimpanan & POST menyusul di 6.3;
-    | pemeriksaan keanggotaan organisasi sudah diterapkan di controller.
+    | Wizard event (sub-step 3.3e, 6.2, 6.3, F-10).
     */
     Route::get('/panitia', fn () => redirect()->route('panitia.events.create'))->name('organizer.dashboard');
     Route::get('/panitia/acara/buat', [PanitiaEventController::class, 'create'])->name('panitia.events.create');
+    Route::post('/panitia/acara/buat', [PanitiaEventController::class, 'store'])->name('organizer.events.store');
     Route::get('/panitia/acara/{event}/ubah', [PanitiaEventController::class, 'edit'])->name('organizer.events.edit');
+    Route::put('/panitia/acara/{event}/ubah', [PanitiaEventController::class, 'update'])->name('organizer.events.update');
 
     /*
     | Rute Superadmin (F-08, F-29, docs/02-ARCHITECTURE.md §10.5).

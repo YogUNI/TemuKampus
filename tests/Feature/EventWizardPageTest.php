@@ -157,7 +157,7 @@ it('lists the categories from the database', function () {
         ->assertSee('Lomba');
 });
 
-it('locks the save buttons until the server side exists', function () {
+it('renders save draft enabled and publish button locked until publish sub-step', function () {
     [$user] = organizerWithOrganization();
 
     $this->withoutVite();
@@ -166,8 +166,8 @@ it('locks the save buttons until the server side exists', function () {
 
     expect($html)->toContain('Simpan draf')
         ->and($html)->toContain('Publikasikan')
-        ->and($html)->toContain('Aktif setelah sub-step 6.3')
-        ->and(substr_count($html, 'disabled'))->toBeGreaterThanOrEqual(2);
+        ->and($html)->toContain('Publikasi aktif di sub-step 6.7')
+        ->and($html)->toContain('disabled');
 });
 
 it('ships the wizard strings for the live preview and validation', function () {

@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Panitia;
 
+use App\Actions\Events\CreateEvent;
+use App\Actions\Events\UpdateEvent;
+use App\Http\Requests\Panitia\StoreEventRequest;
+use App\Http\Requests\Panitia\UpdateEventRequest;
 use App\Models\Category;
 use App\Models\Event;
 use App\Models\Faculty;
@@ -9,15 +13,16 @@ use App\Models\Organization;
 use App\Models\StudyProgram;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Wizard event (F-10) — sub-step 6.2.
+ * Wizard event (F-10) — sub-step 6.2 & 6.3.
  *
  * Menyiapkan tampilan wizard 4 langkah untuk membuat (create) dan mengubah (edit)
- * event. Memvalidasi hak akses melalui EventPolicy (mencegah IDOR lintas organisasi).
+ * event. Memproses penyimpanan draf dan pembaruan via CreateEvent dan UpdateEvent.
  */
 class EventController
 {
@@ -50,6 +55,21 @@ class EventController
                 'use_unique_code' => true,
             ],
         ]);
+    }
+
+    public function store(StoreEventRequest $request, CreateEvent $createEvent): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        /** @var Organization $organization */
+        $organization = $user->activeOrganization();
+
+        $event = $createEvent->handle($user, $organization, $request->validated());
+
+        return redirect()
+            ->route('organizer.events.edit', $event)
+            ->with('status', 'Draf acara berhasil disimpan.');
     }
 
     public function edit(Request $request, Event $event): View
@@ -118,5 +138,17 @@ class EventController
                 ->get(['id', 'name', 'faculty_id']),
             'initial' => $initial,
         ]);
+    }
+
+    public function update(UpdateEventRequest $request, Event $event, UpdateEvent $updateEvent): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $updateEvent->handle($user, $event, $request->validated());
+
+        return redirect()
+            ->route('organizer.events.edit', $event)
+            ->with('status', 'Draf acara berhasil diperbarui.');
     }
 }

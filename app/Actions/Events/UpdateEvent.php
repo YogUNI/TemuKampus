@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Actions\Events;
+
+use App\Enums\Audience;
+use App\Enums\EventFormat;
+use App\Models\Event;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class UpdateEvent
+{
+    /**
+     * Perbarui data event (F-10, BR-14, BR-19..21, BR-25, BR-26).
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ValidationException
+     */
+    public function handle(User $user, Event $event, array $data): Event
+    {
+        return DB::transaction(function () use ($event, $data): Event {
+            // BR-14: Batasan edit event setelah ada pendaftaran aktif
+            $activeRegistrationsCount = $event->registrations()->active()->count();
+
+            if ($activeRegistrationsCount > 0) {
+                if (isset($data['is_paid']) && (bool) $data['is_paid'] !== (bool) $event->is_paid) {
+                    throw ValidationException::withMessages([
+                        'is_paid' => 'Jenis acara tidak dapat diubah setelah ada pendaftaran aktif.',
+                    ]);
+                }
+
+                if (isset($data['price']) && (int) $data['price'] !== (int) $event->price) {
+                    throw ValidationException::withMessages([
+                        'price' => 'Harga tiket tidak dapat diubah setelah ada pendaftaran aktif.',
+                    ]);
+                }
+
+                if (! empty($data['quota']) && (int) $data['quota'] < $activeRegistrationsCount) {
+                    throw ValidationException::withMessages([
+                        'quota' => "Kuota tidak boleh kurang dari jumlah pendaftaran aktif ({$activeRegistrationsCount}).",
+                    ]);
+                }
+            }
+
+            // Errata #6 & BR-25: Slug tidak boleh diubah jika acara sudah pernah dipublikasikan
+            if ($event->wasEverPublished()) {
+                $slug = $event->slug;
+            } else {
+                $slug = $this->resolveSlug($data['slug'] ?? null, (string) ($data['title'] ?? $event->title), $event->id);
+            }
+
+            // BR-26: Sanitasi Markdown: buang tag script beserta isinya dan tag HTML mentah
+            $cleanDescription = isset($data['description']) && $data['description'] !== ''
+                ? strip_tags((string) preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', (string) $data['description']))
+                : null;
+
+            $summary = isset($data['summary']) && trim((string) $data['summary']) !== ''
+                ? trim((string) $data['summary'])
+                : ($cleanDescription !== null ? Str::limit(trim((string) preg_replace('/\s+/', ' ', $cleanDescription)), 160, '') : null);
+
+            $isPaid = (bool) ($data['is_paid'] ?? $event->is_paid);
+            $format = isset($data['format'])
+                ? ($data['format'] instanceof EventFormat ? $data['format'] : EventFormat::from((string) $data['format']))
+                : $event->format;
+
+            $audience = isset($data['audience'])
+                ? ($data['audience'] instanceof Audience ? $data['audience'] : Audience::from((string) $data['audience']))
+                : $event->audience;
+
+            // BR-20: Event gratis membersihkan data pembayaran di server
+            $price = $isPaid ? (int) ($data['price'] ?? $event->price) : 0;
+            $useUniqueCode = $isPaid && (bool) ($data['use_unique_code'] ?? $event->use_unique_code);
+            $bankName = $isPaid ? ($data['payment_bank_name'] ?? $event->payment_bank_name) : null;
+            $accountNumber = $isPaid ? ($data['payment_account_number'] ?? $event->payment_account_number) : null;
+            $accountName = $isPaid ? ($data['payment_account_name'] ?? $event->payment_account_name) : null;
+            $instructions = $isPaid ? ($data['payment_instructions'] ?? $event->payment_instructions) : null;
+
+            // Format lokasi / online
+            $locationName = $format !== EventFormat::Online ? ($data['location_name'] ?? $event->location_name) : null;
+            $locationAddress = $format !== EventFormat::Online ? ($data['location_address'] ?? $event->location_address) : null;
+            $onlineUrl = $format !== EventFormat::Offline ? ($data['online_url'] ?? $event->online_url) : null;
+
+            // Audience & Batasan
+            $cohortMin = $audience === Audience::Restricted ? ($data['cohort_min'] ?? null) : null;
+            $cohortMax = $audience === Audience::Restricted ? ($data['cohort_max'] ?? null) : null;
+
+            $updatePayload = [
+                'title' => trim((string) ($data['title'] ?? $event->title)),
+                'slug' => $slug,
+                'category_id' => $data['category_id'] ?? $event->category_id,
+                'summary' => $summary,
+                'description' => $cleanDescription,
+                'format' => $format,
+                'location_name' => $locationName,
+                'location_address' => $locationAddress,
+                'online_url' => $onlineUrl,
+                'start_at' => $data['start_at'] ?? $event->start_at,
+                'end_at' => $data['end_at'] ?? $event->end_at,
+                'registration_open_at' => array_key_exists('registration_open_at', $data) ? $data['registration_open_at'] : $event->registration_open_at,
+                'registration_close_at' => array_key_exists('registration_close_at', $data) ? $data['registration_close_at'] : $event->registration_close_at,
+                'quota' => ! empty($data['quota']) ? (int) $data['quota'] : null,
+                'is_paid' => $isPaid,
+                'price' => $price,
+                'use_unique_code' => $useUniqueCode,
+                'payment_bank_name' => $bankName,
+                'payment_account_number' => $accountNumber,
+                'payment_account_name' => $accountName,
+                'payment_instructions' => $instructions,
+                'skp_points' => ! empty($data['skp_points']) ? (int) $data['skp_points'] : null,
+                'certificate_provided' => (bool) ($data['certificate_provided'] ?? false),
+                'audience' => $audience,
+                'cohort_min' => $cohortMin !== null && $cohortMin !== '' ? (int) $cohortMin : null,
+                'cohort_max' => $cohortMax !== null && $cohortMax !== '' ? (int) $cohortMax : null,
+                'wa_group_link' => $data['wa_group_link'] ?? $event->wa_group_link,
+            ];
+
+            $event->update($updatePayload);
+
+            // Sinkronisasi pivot fakultas & prodi
+            if ($audience === Audience::Restricted) {
+                $event->faculties()->sync($data['faculty_ids'] ?? []);
+                $event->studyPrograms()->sync($data['study_program_ids'] ?? []);
+            } else {
+                $event->faculties()->detach();
+                $event->studyPrograms()->detach();
+            }
+
+            return $event->fresh(['faculties', 'studyPrograms', 'category', 'organization']) ?? $event;
+        });
+    }
+
+    /**
+     * Resolusi slug unik (BR-25) dengan mengabaikan ID event saat ini.
+     */
+    protected function resolveSlug(?string $customSlug, string $title, int $ignoreId): string
+    {
+        $base = trim((string) ($customSlug ?: $title));
+        $slug = Str::slug($base);
+
+        if ($slug === '') {
+            $slug = 'event';
+        }
+
+        $original = $slug;
+        $counter = 1;
+
+        while (Event::query()->where('slug', $slug)->where('id', '!=', $ignoreId)->exists()) {
+            $counter++;
+            $slug = $original.'-'.$counter;
+        }
+
+        return $slug;
+    }
+}
