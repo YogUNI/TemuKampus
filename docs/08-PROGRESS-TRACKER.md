@@ -122,7 +122,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |
 |---|---|---|---|---|---|---|
 | [x] | 8.1a | `EligibilityChecker` + test data-driven | Arch §7.2 | Y | main | – |
-| [ ] | 8.1b | `UniqueCodeGenerator` (reserve/claim/release) | Arch §7.3 | | | |
+| [x] | 8.1b | `UniqueCodeGenerator` (reserve/claim/release) | Arch §7.3 | Y | main | – |
 | [ ] | 8.1c | `ProofStorage` + `TicketCode` | Arch §12 | | | |
 | [ ] | 8.2a | `RegisterToEvent`: transaksi + lock + guard | Arch §7.4 | | | |
 | [ ] | 8.2b | Eligibility + duplikat/daftar ulang | BR-07, 11 | | | |
