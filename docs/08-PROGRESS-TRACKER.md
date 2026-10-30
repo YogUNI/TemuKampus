@@ -112,11 +112,11 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 7.4 | `x-event-card` lengkap (badge, kuota) | Design §7 | Y | main | – |
 | [x] | 7.5a | `RegistrationGate` service | F-17 | Y | main | – |
 | [x] | 7.5b | Panel CTA | F-17 | H | feat/haikal/7-5b-cta-panel | #1 |
-| [x] | 7.5c | 11 test state CTA | F-17 | L | feat/lukman/7-5c-cta-tests | – |
-| [x] | 7.6 | Share, OG, JSON-LD, ICS | F-18 | L | feat/lukman/7-6-share-og-ics | – |
-| [x] | 7.7 | Halaman organisasi (event & arsip) | F-09 | L | feat/lukman/7-7-organization-page | – |
-| [x] | 7.8 | Livewire `CatalogFilters` (S, setelah restu dosen) | – | L | feat/lukman/7-8-livewire-catalog-filters | – |
-| [x] | 7.9 | Cek performa (≤ query target) | DB-Rules G | L | feat/lukman/7-9-performance-query-checks | – |
+| [x] | 7.5c | 11 test state CTA | F-17 | L | feat/lukman/7-5c-cta-tests | #2 |
+| [x] | 7.6 | Share, OG, JSON-LD, ICS | F-18 | L | feat/lukman/7-6-share-og-ics | #2 |
+| [x] | 7.7 | Halaman organisasi (event & arsip) | F-09 | L | feat/lukman/7-7-organization-page | #2 |
+| [x] | 7.8 | Livewire `CatalogFilters` (S, setelah restu dosen) | – | L | feat/lukman/7-8-livewire-catalog-filters | #2 |
+| [x] | 7.9 | Cek performa (≤ query target) | DB-Rules G | L | feat/lukman/7-9-performance-query-checks | #2 |
 
 ## Fase 8 — Pendaftaran inti
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |
