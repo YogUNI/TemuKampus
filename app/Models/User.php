@@ -338,6 +338,14 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Alias untuk `isProfileComplete()` sesuai konvensi ARCHITECTURE §7.4.
+     */
+    public function hasCompleteProfile(): bool
+    {
+        return $this->isProfileComplete();
+    }
+
+    /**
      * Dapatkan rincian status kelengkapan data profil per item (F-05).
      *
      * @return array<string, array{label: string, complete: bool, action_route: string|null, action_label: string|null, target_id: string|null}>

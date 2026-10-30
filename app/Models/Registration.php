@@ -116,6 +116,26 @@ class Registration extends Model
     }
 
     /**
+     * Catat riwayat transisi status pendaftaran (ARCHITECTURE §7.4).
+     */
+    public function logTransition(
+        RegistrationStatus|string|null $from,
+        RegistrationStatus|string $to,
+        ?User $actor = null,
+        ?string $note = null
+    ): RegistrationStatusLog {
+        $fromValue = $from instanceof RegistrationStatus ? $from->value : $from;
+        $toValue = $to instanceof RegistrationStatus ? $to->value : $to;
+
+        return $this->statusLogs()->create([
+            'from_status' => $fromValue,
+            'to_status' => $toValue,
+            'actor_id' => $actor?->id,
+            'note' => $note,
+        ]);
+    }
+
+    /**
      * Status yang dihitung terhadap kuota (ARCH §6.1).
      */
     /**
