@@ -80,13 +80,17 @@ class UpdateEvent
             }
 
             // BR-26: Sanitasi Markdown: buang tag script beserta isinya dan tag HTML mentah
-            $cleanDescription = isset($data['description']) && $data['description'] !== ''
-                ? strip_tags((string) preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', (string) $data['description']))
-                : null;
+            $cleanDescription = array_key_exists('description', $data)
+                ? (isset($data['description']) && $data['description'] !== ''
+                    ? strip_tags((string) preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', (string) $data['description']))
+                    : null)
+                : $event->description;
 
-            $summary = isset($data['summary']) && trim((string) $data['summary']) !== ''
-                ? trim((string) $data['summary'])
-                : ($cleanDescription !== null ? Str::limit(trim((string) preg_replace('/\s+/', ' ', $cleanDescription)), 160, '') : null);
+            $summary = array_key_exists('summary', $data)
+                ? (isset($data['summary']) && trim((string) $data['summary']) !== ''
+                    ? trim((string) $data['summary'])
+                    : ($cleanDescription !== null ? Str::limit(trim((string) preg_replace('/\s+/', ' ', $cleanDescription)), 160, '') : null))
+                : $event->summary;
 
             $isPaid = (bool) ($data['is_paid'] ?? $event->is_paid);
             $format = isset($data['format'])
@@ -151,7 +155,7 @@ class UpdateEvent
                 'end_at' => $data['end_at'] ?? $event->end_at,
                 'registration_open_at' => array_key_exists('registration_open_at', $data) ? $data['registration_open_at'] : $event->registration_open_at,
                 'registration_close_at' => array_key_exists('registration_close_at', $data) ? $data['registration_close_at'] : $event->registration_close_at,
-                'quota' => ! empty($data['quota']) ? (int) $data['quota'] : null,
+                'quota' => array_key_exists('quota', $data) ? (! empty($data['quota']) ? (int) $data['quota'] : null) : $event->quota,
                 'is_paid' => $isPaid,
                 'price' => $price,
                 'use_unique_code' => $useUniqueCode,
@@ -159,11 +163,11 @@ class UpdateEvent
                 'payment_account_number' => $accountNumber,
                 'payment_account_name' => $accountName,
                 'payment_instructions' => $instructions,
-                'skp_points' => ! empty($data['skp_points']) ? (int) $data['skp_points'] : null,
-                'certificate_provided' => (bool) ($data['certificate_provided'] ?? false),
+                'skp_points' => array_key_exists('skp_points', $data) ? (! empty($data['skp_points']) ? (int) $data['skp_points'] : null) : $event->skp_points,
+                'certificate_provided' => array_key_exists('certificate_provided', $data) ? (bool) $data['certificate_provided'] : (bool) $event->certificate_provided,
                 'audience' => $audience,
-                'cohort_min' => $cohortMin !== null && $cohortMin !== '' ? (int) $cohortMin : null,
-                'cohort_max' => $cohortMax !== null && $cohortMax !== '' ? (int) $cohortMax : null,
+                'cohort_min' => array_key_exists('cohort_min', $data) ? ($cohortMin !== null && $cohortMin !== '' ? (int) $cohortMin : null) : $event->cohort_min,
+                'cohort_max' => array_key_exists('cohort_max', $data) ? ($cohortMax !== null && $cohortMax !== '' ? (int) $cohortMax : null) : $event->cohort_max,
                 'wa_group_link' => $data['wa_group_link'] ?? $event->wa_group_link,
             ];
 

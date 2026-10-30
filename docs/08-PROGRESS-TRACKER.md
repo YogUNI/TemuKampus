@@ -101,7 +101,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 6.6 | Pengaturan pembayaran + pratinjau | F-13 | Y | main | – |
 | [x] | 6.7 | Pratinjau, publish, batal publikasi, batalkan, hapus | F-14 | Y | main | – |
 | [x] | 6.8 | Dashboard & daftar event panitia | F-24 | Y | main | – |
-| [ ] | 6.9 | Test aturan event (BR-14, 19–21, 25, 26, 31) | – | | | |
+| [x] | 6.9 | Test aturan event (BR-14, 19–21, 25, 26, 31) | – | Y | main | – |
 
 ## Fase 7 — Katalog & detail
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |
