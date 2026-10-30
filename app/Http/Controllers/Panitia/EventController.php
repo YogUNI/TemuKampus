@@ -2,8 +2,13 @@
 
 namespace App\Http\Controllers\Panitia;
 
+use App\Actions\Events\CancelEvent;
 use App\Actions\Events\CreateEvent;
+use App\Actions\Events\DeleteEvent;
+use App\Actions\Events\PublishEvent;
+use App\Actions\Events\UnpublishEvent;
 use App\Actions\Events\UpdateEvent;
+use App\Http\Requests\Panitia\CancelEventRequest;
 use App\Http\Requests\Panitia\StoreEventRequest;
 use App\Http\Requests\Panitia\UpdateEventRequest;
 use App\Models\Category;
@@ -12,6 +17,8 @@ use App\Models\Faculty;
 use App\Models\Organization;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Services\EventPublishValidator;
+use App\Support\EligibilitySummary;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -151,5 +158,99 @@ class EventController
         return redirect()
             ->route('organizer.events.edit', $event)
             ->with('status', 'Draf acara berhasil diperbarui.');
+    }
+
+    /**
+     * Halaman pratinjau acara sebelum dipublikasikan (F-14).
+     */
+    public function preview(Request $request, Event $event, EventPublishValidator $validator): View
+    {
+        Gate::authorize('view', $event);
+
+        $event->load(['organization.faculty', 'category', 'faculties', 'studyPrograms'])
+            ->loadCount(['registrations as registrations_count' => fn ($query) => $query->active()]);
+
+        $checklist = $validator->checklist($event);
+        $canPublish = $validator->passes($event);
+        $activeRegistrationsCount = $event->registrations()->active()->count();
+
+        return view('panitia.events.preview', [
+            'event' => $event,
+            'organization' => $event->organization,
+            'checklist' => $checklist,
+            'canPublish' => $canPublish,
+            'activeRegistrationsCount' => $activeRegistrationsCount,
+            'eligibility' => EligibilitySummary::for($event),
+            'posterUrl' => $event->posterUrl(),
+            'qrisUrl' => $event->qrisUrl(),
+        ]);
+    }
+
+    /**
+     * Publikasikan acara (F-14, BR-15, BR-19, BR-21, BR-31).
+     */
+    public function publish(Request $request, Event $event, PublishEvent $publishEvent): RedirectResponse
+    {
+        Gate::authorize('publish', $event);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $publishEvent->handle($user, $event);
+
+        return redirect()
+            ->route('organizer.events.preview', $event)
+            ->with('status', 'Dipublikasikan. Bagikan link-nya ke temanmu.');
+    }
+
+    /**
+     * Kembalikan acara ke draf (F-14, BR-28).
+     */
+    public function unpublish(Request $request, Event $event, UnpublishEvent $unpublishEvent): RedirectResponse
+    {
+        Gate::authorize('unpublish', $event);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $unpublishEvent->handle($user, $event);
+
+        return redirect()
+            ->route('organizer.events.edit', $event)
+            ->with('status', 'Publikasi acara dibatalkan. Acara kembali menjadi draf.');
+    }
+
+    /**
+     * Batalkan acara dan kirim email notifikasi ke seluruh peserta aktif (F-14).
+     */
+    public function cancel(CancelEventRequest $request, Event $event, CancelEvent $cancelEvent): RedirectResponse
+    {
+        Gate::authorize('cancel', $event);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $cancelEvent->handle($user, $event, (string) $request->validated('cancellation_reason'));
+
+        return redirect()
+            ->route('organizer.events.preview', $event)
+            ->with('status', 'Event dibatalkan. Peserta dikabari lewat email.');
+    }
+
+    /**
+     * Hapus acara draf yang belum memiliki pendaftaran (F-14, FR-EVT-008).
+     */
+    public function destroy(Request $request, Event $event, DeleteEvent $deleteEvent): RedirectResponse
+    {
+        Gate::authorize('delete', $event);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $deleteEvent->handle($user, $event);
+
+        return redirect()
+            ->route('panitia.events.create')
+            ->with('status', 'Draf acara berhasil dihapus.');
     }
 }

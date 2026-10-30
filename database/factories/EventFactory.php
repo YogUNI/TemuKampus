@@ -80,7 +80,11 @@ class EventFactory extends Factory
 
     public function cancelled(): static
     {
-        return $this->withProtected(['status' => EventStatus::Cancelled->value]);
+        return $this->withProtected([
+            'status' => EventStatus::Cancelled->value,
+            'cancelled_at' => now()->subDay(),
+            'cancellation_reason' => 'Acara dibatalkan karena kendala teknis dan logistik tempat.',
+        ]);
     }
 
     /**

@@ -15,7 +15,7 @@ it('creates the event tables', function () {
         ->and(Schema::hasTable('event_form_fields'))->toBeTrue();
 });
 
-it('has all 40 documented event columns in order', function () {
+it('has all 43 documented event columns in order', function () {
     $columns = columnsOf('events');
 
     expect(array_keys($columns))->toBe([
@@ -24,7 +24,8 @@ it('has all 40 documented event columns in order', function () {
         'registration_open_at', 'registration_close_at', 'quota', 'is_paid', 'price', 'use_unique_code',
         'payment_bank_name', 'payment_account_number', 'payment_account_name', 'payment_qris_path',
         'payment_instructions', 'skp_points', 'certificate_provided', 'audience', 'cohort_min', 'cohort_max',
-        'wa_group_link', 'status', 'published_at', 'hidden_at', 'hidden_by', 'hidden_reason', 'deleted_at',
+        'wa_group_link', 'status', 'published_at', 'hidden_at', 'hidden_by', 'hidden_reason',
+        'cancellation_reason', 'cancelled_at', 'cancelled_by', 'deleted_at',
         'created_at', 'updated_at',
     ]);
 });

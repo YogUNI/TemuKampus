@@ -60,18 +60,51 @@
             </div>
         </div>
 
-        @if (isset($event) && $event->isPublished())
-            <span class="inline-flex items-center gap-1.5 rounded-badge border border-mint-700 bg-mint-100 px-2.5 py-1 text-sm font-medium text-mint-700">
-                <x-icon name="check" :size="14" />
-                Dipublikasikan
-            </span>
-        @else
-            <span class="inline-flex items-center gap-1.5 rounded-badge border border-amber-700 bg-amber-100 px-2.5 py-1 text-sm font-medium text-amber-700">
-                <x-icon name="info" :size="14" />
-                {{ __('event.wizard.draft_badge') }}
-            </span>
-        @endif
+        <div class="flex flex-wrap items-center gap-2">
+            @if (isset($event) && $event->hidden_at !== null)
+                <span class="inline-flex items-center gap-1.5 rounded-badge border border-danger-700 bg-danger-100 px-2.5 py-1 text-sm font-medium text-danger-700">
+                    <x-icon name="shield-alert" :size="14" />
+                    Disembunyikan Superadmin
+                </span>
+            @elseif (isset($event) && $event->isCancelled())
+                <span class="inline-flex items-center gap-1.5 rounded-badge border border-danger-700 bg-danger-100 px-2.5 py-1 text-sm font-medium text-danger-700">
+                    <x-icon name="ban" :size="14" />
+                    Dibatalkan
+                </span>
+            @elseif (isset($event) && $event->isPublished())
+                <span class="inline-flex items-center gap-1.5 rounded-badge border border-mint-700 bg-mint-100 px-2.5 py-1 text-sm font-medium text-mint-700">
+                    <x-icon name="check" :size="14" />
+                    Dipublikasikan
+                </span>
+            @else
+                <span class="inline-flex items-center gap-1.5 rounded-badge border border-amber-700 bg-amber-100 px-2.5 py-1 text-sm font-medium text-amber-700">
+                    <x-icon name="info" :size="14" />
+                    {{ __('event.wizard.draft_badge') }}
+                </span>
+            @endif
+
+            @if (isset($event))
+                <a
+                    href="{{ route('organizer.events.preview', $event) }}"
+                    class="inline-flex min-h-11 items-center gap-1.5 rounded-control border-[1.5px] border-ink-900 bg-surface px-3 py-1.5 text-sm font-semibold text-ink-900 transition hover:bg-ink-50"
+                >
+                    <x-icon name="eye" :size="16" />
+                    Pratinjau & Publikasi
+                </a>
+            @endif
+        </div>
     </div>
+
+    @if (isset($event) && $event->hidden_at !== null)
+        <div class="mt-4 flex items-start gap-3 rounded-control border-[1.5px] border-danger-500 bg-danger-50 p-4 text-sm text-danger-800">
+            <x-icon name="shield-alert" :size="20" class="mt-0.5 shrink-0 text-danger-600" />
+            <div>
+                <p class="font-bold">Acara ini disembunyikan dari katalog oleh Superadmin (BR-15).</p>
+                <p class="mt-1 text-ink-700"><strong>Alasan:</strong> {{ $event->hidden_reason ?: 'Tidak ada alasan yang dicatat.' }}</p>
+                <p class="mt-1 text-xs text-ink-500">Tombol simpan dan publikasikan dinonaktifkan. Hubungi admin lewat menu Bantuan untuk peninjauan kembali.</p>
+            </div>
+        </div>
+    @endif
 
     <div class="mt-4 flex items-start gap-2 rounded-control border-[1.5px] border-cobalt-200 bg-cobalt-50 p-3 text-sm leading-relaxed text-ink-700">
         <x-icon name="info" :size="16" class="mt-0.5 shrink-0 text-cobalt-600" />
@@ -169,6 +202,7 @@
                     <x-button
                         type="submit"
                         variant="secondary"
+                        :disabled="isset($event) && $event->hidden_at !== null"
                     >
                         {{ __('event.wizard.nav.save_draft') }}
                     </x-button>
@@ -177,14 +211,25 @@
                         {{ __('event.wizard.nav.next') }}
                     </x-button>
 
-                    <x-button
-                        type="button"
-                        x-show="step === 3"
-                        disabled
-                        title="{{ __('event.wizard.save_locked') }}"
-                    >
-                        {{ __('event.wizard.nav.publish') }}
-                    </x-button>
+                    @if (isset($event))
+                        <a
+                            href="{{ route('organizer.events.preview', $event) }}"
+                            x-show="step === 3"
+                            class="inline-flex min-h-11 items-center gap-1.5 rounded-control bg-cobalt-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cobalt-600 {{ $event->hidden_at !== null ? 'opacity-50 pointer-events-none' : '' }}"
+                        >
+                            <x-icon name="eye" :size="16" />
+                            Pratinjau & Publikasikan
+                        </a>
+                    @else
+                        <x-button
+                            type="button"
+                            x-show="step === 3"
+                            disabled
+                            title="{{ __('event.wizard.save_locked') }}"
+                        >
+                            {{ __('event.wizard.nav.publish') }}
+                        </x-button>
+                    @endif
 
                     <x-button
                         type="button"

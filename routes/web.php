@@ -95,6 +95,11 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/panitia/acara/buat', [PanitiaEventController::class, 'store'])->name('organizer.events.store');
     Route::get('/panitia/acara/{event}/ubah', [PanitiaEventController::class, 'edit'])->name('organizer.events.edit');
     Route::put('/panitia/acara/{event}/ubah', [PanitiaEventController::class, 'update'])->name('organizer.events.update');
+    Route::get('/panitia/acara/{event}/pratinjau', [PanitiaEventController::class, 'preview'])->name('organizer.events.preview');
+    Route::post('/panitia/acara/{event}/publikasi', [PanitiaEventController::class, 'publish'])->name('organizer.events.publish');
+    Route::post('/panitia/acara/{event}/batal-publikasi', [PanitiaEventController::class, 'unpublish'])->name('organizer.events.unpublish');
+    Route::post('/panitia/acara/{event}/batalkan', [PanitiaEventController::class, 'cancel'])->name('organizer.events.cancel');
+    Route::delete('/panitia/acara/{event}', [PanitiaEventController::class, 'destroy'])->name('organizer.events.destroy');
 
     /*
     | Rute Superadmin (F-08, F-29, docs/02-ARCHITECTURE.md §10.5).

@@ -401,6 +401,9 @@ Constraint "satu pending per user" ditegakkan di Action dengan mengunci baris us
 | hidden_at | timestamp null | moderasi |
 | hidden_by | FK users null | |
 | hidden_reason | text null | |
+| cancellation_reason | text null | alasan pembatalan oleh panitia (F-14) |
+| cancelled_at | timestamp null | |
+| cancelled_by | FK users null | user panitia yang membatalkan |
 | deleted_at | timestamp null | soft delete |
 
 Index: `(status, start_at)`, `organization_id`, `category_id`, `hidden_at`, `skp_points`, `slug` (unique), fulltext opsional `(title, summary)`.

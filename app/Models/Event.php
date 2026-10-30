@@ -7,6 +7,7 @@ use App\Enums\Audience;
 use App\Enums\EventFormat;
 use App\Enums\EventStatus;
 use App\Support\EligibilitySummary;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -27,12 +28,15 @@ use Illuminate\Support\Facades\Storage;
  * @property EventStatus $status
  * @property EventFormat $format
  * @property Audience $audience
- * @property Carbon|null $start_at
- * @property Carbon|null $end_at
- * @property Carbon|null $registration_open_at
- * @property Carbon|null $registration_close_at
- * @property Carbon|null $published_at
- * @property Carbon|null $hidden_at
+ * @property CarbonImmutable|Carbon|null $start_at
+ * @property CarbonImmutable|Carbon|null $end_at
+ * @property CarbonImmutable|Carbon|null $registration_open_at
+ * @property CarbonImmutable|Carbon|null $registration_close_at
+ * @property CarbonImmutable|Carbon|null $published_at
+ * @property CarbonImmutable|Carbon|null $hidden_at
+ * @property CarbonImmutable|Carbon|null $cancelled_at
+ * @property int|null $cancelled_by
+ * @property string|null $cancellation_reason
  * @property bool $is_paid
  * @property int|null $quota
  * @property string|null $online_url
@@ -99,6 +103,7 @@ class Event extends Model
             'registration_close_at' => 'datetime',
             'published_at' => 'datetime',
             'hidden_at' => 'datetime',
+            'cancelled_at' => 'datetime',
             'is_paid' => 'boolean',
             'use_unique_code' => 'boolean',
             'certificate_provided' => 'boolean',
@@ -140,6 +145,14 @@ class Event extends Model
     public function hider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'hidden_by');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function canceller(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
     }
 
     /**
@@ -384,11 +397,35 @@ class Event extends Model
     }
 
     /**
+     * Tentukan apakah acara berstatus draf.
+     */
+    public function isDraft(): bool
+    {
+        return $this->status === EventStatus::Draft;
+    }
+
+    /**
      * Tentukan apakah acara berstatus terbit (published).
      */
     public function isPublished(): bool
     {
         return $this->status === EventStatus::Published;
+    }
+
+    /**
+     * Tentukan apakah acara telah dibatalkan.
+     */
+    public function isCancelled(): bool
+    {
+        return $this->status === EventStatus::Cancelled;
+    }
+
+    /**
+     * Tentukan apakah acara sedang disembunyikan oleh Superadmin.
+     */
+    public function isHidden(): bool
+    {
+        return $this->hidden_at !== null;
     }
 
     /**
