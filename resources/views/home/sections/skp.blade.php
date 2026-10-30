@@ -9,11 +9,15 @@
         </a>
     </div>
 
-    <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        @foreach ($events as $event)
-            <li>
-                <x-event-card :event="$event" />
-            </li>
-        @endforeach
-    </ul>
+    @if ($events->isEmpty())
+        <p class="mt-4 text-sm text-ink-500">Belum ada acara ber-SKP yang sedang dibuka.</p>
+    @else
+        <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach ($events as $event)
+                <li>
+                    <x-event-card :event="$event" />
+                </li>
+            @endforeach
+        </ul>
+    @endif
 </section>

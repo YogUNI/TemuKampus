@@ -27,28 +27,30 @@ beforeEach(function () {
     Notification::fake();
 });
 
-function createRealImage(int $width, int $height, string $format = 'jpeg', string $name = 'poster.jpg'): UploadedFile
-{
-    $im = imagecreatetruecolor($width, $height);
-    $bg = imagecolorallocate($im, 36, 71, 245);
-    imagefilledrectangle($im, 0, 0, $width, $height, (int) $bg);
+if (! function_exists('createRealImage')) {
+    function createRealImage(int $width, int $height, string $format = 'jpeg', string $name = 'poster.jpg'): UploadedFile
+    {
+        $im = imagecreatetruecolor($width, $height);
+        $bg = imagecolorallocate($im, 36, 71, 245);
+        imagefilledrectangle($im, 0, 0, $width, $height, (int) $bg);
 
-    $tempPath = (string) tempnam(sys_get_temp_dir(), 'test_img_');
+        $tempPath = (string) tempnam(sys_get_temp_dir(), 'test_img_');
 
-    if ($format === 'png') {
-        imagepng($im, $tempPath);
-        $mime = 'image/png';
-    } elseif ($format === 'webp') {
-        imagewebp($im, $tempPath);
-        $mime = 'image/webp';
-    } else {
-        imagejpeg($im, $tempPath, 90);
-        $mime = 'image/jpeg';
+        if ($format === 'png') {
+            imagepng($im, $tempPath);
+            $mime = 'image/png';
+        } elseif ($format === 'webp') {
+            imagewebp($im, $tempPath);
+            $mime = 'image/webp';
+        } else {
+            imagejpeg($im, $tempPath, 90);
+            $mime = 'image/jpeg';
+        }
+
+        imagedestroy($im);
+
+        return new UploadedFile($tempPath, $name, $mime, null, true);
     }
-
-    imagedestroy($im);
-
-    return new UploadedFile($tempPath, $name, $mime, null, true);
 }
 
 function seedTestEnvironment(): array
@@ -147,10 +149,14 @@ test('Journey 1: Guest dan Mahasiswa Reguler ditolak dari seluruh area manajemen
     $this->get(route('organizer.events.index'))->assertRedirect(route('login'));
     $this->get(route('panitia.events.create'))->assertRedirect(route('login'));
 
-    // 2. Mahasiswa reguler (role user) mendapat 403 Forbidden
+    // 2. Mahasiswa reguler (role user) mendapat 403 Forbidden pada dashboard & index
     $this->actingAs($env['regularUser'])->get(route('organizer.dashboard'))->assertForbidden();
     $this->actingAs($env['regularUser'])->get(route('organizer.events.index'))->assertForbidden();
-    $this->actingAs($env['regularUser'])->get(route('panitia.events.create'))->assertForbidden();
+
+    // Pada /panitia/acara/buat, mahasiswa tanpa organisasi melihat panduan onboarding (200 OK)
+    $this->actingAs($env['regularUser'])->get(route('panitia.events.create'))
+        ->assertOk()
+        ->assertSee('Kamu belum punya organisasi');
 
     // 3. Mahasiswa reguler mencoba POST store event -> 403 Forbidden
     $this->actingAs($env['regularUser'])->post(route('organizer.events.store'), [

@@ -116,8 +116,6 @@ class EventController
         /** @var User $user */
         $user = $request->user();
 
-        Gate::authorize('create', Event::class);
-
         // Organisasi aktif dari sesi pengguna (F-09, FR-ORG-009).
         $organization = $user->activeOrganization();
 

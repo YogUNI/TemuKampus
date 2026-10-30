@@ -107,7 +107,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |
 |---|---|---|---|---|---|---|
 | [x] | 7.1 | Scope query (`visible`, `upcoming`, `search`, `eligibleFor`) | Arch §4.2 | Y | main | – |
-| [ ] | 7.2 | Beranda (data nyata + cache) | F-15 | | | |
+| [x] | 7.2 | Beranda (data nyata + cache) | F-15 | Y | main | – |
 | [ ] | 7.3 | `/acara` filter + URL state | F-16 | | | |
 | [ ] | 7.4 | `x-event-card` lengkap (badge, kuota) | Design §7 | | | |
 | [ ] | 7.5a | `RegistrationGate` service | F-17 | | | |

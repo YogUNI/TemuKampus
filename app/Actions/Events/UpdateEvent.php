@@ -138,8 +138,17 @@ class UpdateEvent
             $onlineUrl = $format !== EventFormat::Offline ? ($data['online_url'] ?? $event->online_url) : null;
 
             // Audience & Batasan
-            $cohortMin = $audience === Audience::Restricted ? ($data['cohort_min'] ?? null) : null;
-            $cohortMax = $audience === Audience::Restricted ? ($data['cohort_max'] ?? null) : null;
+            if ($audience === Audience::Restricted) {
+                $cohortMin = array_key_exists('cohort_min', $data)
+                    ? ($data['cohort_min'] !== null && $data['cohort_min'] !== '' ? (int) $data['cohort_min'] : null)
+                    : $event->cohort_min;
+                $cohortMax = array_key_exists('cohort_max', $data)
+                    ? ($data['cohort_max'] !== null && $data['cohort_max'] !== '' ? (int) $data['cohort_max'] : null)
+                    : $event->cohort_max;
+            } else {
+                $cohortMin = null;
+                $cohortMax = null;
+            }
 
             $updatePayload = [
                 'title' => trim((string) ($data['title'] ?? $event->title)),
@@ -166,8 +175,8 @@ class UpdateEvent
                 'skp_points' => array_key_exists('skp_points', $data) ? (! empty($data['skp_points']) ? (int) $data['skp_points'] : null) : $event->skp_points,
                 'certificate_provided' => array_key_exists('certificate_provided', $data) ? (bool) $data['certificate_provided'] : (bool) $event->certificate_provided,
                 'audience' => $audience,
-                'cohort_min' => array_key_exists('cohort_min', $data) ? ($cohortMin !== null && $cohortMin !== '' ? (int) $cohortMin : null) : $event->cohort_min,
-                'cohort_max' => array_key_exists('cohort_max', $data) ? ($cohortMax !== null && $cohortMax !== '' ? (int) $cohortMax : null) : $event->cohort_max,
+                'cohort_min' => $cohortMin,
+                'cohort_max' => $cohortMax,
                 'wa_group_link' => $data['wa_group_link'] ?? $event->wa_group_link,
             ];
 

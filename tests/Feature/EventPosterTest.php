@@ -26,28 +26,30 @@ describe('Sub-step 6.4: Event Poster validation, processing, and variants (F-11,
     /**
      * Helper membuat UploadedFile gambar sungguhan via GD
      */
-    function createRealImage(int $width, int $height, string $format = 'jpeg', string $name = 'poster.jpg'): UploadedFile
-    {
-        $im = imagecreatetruecolor($width, $height);
-        $bg = imagecolorallocate($im, 36, 71, 245); // cobalt
-        imagefilledrectangle($im, 0, 0, $width, $height, (int) $bg);
+    if (! function_exists('createRealImage')) {
+        function createRealImage(int $width, int $height, string $format = 'jpeg', string $name = 'poster.jpg'): UploadedFile
+        {
+            $im = imagecreatetruecolor($width, $height);
+            $bg = imagecolorallocate($im, 36, 71, 245); // cobalt
+            imagefilledrectangle($im, 0, 0, $width, $height, (int) $bg);
 
-        $tempPath = tempnam(sys_get_temp_dir(), 'test_img_');
+            $tempPath = tempnam(sys_get_temp_dir(), 'test_img_');
 
-        if ($format === 'png') {
-            imagepng($im, $tempPath);
-            $mime = 'image/png';
-        } elseif ($format === 'webp') {
-            imagewebp($im, $tempPath);
-            $mime = 'image/webp';
-        } else {
-            imagejpeg($im, $tempPath, 90);
-            $mime = 'image/jpeg';
+            if ($format === 'png') {
+                imagepng($im, $tempPath);
+                $mime = 'image/png';
+            } elseif ($format === 'webp') {
+                imagewebp($im, $tempPath);
+                $mime = 'image/webp';
+            } else {
+                imagejpeg($im, $tempPath, 90);
+                $mime = 'image/jpeg';
+            }
+
+            imagedestroy($im);
+
+            return new UploadedFile($tempPath, $name, $mime, null, true);
         }
-
-        imagedestroy($im);
-
-        return new UploadedFile($tempPath, $name, $mime, null, true);
     }
 
     it('processes valid uploaded image into WebP main file and variants 800 and 1200 (F-11)', function () {

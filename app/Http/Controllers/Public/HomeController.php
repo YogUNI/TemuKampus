@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Public;
 use App\Enums\AccountType;
 use App\Models\Category;
 use App\Models\Event;
-use App\Models\Registration;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -34,25 +33,25 @@ class HomeController
          * (kelas belum ter-autoload ketika unserialize berjalan).
          */
         $heroHtml = Cache::remember(
-            'home.hero.v2',
+            'home.hero.v3.'.$audience,
             self::CACHE_TTL_SECONDS,
             fn (): string => view('home.sections.hero', ['events' => $this->heroEvents()])->render(),
         );
 
         $upcomingHtml = Cache::remember(
-            'home.upcoming.v2.'.$audience,
+            'home.upcoming.v3.'.$audience,
             self::CACHE_TTL_SECONDS,
             fn (): string => view('home.sections.upcoming', ['events' => $this->upcomingEvents()])->render(),
         );
 
         $skpHtml = Cache::remember(
-            'home.skp.v2',
+            'home.skp.v3',
             self::CACHE_TTL_SECONDS,
             fn (): string => view('home.sections.skp', ['events' => $this->skpEvents()])->render(),
         );
 
         $chips = Cache::remember(
-            'home.chips.v2',
+            'home.chips.v3',
             self::CACHE_TTL_SECONDS,
             fn (): array => $this->chips(),
         );
@@ -67,76 +66,69 @@ class HomeController
     }
 
     /**
-     * Tiga poster terdekat yang sudah punya poster. Selama panitia belum
-     * mengunggah poster, slot diisi event terdekat dengan poster geometris
-     * bawaan agar hero tidak kosong.
+     * Tiga poster event terdekat yang punya poster, diurutkan start_at naik (F-15).
+     * Jika event dengan poster kurang dari 3, slot dilengkapi event terdekat lain
+     * dengan poster inisial geometris bawaan agar komposisi kartu miring tetap utuh.
      *
      * @return Collection<int, Event>
      */
-    private function heroEvents()
+    private function heroEvents(): Collection
     {
-        $withPoster = $this->baseQuery()
-            ->whereNotNull('poster_path')
-            ->upcoming()
-            ->orderBy('start_at')
+        $events = $this->baseQuery()
+            ->activeOrUpcoming()
+            ->availableFirst()
+            ->orderByRaw('CASE WHEN poster_path IS NOT NULL AND poster_path != "" THEN 0 ELSE 1 END ASC')
+            ->orderByClosest()
             ->take(3)
             ->get();
 
-        if ($withPoster->count() === 3) {
-            return $withPoster;
-        }
-
-        $fallback = $this->baseQuery()
-            ->upcoming()
-            ->orderBy('start_at')
-            ->take(3)
-            ->get();
-
-        return $fallback->count() > $withPoster->count() ? $fallback : $withPoster;
+        return $events->sortBy('start_at')->values();
     }
 
     /**
-     * "Segera berlangsung": visible + belum berakhir, maks 8 (F-15).
+     * "Segera berlangsung": visible() + end_at >= now, urut start_at naik, maks 8 (F-15).
      *
      * @return Collection<int, Event>
      */
-    private function upcomingEvents()
+    private function upcomingEvents(): Collection
     {
         return $this->baseQuery()
-            ->where(fn (Builder $query) => $query->whereNull('end_at')->orWhere('end_at', '>=', now()))
+            ->activeOrUpcoming()
             ->availableFirst()
-            ->orderBy('start_at')
+            ->orderByClosest()
             ->take(8)
             ->get();
     }
 
     /**
-     * "Ber-SKP": event yang benar-benar memberi poin SKP (0 = tanpa SKP), maks 8.
+     * "Ber-SKP": skp_points IS NOT NULL (> 0), maks 8, urut start_at naik (F-15).
      *
      * @return Collection<int, Event>
      */
-    private function skpEvents()
+    private function skpEvents(): Collection
     {
         return $this->baseQuery()
-            ->whereNotNull('skp_points')
-            ->where('skp_points', '>', 0)
-            ->upcoming()
+            ->withSkp()
+            ->activeOrUpcoming()
             ->availableFirst()
-            ->orderBy('start_at')
+            ->orderByClosest()
             ->take(8)
             ->get();
     }
 
     /**
      * Chip filter hero: Gratis, Ber-SKP, Minggu ini, lalu 3 kategori teratas
-     * berdasarkan jumlah event tayang.
+     * berdasarkan jumlah event aktif (F-15).
      *
      * @return array<int, array{label: string, href: string, active: bool}>
      */
     private function chips(): array
     {
         $topCategories = Category::query()
-            ->withCount(['events' => fn ($query) => $query->visible()])
+            ->withCount(['events' => function ($query): void {
+                /** @var Builder<Event> $query */
+                $query->visible()->activeOrUpcoming();
+            }])
             ->orderByDesc('events_count')
             ->orderBy('sort_order')
             ->take(3)
@@ -160,32 +152,28 @@ class HomeController
     }
 
     /**
-     * "Cocok untuk kamu": hanya untuk akun UMB dengan prodi dikenal, memakai
-     * scope eligibleFor (BR-04) dan mengecualikan event yang sudah didaftari.
+     * "Cocok untuk kamu": hanya untuk akun UMB dengan prodi dikenal (F-15, BR-04):
+     * eligibleFor(user) + belum terdaftar aktif, maks 8; disembunyikan bila kosong.
+     * Tidak pernah di-cache.
      *
      * @return Collection<int, Event>
      */
-    private function forYou(Request $request)
+    private function forYou(Request $request): Collection
     {
         $user = $request->user();
 
         if ($user === null
             || $user->account_type !== AccountType::Umb
             || $user->study_program_id === null) {
-            return collect();
+            return new Collection;
         }
-
-        $registered = Registration::query()
-            ->select('event_id')
-            ->where('user_id', $user->id)
-            ->active();
 
         return $this->baseQuery()
             ->eligibleFor($user)
-            ->whereNotIn('id', $registered)
-            ->upcoming()
+            ->whereDoesntHave('registrations', fn (Builder $query) => $query->where('user_id', $user->id)->active())
+            ->activeOrUpcoming()
             ->availableFirst()
-            ->orderBy('start_at')
+            ->orderByClosest()
             ->take(8)
             ->get();
     }
