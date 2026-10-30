@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\RegistrationStatus;
+use Carbon\CarbonInterface;
 use Database\Factories\RegistrationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -12,6 +13,20 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property RegistrationStatus $status
+ * @property string $ticket_code
+ * @property int $amount_due
+ * @property int|null $unique_code
+ * @property string|null $payment_proof_path
+ * @property string|null $payment_proof_hash
+ * @property CarbonInterface|null $proof_uploaded_at
+ * @property CarbonInterface|null $verified_at
+ * @property CarbonInterface|null $checked_in_at
+ * @property CarbonInterface|null $cancelled_at
+ * @property array<string, mixed>|null $answers
+ * @property CarbonInterface|null $consent_at
+ */
 #[Fillable([
     'event_id',
     'user_id',
