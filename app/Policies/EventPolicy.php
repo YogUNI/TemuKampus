@@ -73,6 +73,27 @@ class EventPolicy
     }
 
     /**
+     * Tentukan apakah pengguna dapat melihat halaman pratinjau panitia (F-14).
+     * Wajib: anggota organisasi pemilik acara atau Superadmin (bahkan bila acara sudah terbit).
+     */
+    public function preview(User $user, Event $event): bool
+    {
+        if (! $user->isActive()) {
+            return false;
+        }
+
+        if ($user->role === Role::Superadmin) {
+            return true;
+        }
+
+        if ($event->organization->isSuspended()) {
+            return false;
+        }
+
+        return $user->isMemberOf($event->organization);
+    }
+
+    /**
      * Tentukan apakah pengguna dapat membuat acara baru (docs/02-ARCHITECTURE.md §11).
      * Wajib: role admin atau superadmin, dan menjadi anggota di organisasi aktif.
      */
