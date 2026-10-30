@@ -234,11 +234,11 @@ it('filters events by period hari-ini, pekan-ini, bulan-ini, and rentang', funct
 
     $tz = 'Asia/Jakarta';
 
-    // Acara hari ini
+    // Acara hari ini (selalu aktif hingga akhir hari agar tes tahan jam berapa pun)
     Event::factory()->published()->create([
         'title' => 'Acara Spesial Hari Ini',
-        'start_at' => now($tz)->startOfDay()->addHours(10),
-        'end_at' => now($tz)->startOfDay()->addHours(12),
+        'start_at' => now($tz)->endOfDay()->subHours(2),
+        'end_at' => now($tz)->endOfDay(),
     ]);
 
     // Acara 20 hari lagi

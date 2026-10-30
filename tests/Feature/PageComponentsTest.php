@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Audience;
+use App\Enums\EventFormat;
 use App\Enums\RegistrationStatus;
 use App\Models\Event;
 use App\Models\Registration;
@@ -65,6 +66,113 @@ it('adds the sticker shadow only to the featured card', function () {
 
     expect($plain)->not->toContain('shadow-sticker')
         ->and($featured)->toContain('shadow-sticker');
+});
+
+it('displays Ditutup when registration close date has passed', function () {
+    $event = Event::factory()->published()->create([
+        'start_at' => now()->addDays(2),
+        'end_at' => now()->addDays(2)->addHours(2),
+        'registration_close_at' => now()->subHour(),
+    ]);
+    $event->load('organization');
+
+    $html = Blade::render('<x-event-card :event="$event" />', ['event' => $event]);
+
+    expect($html)->toContain('Ditutup');
+});
+
+it('displays Dibuka with date when registration open date is in the future', function () {
+    $openAt = now()->addDays(5);
+    $event = Event::factory()->published()->create([
+        'start_at' => now()->addDays(10),
+        'end_at' => now()->addDays(10)->addHours(2),
+        'registration_open_at' => $openAt,
+    ]);
+    $event->load('organization');
+
+    $html = Blade::render('<x-event-card :event="$event" />', ['event' => $event]);
+
+    expect($html)->toContain('Dibuka '.$openAt->translatedFormat('j M'));
+});
+
+it('displays Selesai when the event has ended', function () {
+    $event = Event::factory()->published()->create([
+        'start_at' => now()->subDays(2),
+        'end_at' => now()->subDay(),
+    ]);
+    $event->load('organization');
+
+    $html = Blade::render('<x-event-card :event="$event" />', ['event' => $event]);
+
+    expect($html)->toContain('Selesai');
+});
+
+it('displays Dibatalkan when the event status is cancelled', function () {
+    $event = Event::factory()->cancelled()->create();
+    $event->load('organization');
+
+    $html = Blade::render('<x-event-card :event="$event" />', ['event' => $event]);
+
+    expect($html)->toContain('Dibatalkan');
+});
+
+it('displays Terdaftar when user registration is provided', function () {
+    $event = Event::factory()->published()->create();
+    $event->load('organization');
+    $registration = Registration::factory()->confirmed()->create(['event_id' => $event->id]);
+
+    $html = Blade::render('<x-event-card :event="$event" :registration="$registration" />', [
+        'event' => $event,
+        'registration' => $registration,
+    ]);
+
+    expect($html)->toContain('Terdaftar');
+});
+
+it('renders online and hybrid format badges and labels correctly', function () {
+    $onlineEvent = Event::factory()->published()->create([
+        'format' => EventFormat::Online,
+    ]);
+    $onlineEvent->load('organization');
+
+    $hybridEvent = Event::factory()->published()->create([
+        'format' => EventFormat::Hybrid,
+        'location_name' => 'Auditorium Tower',
+    ]);
+    $hybridEvent->load('organization');
+
+    $onlineHtml = Blade::render('<x-event-card :event="$event" />', ['event' => $onlineEvent]);
+    $hybridHtml = Blade::render('<x-event-card :event="$event" />', ['event' => $hybridEvent]);
+
+    expect($onlineHtml)->toContain('Online (Daring)')
+        ->and($hybridHtml)->toContain('Auditorium Tower (Hybrid)');
+});
+
+it('renders actual poster image and alt text when poster path is present', function () {
+    $event = Event::factory()->published()->create([
+        'poster_path' => 'posters/2026/test_card_poster.webp',
+        'title' => 'Webinar Keamanan Siber',
+    ]);
+    $event->load('organization');
+
+    $html = Blade::render('<x-event-card :event="$event" />', ['event' => $event]);
+
+    expect($html)->toContain('posters/2026/test_card_poster.webp')
+        ->toContain('alt="Poster Webinar Keamanan Siber"')
+        ->toContain('object-cover');
+});
+
+it('handles unlimited quota without showing remaining or full badge', function () {
+    $event = Event::factory()->published()->create([
+        'quota' => null,
+    ]);
+    $event->load('organization');
+    $event->registrations_count = 50;
+
+    $html = Blade::render('<x-event-card :event="$event" />', ['event' => $event]);
+
+    expect($html)->not->toContain('Penuh')
+        ->not->toContain('Sisa');
 });
 
 /*
