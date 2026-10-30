@@ -32,9 +32,14 @@ it('renders a published event with every documented block', function () {
         'end_at' => now()->addDays(10)->setTime(12, 0),
     ]);
 
+    $user = User::factory()->umb()->create([
+        'email_verified_at' => now(),
+        'phone' => '081234567890',
+    ]);
+
     $this->withoutVite();
 
-    $response = $this->get('/e/'.$event->slug);
+    $response = $this->actingAs($user)->get('/e/'.$event->slug);
 
     $response->assertOk()
         ->assertSee('Workshop UI/UX untuk Pemula')
@@ -190,7 +195,7 @@ it('hides a cancelled event without registrants but keeps one with registrants',
 
 /*
 |--------------------------------------------------------------------------
-| CTA statis (state penuh menyusul di 7.5)
+| CTA evaluasi 11 state (Step 7.5b)
 |--------------------------------------------------------------------------
 */
 
@@ -202,15 +207,21 @@ it('disables the call to action for a finished event', function () {
     $this->get('/e/'.$event->slug)
         ->assertOk()
         ->assertSee('Acara selesai')
-        ->assertSee('Pendaftaran ditutup karena acara sudah berakhir.');
+        ->assertSee('Pendaftaran ditutup (acara selesai)')
+        ->assertSee('Acara ini sudah selesai.');
 });
 
 it('disables the call to action when the quota is full', function () {
     $event = Event::factory()->full(2)->create();
+    $user = User::factory()->umb()->create([
+        'email_verified_at' => now(),
+        'phone' => '081234567890',
+    ]);
 
     $this->withoutVite();
 
-    $this->get('/e/'.$event->slug)
+    $this->actingAs($user)
+        ->get('/e/'.$event->slug)
         ->assertOk()
         ->assertSee('Kuota penuh')
         ->assertSee('Penuh');
@@ -218,33 +229,59 @@ it('disables the call to action when the quota is full', function () {
 
 it('disables the call to action before the window opens', function () {
     $event = Event::factory()->windowNotOpen()->create();
+    $user = User::factory()->umb()->create([
+        'email_verified_at' => now(),
+        'phone' => '081234567890',
+    ]);
 
     $this->withoutVite();
 
-    $this->get('/e/'.$event->slug)
+    $this->actingAs($user)
+        ->get('/e/'.$event->slug)
         ->assertOk()
         ->assertSee('Pendaftaran dibuka');
 });
 
 it('disables the call to action after the window closes', function () {
     $event = Event::factory()->windowClosed()->create();
+    $user = User::factory()->umb()->create([
+        'email_verified_at' => now(),
+        'phone' => '081234567890',
+    ]);
 
     $this->withoutVite();
 
-    $this->get('/e/'.$event->slug)
+    $this->actingAs($user)
+        ->get('/e/'.$event->slug)
         ->assertOk()
         ->assertSee('Pendaftaran ditutup');
 });
 
 it('offers a free registration link for an open free event', function () {
     $event = Event::factory()->published()->free()->create();
+    $user = User::factory()->umb()->create([
+        'email_verified_at' => now(),
+        'phone' => '081234567890',
+    ]);
+
+    $this->withoutVite();
+
+    $this->actingAs($user)
+        ->get('/e/'.$event->slug)
+        ->assertOk()
+        ->assertSee('Daftar')
+        ->assertSee('/e/'.$event->slug.'/daftar', false);
+});
+
+it('shows login CTA for a guest visiting an open event', function () {
+    $event = Event::factory()->published()->free()->create();
 
     $this->withoutVite();
 
     $this->get('/e/'.$event->slug)
         ->assertOk()
-        ->assertSee('Daftar gratis')
-        ->assertSee('/e/'.$event->slug.'/daftar', false);
+        ->assertSee('Masuk untuk daftar')
+        ->assertSee('/login?redirect=', false);
 });
 
 it('keeps the registration form route reachable for verified users', function () {

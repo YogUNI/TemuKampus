@@ -11,6 +11,7 @@ use App\Models\Category;
 use App\Models\Event;
 use App\Models\Organization;
 use App\Models\User;
+use App\Services\RegistrationGate;
 use App\Support\EligibilitySummary;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -236,19 +237,32 @@ class EventController
         ]);
     }
 
-    public function show(Request $request, Event $event): View
+    public function show(Request $request, Event $event, RegistrationGate $gate): View
     {
+        $user = $request->user();
+        if ($user !== null) {
+            $user->loadMissing('studyProgram.faculty');
+        }
+
         $event->load(['organization.faculty', 'category', 'faculties', 'studyPrograms'])
             ->loadCount(['registrations as registrations_count' => fn ($query) => $query->active()]);
 
-        $this->ensureVisible($event, $request->user());
+        $this->ensureVisible($event, $user);
+
+        $gateResult = $gate->check($event, $user);
 
         return view('events.show', [
             'event' => $event,
+            'gate' => $gateResult,
             'eligibility' => EligibilitySummary::for($event),
             'remaining' => $this->remainingSeats($event),
-            'cta' => $this->callToAction($event),
-            'managesEvent' => $request->user() !== null && $this->manages($event, $request->user()),
+            'cta' => [
+                'label' => $gateResult->label ?? ($event->is_paid ? 'Daftar & bayar' : 'Daftar'),
+                'href' => $gateResult->actionUrl,
+                'disabled' => ! $gateResult->canRegister && $gateResult->actionUrl === null,
+                'message' => $gateResult->message,
+            ],
+            'managesEvent' => $user !== null && $this->manages($event, $user),
             'jsonLd' => $this->jsonLd($event),
             'posterUrl' => $event->poster_path
                 ? Storage::disk('public')->url($event->poster_path)
@@ -291,56 +305,6 @@ class EventController
         }
 
         return max(0, $event->quota - $event->registrations_count);
-    }
-
-    /**
-     * @return array{label: string, href: string|null, disabled: bool, message: string|null}
-     */
-    private function callToAction(Event $event): array
-    {
-        $remaining = $this->remainingSeats($event);
-
-        if ($event->status !== EventStatus::Published || $event->hidden_at !== null) {
-            return $this->disabledCta('Belum dibuka', 'Acara ini belum dibuka untuk pendaftaran.');
-        }
-
-        if ($event->hasEnded()) {
-            return $this->disabledCta('Acara selesai', 'Pendaftaran ditutup karena acara sudah berakhir.');
-        }
-
-        if ($remaining === 0) {
-            return $this->disabledCta('Kuota penuh', 'Semua slot sudah terisi. Coba acara lain yang masih tersedia.');
-        }
-
-        $opensAt = $event->registrationOpensAt();
-
-        if ($opensAt !== null && now()->lessThan($opensAt)) {
-            return $this->disabledCta(
-                'Dibuka '.$opensAt->translatedFormat('j M'),
-                'Pendaftaran dibuka '.$opensAt->translatedFormat('j M Y, H.i').' WIB.',
-            );
-        }
-
-        $closesAt = $event->registrationClosesAt();
-
-        if ($closesAt !== null && now()->greaterThanOrEqualTo($closesAt)) {
-            return $this->disabledCta('Pendaftaran ditutup', 'Pendaftaran ditutup '.$closesAt->translatedFormat('j M Y, H.i').' WIB.');
-        }
-
-        return [
-            'label' => $event->is_paid ? 'Daftar & bayar' : 'Daftar gratis',
-            'href' => url('/e/'.$event->slug.'/daftar'),
-            'disabled' => false,
-            'message' => null,
-        ];
-    }
-
-    /**
-     * @return array{label: string, href: null, disabled: bool, message: string}
-     */
-    private function disabledCta(string $label, string $message): array
-    {
-        return ['label' => $label, 'href' => null, 'disabled' => true, 'message' => $message];
     }
 
     /**

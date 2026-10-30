@@ -276,25 +276,167 @@
 
                     <p class="mt-1 text-sm text-ink-600">{{ $quotaText }}</p>
 
-                    <div class="mt-4">
-                        @if ($cta['disabled'])
-                            <x-button variant="secondary" class="w-full" disabled>{{ $cta['label'] }}</x-button>
-                        @else
-                            <x-button href="{{ $cta['href'] }}" class="w-full">{{ $cta['label'] }}</x-button>
-                        @endif
-                    </div>
-
-                    @if ($cta['message'])
-                        <p class="mt-3 text-xs leading-relaxed text-ink-500">{{ $cta['message'] }}</p>
+                    {{-- Status Badge bila relevan --}}
+                    @if ($gate->is(\App\Enums\RegistrationGateState::AlreadyRegistered) && $gate->registration)
+                        <div class="mt-2.5">
+                            <x-status-pill :status="$gate->registration->status" />
+                        </div>
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::EventCancelled))
+                        <div class="mt-2.5">
+                            <x-badge tone="danger" icon="triangle-alert">Dibatalkan</x-badge>
+                        </div>
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::EventEnded))
+                        <div class="mt-2.5">
+                            <x-badge tone="ink" icon="clock">Acara selesai</x-badge>
+                        </div>
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::QuotaFull))
+                        <div class="mt-2.5">
+                            <x-badge tone="danger">Kuota penuh</x-badge>
+                        </div>
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::NotOpenYet))
+                        <div class="mt-2.5">
+                            <x-badge tone="amber" icon="clock">Belum dibuka</x-badge>
+                        </div>
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::RegistrationClosed))
+                        <div class="mt-2.5">
+                            <x-badge tone="ink" icon="clock">Pendaftaran ditutup</x-badge>
+                        </div>
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::NotEligible))
+                        <div class="mt-2.5">
+                            <x-badge tone="danger" icon="triangle-alert">Tidak memenuhi syarat</x-badge>
+                        </div>
                     @endif
 
-                    @if ($isPast)
+                    {{-- Tombol CTA & Penanganan 11 State (PRD §7.4.1) --}}
+                    @if ($gate->is(\App\Enums\RegistrationGateState::EventCancelled))
+                        <div class="mt-4 rounded-control border-[1.5px] border-danger-500 bg-danger-100 p-3 text-xs text-danger-700">
+                            <div class="flex items-start gap-2">
+                                <x-icon name="triangle-alert" :size="16" class="mt-0.5 shrink-0" />
+                                <p>{{ $gate->message }}</p>
+                            </div>
+                        </div>
+                        @if ($gate->registration)
+                            <div class="mt-3">
+                                <x-button href="{{ route('tickets.show', $gate->registration->ticket_code) }}" variant="secondary" class="w-full">
+                                    Lihat tiket
+                                </x-button>
+                            </div>
+                        @endif
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::EventEnded))
+                        <div class="mt-4">
+                            <x-button variant="secondary" class="w-full" disabled>
+                                {{ $gate->label }}
+                            </x-button>
+                        </div>
+                        @if ($gate->registration)
+                            <div class="mt-3">
+                                <x-button href="{{ route('tickets.show', $gate->registration->ticket_code) }}" variant="secondary" class="w-full">
+                                    Lihat tiket
+                                </x-button>
+                            </div>
+                        @endif
+                        @if ($gate->message)
+                            <p class="mt-3 text-xs leading-relaxed text-ink-500">{{ $gate->message }}</p>
+                        @endif
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::Guest))
+                        <div class="mt-4">
+                            <x-button href="{{ $gate->actionUrl }}" class="w-full">
+                                {{ $gate->label }}
+                            </x-button>
+                        </div>
+                        @if ($gate->message)
+                            <p class="mt-3 text-xs leading-relaxed text-ink-500">{{ $gate->message }}</p>
+                        @endif
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::UnverifiedEmail))
+                        <div class="mt-4">
+                            <x-button href="{{ $gate->actionUrl }}" variant="secondary" class="w-full">
+                                {{ $gate->label }}
+                            </x-button>
+                        </div>
+                        @if ($gate->message)
+                            <p class="mt-3 text-xs leading-relaxed text-amber-700">{{ $gate->message }}</p>
+                        @endif
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::IncompleteProfile))
+                        <div class="mt-4">
+                            <x-button href="{{ $gate->actionUrl }}" variant="secondary" class="w-full">
+                                {{ $gate->label }}
+                            </x-button>
+                        </div>
+                        @if ($gate->message)
+                            <p class="mt-3 text-xs leading-relaxed text-amber-700">{{ $gate->message }}</p>
+                        @endif
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::AlreadyRegistered))
+                        <div class="mt-4">
+                            <x-button href="{{ $gate->actionUrl }}" variant="secondary" class="w-full">
+                                {{ $gate->label }}
+                            </x-button>
+                        </div>
+                        @if ($gate->message)
+                            <p class="mt-3 text-xs leading-relaxed {{ $gate->registration?->status === \App\Enums\RegistrationStatus::Rejected ? 'text-danger-600 font-medium' : 'text-ink-600' }}">
+                                {{ $gate->message }}
+                            </p>
+                        @endif
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::NotEligible))
+                        <div class="mt-4">
+                            <x-button variant="secondary" class="w-full" disabled>
+                                {{ $gate->label }}
+                            </x-button>
+                        </div>
+                        @if ($gate->message)
+                            <p class="mt-3 text-xs leading-relaxed text-danger-700">{{ $gate->message }}</p>
+                        @endif
+                        @if ($gate->actionUrl)
+                            <a href="{{ $gate->actionUrl }}" class="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-cobalt-600 hover:text-cobalt-700">
+                                Lihat event yang cocok untukmu <x-icon name="arrow-right" :size="14" />
+                            </a>
+                        @endif
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::NotOpenYet))
+                        <div class="mt-4">
+                            <x-button variant="secondary" class="w-full" disabled>
+                                {{ $gate->label }}
+                            </x-button>
+                        </div>
+                        @if ($gate->message)
+                            <p class="mt-3 text-xs leading-relaxed text-ink-500">{{ $gate->message }}</p>
+                        @endif
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::RegistrationClosed))
+                        <div class="mt-4">
+                            <x-button variant="secondary" class="w-full" disabled>
+                                {{ $gate->label }}
+                            </x-button>
+                        </div>
+                        @if ($gate->message)
+                            <p class="mt-3 text-xs leading-relaxed text-ink-500">{{ $gate->message }}</p>
+                        @endif
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::QuotaFull))
+                        <div class="mt-4">
+                            <x-button variant="secondary" class="w-full" disabled>
+                                {{ $gate->label }}
+                            </x-button>
+                        </div>
+                        @if ($gate->message)
+                            <p class="mt-3 text-xs leading-relaxed text-ink-500">{{ $gate->message }}</p>
+                        @endif
+                        @if ($gate->actionUrl)
+                            <a href="{{ $gate->actionUrl }}" class="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-cobalt-600 hover:text-cobalt-700">
+                                Lihat event lain yang cocok untukmu <x-icon name="arrow-right" :size="14" />
+                            </a>
+                        @endif
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::Open))
+                        <div class="mt-4">
+                            <x-button href="{{ $gate->actionUrl }}" class="w-full">
+                                {{ $gate->label }}
+                            </x-button>
+                        </div>
+                    @endif
+
+                    @if ($isPast && ! $gate->is(\App\Enums\RegistrationGateState::EventEnded))
                         <p class="mt-3 flex items-center gap-1.5 text-xs text-ink-500">
                             <x-icon name="clock" :size="14" /> Acara selesai
                         </p>
                     @endif
 
-                    <p class="mt-3 border-t border-ink-100 pt-3 text-xs leading-relaxed text-ink-500">
+                    <p class="mt-4 border-t border-ink-100 pt-3 text-xs leading-relaxed text-ink-500">
                         Data yang kamu isi hanya dipakai panitia untuk keperluan acara ini.
                     </p>
                 </div>
@@ -306,17 +448,91 @@
     <div class="fixed inset-x-0 z-30 border-t border-ink-200 bg-surface/95 px-4 py-3 backdrop-blur-sm lg:hidden {{ auth()->check() ? 'bottom-[calc(3.5rem+env(safe-area-inset-bottom))]' : 'bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))]' }}">
         <div class="mx-auto flex max-w-[1200px] items-center gap-3">
             <div class="min-w-0">
-                <p class="truncate text-xs text-ink-500">{{ $quotaText }}</p>
+                <p class="truncate text-xs text-ink-500">
+                    @if ($gate->is(\App\Enums\RegistrationGateState::EventCancelled))
+                        <span class="font-medium text-danger-600">Dibatalkan</span>
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::AlreadyRegistered) && $gate->registration)
+                        <span class="font-medium text-cobalt-600">{{ $gate->registration->status->label() }}</span>
+                    @elseif ($gate->is(\App\Enums\RegistrationGateState::NotEligible))
+                        <span class="font-medium text-danger-600">Tidak eligible</span>
+                    @else
+                        {{ $quotaText }}
+                    @endif
+                </p>
                 <p class="font-display text-lg font-semibold leading-tight tabular">
                     {{ $event->is_paid ? \App\Support\Rupiah::format($event->price) : 'Gratis' }}
                 </p>
             </div>
 
             <div class="ml-auto shrink-0">
-                @if ($cta['disabled'])
-                    <x-button variant="secondary" disabled>{{ $cta['label'] }}</x-button>
-                @else
-                    <x-button href="{{ $cta['href'] }}">{{ $cta['label'] }}</x-button>
+                @if ($gate->is(\App\Enums\RegistrationGateState::EventCancelled))
+                    @if ($gate->registration)
+                        <x-button href="{{ route('tickets.show', $gate->registration->ticket_code) }}" variant="secondary" size="sm">
+                            Lihat tiket
+                        </x-button>
+                    @else
+                        <span class="inline-flex min-h-11 items-center rounded-control border-[1.5px] border-danger-500 bg-danger-100 px-3 text-xs font-semibold text-danger-700 sm:min-h-9">
+                            Dibatalkan
+                        </span>
+                    @endif
+                @elseif ($gate->is(\App\Enums\RegistrationGateState::EventEnded))
+                    @if ($gate->registration)
+                        <x-button href="{{ route('tickets.show', $gate->registration->ticket_code) }}" variant="secondary" size="sm">
+                            Lihat tiket
+                        </x-button>
+                    @else
+                        <x-button variant="secondary" size="sm" disabled>
+                            {{ $gate->label }}
+                        </x-button>
+                    @endif
+                @elseif ($gate->is(\App\Enums\RegistrationGateState::Guest))
+                    <x-button href="{{ $gate->actionUrl }}" size="sm">
+                        {{ $gate->label }}
+                    </x-button>
+                @elseif ($gate->is(\App\Enums\RegistrationGateState::UnverifiedEmail))
+                    <x-button href="{{ $gate->actionUrl }}" variant="secondary" size="sm">
+                        {{ $gate->label }}
+                    </x-button>
+                @elseif ($gate->is(\App\Enums\RegistrationGateState::IncompleteProfile))
+                    <x-button href="{{ $gate->actionUrl }}" variant="secondary" size="sm">
+                        {{ $gate->label }}
+                    </x-button>
+                @elseif ($gate->is(\App\Enums\RegistrationGateState::AlreadyRegistered))
+                    <x-button href="{{ $gate->actionUrl }}" variant="secondary" size="sm">
+                        {{ $gate->label }}
+                    </x-button>
+                @elseif ($gate->is(\App\Enums\RegistrationGateState::NotEligible))
+                    @if ($gate->actionUrl)
+                        <x-button href="{{ $gate->actionUrl }}" variant="secondary" size="sm">
+                            Event cocok
+                        </x-button>
+                    @else
+                        <x-button variant="secondary" size="sm" disabled>
+                            Tidak eligible
+                        </x-button>
+                    @endif
+                @elseif ($gate->is(\App\Enums\RegistrationGateState::NotOpenYet))
+                    <x-button variant="secondary" size="sm" disabled>
+                        {{ $gate->label }}
+                    </x-button>
+                @elseif ($gate->is(\App\Enums\RegistrationGateState::RegistrationClosed))
+                    <x-button variant="secondary" size="sm" disabled>
+                        {{ $gate->label }}
+                    </x-button>
+                @elseif ($gate->is(\App\Enums\RegistrationGateState::QuotaFull))
+                    @if ($gate->actionUrl)
+                        <x-button href="{{ $gate->actionUrl }}" variant="secondary" size="sm">
+                            Event lain
+                        </x-button>
+                    @else
+                        <x-button variant="secondary" size="sm" disabled>
+                            {{ $gate->label }}
+                        </x-button>
+                    @endif
+                @elseif ($gate->is(\App\Enums\RegistrationGateState::Open))
+                    <x-button href="{{ $gate->actionUrl }}" size="sm">
+                        {{ $gate->label }}
+                    </x-button>
                 @endif
             </div>
         </div>
