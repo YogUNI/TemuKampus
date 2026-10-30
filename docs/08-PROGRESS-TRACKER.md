@@ -114,7 +114,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 7.5b | Panel CTA | F-17 | H | feat/haikal/7-5b-cta-panel | #1 |
 | [x] | 7.5c | 11 test state CTA | F-17 | L | feat/lukman/7-5c-cta-tests | – |
 | [x] | 7.6 | Share, OG, JSON-LD, ICS | F-18 | L | feat/lukman/7-6-share-og-ics | – |
-| [ ] | 7.7 | Halaman organisasi (event & arsip) | F-09 | | | |
+| [x] | 7.7 | Halaman organisasi (event & arsip) | F-09 | L | feat/lukman/7-7-organization-page | – |
 | [ ] | 7.8 | Livewire `CatalogFilters` (S, setelah restu dosen) | – | | | |
 | [ ] | 7.9 | Cek performa (≤ query target) | DB-Rules G | | | |
 
