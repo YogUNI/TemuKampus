@@ -113,10 +113,17 @@ class RegisterToEvent
                 if ($lockedEvent->is_paid) {
                     throw_unless($stored !== null, RegistrationException::proofRequired());
 
-                    $uniqueCode = $this->codes->claim($lockedEvent, $user);
-                    $amountDue = $this->codes->calculateAmountDue($lockedEvent, $uniqueCode);
+                    $claimedCode = $lockedEvent->use_unique_code ? $this->codes->claim($lockedEvent, $user) : 0;
+                    $uniqueCode = $claimedCode > 0 ? $claimedCode : null;
+                    $amountDue = $this->codes->calculateAmountDue($lockedEvent, $claimedCode);
                     $status = RegistrationStatus::PendingVerification;
                 } else {
+                    // Bersihkan berkas jika peserta mengunggah bukti pada event gratis
+                    if ($stored !== null) {
+                        $this->proofs->delete($stored['path']);
+                        $stored = null;
+                    }
+
                     $uniqueCode = null;
                     $amountDue = 0;
                     $status = RegistrationStatus::Confirmed;

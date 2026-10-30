@@ -10,9 +10,11 @@ use App\Models\Organization;
 use App\Models\Registration;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Services\UniqueCodeGenerator;
 use App\Support\TicketCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
@@ -466,4 +468,137 @@ test('RegisterToEvent rejects re-registration if quota became full while user wa
     // User kita mencoba daftar ulang saat kuota sudah habis terisi orang lain -> ditolak penuh
     expect(fn () => $this->action->handle($this->user, $event))
         ->toThrow(RegistrationException::class, 'Kuota sudah penuh');
+});
+
+// --- SUB-STEP 8.2d TESTS: CABANG BERBAYAR/GRATIS + KODE UNIK + LOG TRANSISI (BR-08, BR-09) ---
+
+test('RegisterToEvent rejects paid event when payment proof is missing (BR-08)', function () {
+    $paidEvent = Event::factory()->published()->paid(40000)->create([
+        'organization_id' => $this->org->id,
+    ]);
+
+    expect(fn () => $this->action->handle($this->user, $paidEvent, proof: null))
+        ->toThrow(RegistrationException::class, 'Unggah bukti bayar untuk menyelesaikan pendaftaran.');
+});
+
+test('RegisterToEvent handles paid event with unique code and claims reserved code (BR-08, BR-09, D-04)', function () {
+    $paidEvent = Event::factory()->published()->paid(35000, uniqueCode: true)->create([
+        'organization_id' => $this->org->id,
+    ]);
+
+    $generator = app(UniqueCodeGenerator::class);
+
+    // Simulasikan reservasi kode unik saat user membuka form pendaftaran (GET)
+    $reservedCode = $generator->reserve($paidEvent, $this->user);
+    expect($reservedCode)->toBeGreaterThan(0)
+        ->and(Cache::has($generator->userKey($paidEvent, $this->user)))->toBeTrue();
+
+    // User submit form dengan bukti bayar (POST)
+    $proof = UploadedFile::fake()->image('bukti_bca.jpg', 600, 600)->size(500);
+    $registration = $this->action->handle($this->user, $paidEvent, proof: $proof);
+
+    // Verifikasi pendaftaran tersimpan
+    expect($registration)->toBeInstanceOf(Registration::class)
+        ->and($registration->status)->toBe(RegistrationStatus::PendingVerification)
+        ->and($registration->unique_code)->toBe($reservedCode)
+        ->and($registration->amount_due)->toBe(35000 + $reservedCode)
+        ->and($registration->payment_proof_path)->not->toBeNull()
+        ->and(strlen($registration->payment_proof_hash))->toBe(64)
+        ->and($registration->proof_uploaded_at)->not->toBeNull()
+        ->and($registration->consent_at)->not->toBeNull();
+
+    // Verifikasi berkas tersimpan di disk privat
+    expect(Storage::disk('proofs')->exists($registration->payment_proof_path))->toBeTrue();
+
+    // Verifikasi key cache reservasi dibersihkan setelah klaim
+    expect(Cache::has($generator->userKey($paidEvent, $this->user)))->toBeFalse()
+        ->and(Cache::has($generator->codeKey($paidEvent, $reservedCode)))->toBeFalse();
+
+    // Verifikasi log transisi status
+    expect($registration->statusLogs)->toHaveCount(1)
+        ->and($registration->statusLogs->first()->from_status)->toBeNull()
+        ->and($registration->statusLogs->first()->to_status)->toBe(RegistrationStatus::PendingVerification->value)
+        ->and($registration->statusLogs->first()->actor_id)->toBe($this->user->id);
+});
+
+test('RegisterToEvent handles paid event without unique code when use_unique_code is false (BR-08, BR-09)', function () {
+    $paidEvent = Event::factory()->published()->paid(60000, uniqueCode: false)->create([
+        'organization_id' => $this->org->id,
+    ]);
+
+    $proof = UploadedFile::fake()->image('bukti_mandiri.png', 500, 500)->size(400);
+    $registration = $this->action->handle($this->user, $paidEvent, proof: $proof);
+
+    expect($registration->status)->toBe(RegistrationStatus::PendingVerification)
+        ->and($registration->unique_code)->toBeNull()
+        ->and($registration->amount_due)->toBe(60000)
+        ->and($registration->payment_proof_path)->not->toBeNull();
+});
+
+test('RegisterToEvent for free event ignores and cleans up proof if inadvertently uploaded (BR-08)', function () {
+    $freeEvent = Event::factory()->published()->free()->create([
+        'organization_id' => $this->org->id,
+    ]);
+
+    // Unggah bukti pada event gratis
+    $unnecessaryProof = UploadedFile::fake()->image('bukti_iseng.jpg', 400, 400)->size(300);
+    $registration = $this->action->handle($this->user, $freeEvent, proof: $unnecessaryProof);
+
+    expect($registration->status)->toBe(RegistrationStatus::Confirmed)
+        ->and($registration->amount_due)->toBe(0)
+        ->and($registration->unique_code)->toBeNull()
+        ->and($registration->payment_proof_path)->toBeNull()
+        ->and($registration->payment_proof_hash)->toBeNull();
+
+    // Pastikan tidak ada file yang tertinggal di disk proofs
+    expect(Storage::disk('proofs')->allFiles())->toBeEmpty();
+});
+
+test('RegisterToEvent re-registration on paid event after cancellation preserves row and updates status (BR-07, BR-08, BR-11)', function () {
+    $paidEvent = Event::factory()->published()->paid(45000, uniqueCode: true)->create([
+        'organization_id' => $this->org->id,
+    ]);
+
+    // Registrasi awal yang dibatalkan
+    $cancelledReg = Registration::factory()->create([
+        'event_id' => $paidEvent->id,
+        'user_id' => $this->user->id,
+        'ticket_code' => 'TK-D9K49Q',
+    ]);
+    $cancelledReg->forceFill([
+        'status' => RegistrationStatus::Cancelled->value,
+        'cancelled_at' => now()->subDays(2),
+    ])->save();
+
+    $originalId = $cancelledReg->id;
+
+    // Daftar ulang dengan bukti baru
+    $proof = UploadedFile::fake()->image('bukti_re_register.jpg', 500, 500)->size(300);
+    $reReg = $this->action->handle($this->user, $paidEvent, proof: $proof);
+
+    expect($reReg->id)->toBe($originalId)
+        ->and($reReg->ticket_code)->toBe('TK-D9K49Q') // Kode tiket tetap sama
+        ->and($reReg->status)->toBe(RegistrationStatus::PendingVerification)
+        ->and($reReg->cancelled_at)->toBeNull()
+        ->and($reReg->amount_due)->toBeGreaterThanOrEqual(45000);
+
+    // Verifikasi log transisi mencatat transisi cancelled -> pending_verification
+    $lastLog = $reReg->statusLogs()->latest('id')->first();
+    expect($lastLog->from_status)->toBe(RegistrationStatus::Cancelled->value)
+        ->and($lastLog->to_status)->toBe(RegistrationStatus::PendingVerification->value)
+        ->and($lastLog->note)->toContain('Pendaftaran ulang');
+});
+
+test('RegisterToEvent stores optional questionnaire answers as JSON array (v1.5)', function () {
+    $answers = [
+        'ukuran_kaos' => 'XL',
+        'makanan_khusus' => 'Vegetarian',
+        'kontak_darurat' => '081122334455',
+    ];
+
+    $registration = $this->action->handle($this->user, $this->event, answers: $answers);
+
+    expect($registration->answers)->toBe($answers)
+        ->and($registration->answers['ukuran_kaos'])->toBe('XL')
+        ->and($registration->answers['makanan_khusus'])->toBe('Vegetarian');
 });
