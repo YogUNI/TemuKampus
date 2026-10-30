@@ -622,6 +622,22 @@ class Event extends Model
     }
 
     /**
+     * Tentukan apakah format acara berlangsung daring (online).
+     */
+    public function isOnline(): bool
+    {
+        return $this->format === EventFormat::Online;
+    }
+
+    /**
+     * Tentukan apakah format acara berlangsung tatap muka (offline).
+     */
+    public function isOffline(): bool
+    {
+        return $this->format === EventFormat::Offline;
+    }
+
+    /**
      * Tentukan apakah acara pernah dipublikasikan (slug terkunci, Errata #6).
      */
     public function wasEverPublished(): bool

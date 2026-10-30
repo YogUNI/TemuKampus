@@ -10,11 +10,14 @@ use App\Models\Organization;
 use App\Models\Registration;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Notifications\RegistrationConfirmedNotification;
+use App\Notifications\RegistrationSubmittedNotification;
 use App\Services\UniqueCodeGenerator;
 use App\Support\TicketCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
@@ -601,4 +604,107 @@ test('RegisterToEvent stores optional questionnaire answers as JSON array (v1.5)
     expect($registration->answers)->toBe($answers)
         ->and($registration->answers['ukuran_kaos'])->toBe('XL')
         ->and($registration->answers['makanan_khusus'])->toBe('Vegetarian');
+});
+
+// --- SUB-STEP 8.2e TESTS: PEMBERSIHAN FILE & NOTIFIKASI AFTER COMMIT (ARCH §7.4 #0 & #8) ---
+
+test('RegisterToEvent dispatches RegistrationConfirmedNotification on free event after commit (M4)', function () {
+    Notification::fake();
+
+    $registration = $this->action->handle($this->user, $this->event);
+
+    Notification::assertSentTo(
+        $this->user,
+        RegistrationConfirmedNotification::class,
+        function (RegistrationConfirmedNotification $notification) use ($registration) {
+            return $notification->registration->id === $registration->id
+                && $notification->event->id === $this->event->id;
+        }
+    );
+
+    Notification::assertNotSentTo($this->user, RegistrationSubmittedNotification::class);
+});
+
+test('RegisterToEvent dispatches RegistrationSubmittedNotification on paid event after commit (M3)', function () {
+    Notification::fake();
+
+    $paidEvent = Event::factory()->published()->paid(50000)->create([
+        'organization_id' => $this->org->id,
+    ]);
+
+    $proof = UploadedFile::fake()->image('transfer.jpg', 500, 500)->size(400);
+    $registration = $this->action->handle($this->user, $paidEvent, proof: $proof);
+
+    Notification::assertSentTo(
+        $this->user,
+        RegistrationSubmittedNotification::class,
+        function (RegistrationSubmittedNotification $notification) use ($registration, $paidEvent) {
+            return $notification->registration->id === $registration->id
+                && $notification->event->id === $paidEvent->id;
+        }
+    );
+
+    Notification::assertNotSentTo($this->user, RegistrationConfirmedNotification::class);
+});
+
+test('RegisterToEvent does not dispatch notification when transaction fails', function () {
+    Notification::fake();
+
+    $draftEvent = Event::factory()->draft()->create([
+        'organization_id' => $this->org->id,
+    ]);
+
+    try {
+        $this->action->handle($this->user, $draftEvent);
+    } catch (RegistrationException $e) {
+        // Expected
+    }
+
+    Notification::assertNothingSent();
+});
+
+test('RegisterToEvent cleans up stored proof file when inner transaction fails on quota full (8.2e)', function () {
+    $paidEvent = Event::factory()->published()->paid(50000)->create([
+        'organization_id' => $this->org->id,
+        'quota' => 1,
+    ]);
+
+    // Pendaftar lain sudah mengambil kuota 1
+    $otherUser = User::factory()->umb()->create();
+    $otherReg = Registration::factory()->create(['event_id' => $paidEvent->id, 'user_id' => $otherUser->id]);
+    $otherReg->forceFill(['status' => RegistrationStatus::Confirmed->value])->save();
+
+    // User kita mengunggah bukti pada event yang kuotanya penuh
+    $proof = UploadedFile::fake()->image('bukti_telat.jpg', 500, 500)->size(500);
+
+    try {
+        $this->action->handle($this->user, $paidEvent, proof: $proof);
+        test()->fail('Should have thrown full exception');
+    } catch (RegistrationException $e) {
+        expect($e->getErrorCode())->toBe('FULL')
+            // File bukti bayar harus langsung dibersihkan dari disk privat (tidak meninggalkan file yatim)
+            ->and(Storage::disk('proofs')->allFiles())->toBeEmpty();
+    }
+});
+
+test('RegisterToEvent cleans up stored proof file when inner transaction fails on eligibility check (8.2e)', function () {
+    $umbOnlyPaidEvent = Event::factory()->published()->paid(50000)->create([
+        'organization_id' => $this->org->id,
+        'audience' => Audience::UmbOnly->value,
+    ]);
+
+    $externalUser = User::factory()->external()->create([
+        'email_verified_at' => now(),
+        'phone' => '089988776655',
+    ]);
+
+    $proof = UploadedFile::fake()->image('bukti_external.jpg', 500, 500)->size(500);
+
+    try {
+        $this->action->handle($externalUser, $umbOnlyPaidEvent, proof: $proof);
+        test()->fail('Should have thrown notEligible exception');
+    } catch (RegistrationException $e) {
+        expect($e->getErrorCode())->toBe('NOT_ELIGIBLE')
+            ->and(Storage::disk('proofs')->allFiles())->toBeEmpty();
+    }
 });

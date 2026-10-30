@@ -128,7 +128,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 8.2b | Eligibility + duplikat/daftar ulang | BR-07, 11 | Y | main | – |
 | [x] | 8.2c | Kuota setelah lock | BR-06 | Y | main | – |
 | [x] | 8.2d | Cabang berbayar/gratis + kode unik + log | BR-08, 09 | Y | main | – |
-| [ ] | 8.2e | Pembersihan file + notifikasi afterCommit | – | | | |
+| [x] | 8.2e | Pembersihan file + notifikasi afterCommit | – | Y | main | – |
 | [ ] | 8.2f | Test konkurensi kuota terakhir | I2 | | | |
 | [ ] | 8.3 | Halaman pendaftaran (nominal, rekening/QRIS, dropzone) | F-19 | | | |
 | [ ] | 8.4 | Halaman tiket (stepper, stempel, WA) | F-20 | | | |

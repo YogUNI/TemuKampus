@@ -8,6 +8,8 @@ use App\Exceptions\RegistrationException;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
+use App\Notifications\RegistrationConfirmedNotification;
+use App\Notifications\RegistrationSubmittedNotification;
 use App\Services\EligibilityChecker;
 use App\Services\ProofStorage;
 use App\Services\UniqueCodeGenerator;
@@ -164,6 +166,15 @@ class RegisterToEvent
                     actor: $user,
                     note: $isNew ? 'Pendaftaran baru' : 'Pendaftaran ulang setelah dibatalkan'
                 );
+
+                // 11. Setelah commit: dispatch notifikasi via DB::afterCommit (ARCH §7.4 #8, Step 8.2e & 8.8)
+                DB::afterCommit(function () use ($user, $lockedEvent, $registration, $status): void {
+                    if ($status === RegistrationStatus::PendingVerification) {
+                        $user->notify(new RegistrationSubmittedNotification($registration, $lockedEvent));
+                    } elseif ($status === RegistrationStatus::Confirmed) {
+                        $user->notify(new RegistrationConfirmedNotification($registration, $lockedEvent));
+                    }
+                });
 
                 return $registration;
             });
