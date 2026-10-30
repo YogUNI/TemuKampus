@@ -116,7 +116,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 7.6 | Share, OG, JSON-LD, ICS | F-18 | L | feat/lukman/7-6-share-og-ics | – |
 | [x] | 7.7 | Halaman organisasi (event & arsip) | F-09 | L | feat/lukman/7-7-organization-page | – |
 | [x] | 7.8 | Livewire `CatalogFilters` (S, setelah restu dosen) | – | L | feat/lukman/7-8-livewire-catalog-filters | – |
-| [ ] | 7.9 | Cek performa (≤ query target) | DB-Rules G | | | |
+| [x] | 7.9 | Cek performa (≤ query target) | DB-Rules G | L | feat/lukman/7-9-performance-query-checks | – |
 
 ## Fase 8 — Pendaftaran inti
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |
