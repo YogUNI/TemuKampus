@@ -152,10 +152,12 @@ class RegistrationException extends RuntimeException
 
     public static function full(): self
     {
+        $actionUrl = Route::has('events.index') ? route('events.index') : url('/acara');
+
         return new self(
             'Kuota sudah penuh. Lihat event lain yang cocok untukmu.',
             'FULL',
-            actionUrl: route('events.index'),
+            actionUrl: $actionUrl,
             actionLabel: 'Lihat event lain'
         );
     }

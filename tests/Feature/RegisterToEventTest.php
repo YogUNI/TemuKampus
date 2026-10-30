@@ -334,3 +334,136 @@ test('RegisterToEvent allows re-registration on same row when previous status is
         ->and($lastLog->to_status)->toBe(RegistrationStatus::Confirmed->value)
         ->and($lastLog->note)->toContain('Pendaftaran ulang');
 });
+
+// --- SUB-STEP 8.2c TESTS: KUOTA SETELAH LOCK (BR-06) ---
+
+test('RegisterToEvent rejects registration when event quota is full with 2 active registrations (BR-06)', function () {
+    // Event kuota 2
+    $event = Event::factory()->published()->create([
+        'organization_id' => $this->org->id,
+        'quota' => 2,
+    ]);
+
+    // Pendaftar 1: Confirmed (aktif)
+    $user1 = User::factory()->umb()->create();
+    $reg1 = Registration::factory()->create(['event_id' => $event->id, 'user_id' => $user1->id]);
+    $reg1->forceFill(['status' => RegistrationStatus::Confirmed->value])->save();
+
+    // Pendaftar 2: PendingVerification (aktif)
+    $user2 = User::factory()->umb()->create();
+    $reg2 = Registration::factory()->create(['event_id' => $event->id, 'user_id' => $user2->id]);
+    $reg2->forceFill(['status' => RegistrationStatus::PendingVerification->value])->save();
+
+    // Pendaftar 3 (user kita): mencoba mendaftar saat kuota 2 sudah penuh (2 aktif >= 2)
+    expect(fn () => $this->action->handle($this->user, $event))
+        ->toThrow(RegistrationException::class, 'Kuota sudah penuh. Lihat event lain yang cocok untukmu.');
+});
+
+test('RegisterToEvent allows registration when quota is 2 with 1 pending and 1 cancelled (BR-06)', function () {
+    // Event kuota 2
+    $event = Event::factory()->published()->create([
+        'organization_id' => $this->org->id,
+        'quota' => 2,
+    ]);
+
+    // Pendaftar 1: PendingVerification (aktif)
+    $user1 = User::factory()->umb()->create();
+    $reg1 = Registration::factory()->create(['event_id' => $event->id, 'user_id' => $user1->id]);
+    $reg1->forceFill(['status' => RegistrationStatus::PendingVerification->value])->save();
+
+    // Pendaftar 2: Cancelled (tidak aktif, kuota dilepas)
+    $user2 = User::factory()->umb()->create();
+    $reg2 = Registration::factory()->create(['event_id' => $event->id, 'user_id' => $user2->id]);
+    $reg2->forceFill(['status' => RegistrationStatus::Cancelled->value, 'cancelled_at' => now()])->save();
+
+    // Pendaftar 3 (user kita): mencoba mendaftar (1 aktif < 2) -> diterima!
+    $reg3 = $this->action->handle($this->user, $event);
+
+    expect($reg3)->toBeInstanceOf(Registration::class)
+        ->and($reg3->status)->toBe(RegistrationStatus::Confirmed);
+});
+
+test('RegisterToEvent allows registration when event quota is null (unlimited) (BR-06)', function () {
+    // Event kuota null (tidak terbatas)
+    $event = Event::factory()->published()->create([
+        'organization_id' => $this->org->id,
+        'quota' => null,
+    ]);
+
+    // 5 pendaftar aktif sebelumnya
+    for ($i = 0; $i < 5; $i++) {
+        $u = User::factory()->umb()->create();
+        $r = Registration::factory()->create(['event_id' => $event->id, 'user_id' => $u->id]);
+        $r->forceFill(['status' => RegistrationStatus::Confirmed->value])->save();
+    }
+
+    // Pendaftar ke-6 tetap diterima karena kuota null
+    $reg = $this->action->handle($this->user, $event);
+
+    expect($reg)->toBeInstanceOf(Registration::class)
+        ->and($reg->status)->toBe(RegistrationStatus::Confirmed);
+});
+
+test('RegisterToEvent counts needs_revision as active toward quota (BR-06)', function () {
+    $event = Event::factory()->published()->create([
+        'organization_id' => $this->org->id,
+        'quota' => 2,
+    ]);
+
+    // 1 Confirmed + 1 NeedsRevision -> total 2 aktif
+    $user1 = User::factory()->umb()->create();
+    $reg1 = Registration::factory()->create(['event_id' => $event->id, 'user_id' => $user1->id]);
+    $reg1->forceFill(['status' => RegistrationStatus::Confirmed->value])->save();
+
+    $user2 = User::factory()->umb()->create();
+    $reg2 = Registration::factory()->create(['event_id' => $event->id, 'user_id' => $user2->id]);
+    $reg2->forceFill(['status' => RegistrationStatus::NeedsRevision->value])->save();
+
+    expect(fn () => $this->action->handle($this->user, $event))
+        ->toThrow(RegistrationException::class, 'Kuota sudah penuh');
+});
+
+test('RegisterToEvent does not count rejected registrations toward quota (BR-06)', function () {
+    $event = Event::factory()->published()->create([
+        'organization_id' => $this->org->id,
+        'quota' => 2,
+    ]);
+
+    // 1 Confirmed + 1 Rejected -> hanya 1 aktif
+    $user1 = User::factory()->umb()->create();
+    $reg1 = Registration::factory()->create(['event_id' => $event->id, 'user_id' => $user1->id]);
+    $reg1->forceFill(['status' => RegistrationStatus::Confirmed->value])->save();
+
+    $user2 = User::factory()->umb()->create();
+    $reg2 = Registration::factory()->create(['event_id' => $event->id, 'user_id' => $user2->id]);
+    $reg2->forceFill(['status' => RegistrationStatus::Rejected->value])->save();
+
+    // User kita berhasil mendaftar karena slot ke-2 masih tersedia
+    $reg3 = $this->action->handle($this->user, $event);
+
+    expect($reg3)->toBeInstanceOf(Registration::class)
+        ->and($reg3->status)->toBe(RegistrationStatus::Confirmed);
+});
+
+test('RegisterToEvent rejects re-registration if quota became full while user was cancelled (BR-06, BR-11)', function () {
+    $event = Event::factory()->published()->create([
+        'organization_id' => $this->org->id,
+        'quota' => 1,
+    ]);
+
+    // User kita pernah daftar lalu dibatalkan
+    $cancelledReg = Registration::factory()->create([
+        'event_id' => $event->id,
+        'user_id' => $this->user->id,
+    ]);
+    $cancelledReg->forceFill(['status' => RegistrationStatus::Cancelled->value, 'cancelled_at' => now()])->save();
+
+    // User lain mendaftar dan mengambil 1 slot kuota yang tersisa
+    $otherUser = User::factory()->umb()->create();
+    $otherReg = Registration::factory()->create(['event_id' => $event->id, 'user_id' => $otherUser->id]);
+    $otherReg->forceFill(['status' => RegistrationStatus::Confirmed->value])->save();
+
+    // User kita mencoba daftar ulang saat kuota sudah habis terisi orang lain -> ditolak penuh
+    expect(fn () => $this->action->handle($this->user, $event))
+        ->toThrow(RegistrationException::class, 'Kuota sudah penuh');
+});
