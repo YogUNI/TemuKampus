@@ -227,15 +227,15 @@ class Event extends Model
     }
 
     /**
-     * Pencarian sederhana pada judul dan ringkasan.
-     */
-    /**
+     * Pencarian pada judul, ringkasan, dan nama organisasi penyelenggara (F-16).
+     * Maksimal 80 karakter, karakter % dan _ di-escape secara aman.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function search(Builder $query, string $term): void
     {
-        $term = trim($term);
+        $term = mb_substr(trim($term), 0, 80);
 
         if ($term === '') {
             return;
@@ -245,8 +245,201 @@ class Event extends Model
 
         $query->where(function (Builder $query) use ($like): void {
             $query->where('title', 'like', $like)
-                ->orWhere('summary', 'like', $like);
+                ->orWhere('summary', 'like', $like)
+                ->orWhereHas('organization', fn (Builder $q) => $q->where('name', 'like', $like));
         });
+    }
+
+    /**
+     * Filter hanya acara gratis (F-16, Arch §4.2).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function freeOnly(Builder $query): void
+    {
+        $query->where('is_paid', false);
+    }
+
+    /**
+     * Filter hanya acara berbayar (F-16).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function paidOnly(Builder $query): void
+    {
+        $query->where('is_paid', true);
+    }
+
+    /**
+     * Filter acara yang memiliki poin SKP (F-15, F-16).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withSkp(Builder $query): void
+    {
+        $query->whereNotNull('skp_points')->where('skp_points', '>', 0);
+    }
+
+    /**
+     * Filter acara berdasarkan kategori (ID, slug, atau model Category) (F-16).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inCategory(Builder $query, Category|int|string $category): void
+    {
+        if ($category instanceof Category) {
+            $query->where('category_id', $category->id);
+
+            return;
+        }
+
+        if (is_int($category) || ctype_digit((string) $category)) {
+            $query->where('category_id', (int) $category);
+
+            return;
+        }
+
+        $query->whereHas('category', fn (Builder $q) => $q->where('slug', (string) $category));
+    }
+
+    /**
+     * Filter acara berdasarkan format penyelenggaraan (offline, online, hybrid) (F-16).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function format(Builder $query, EventFormat|string $format): void
+    {
+        if ($format instanceof EventFormat) {
+            $query->where('format', $format->value);
+
+            return;
+        }
+
+        $enum = EventFormat::tryFrom($format);
+        $val = $enum ? $enum->value : $format;
+
+        $query->where('format', $val);
+    }
+
+    /**
+     * Filter acara berdasarkan organisasi penyelenggara (ID, slug, atau model Organization) (F-16).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofOrganization(Builder $query, Organization|int|string $organization): void
+    {
+        if ($organization instanceof Organization) {
+            $query->where('organization_id', $organization->id);
+
+            return;
+        }
+
+        if (is_int($organization) || ctype_digit((string) $organization)) {
+            $query->where('organization_id', (int) $organization);
+
+            return;
+        }
+
+        $query->whereHas('organization', fn (Builder $q) => $q->where('slug', (string) $organization));
+    }
+
+    /**
+     * Filter acara berdasarkan periode waktu ('hari-ini', 'pekan-ini', 'bulan-ini', 'rentang') (F-16).
+     *
+     * Event berlangsung yang beririsan dengan rentang waktu diikutsertakan:
+     * start_at <= window_end AND (end_at IS NULL OR end_at >= window_start).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function period(Builder $query, string $period, ?string $from = null, ?string $to = null): void
+    {
+        $tz = 'Asia/Jakarta';
+        $now = now($tz);
+
+        [$start, $end] = match ($period) {
+            'hari-ini' => [$now->copy()->startOfDay(), $now->copy()->endOfDay()],
+            'pekan-ini' => [$now->copy()->startOfWeek(), $now->copy()->endOfWeek()],
+            'bulan-ini' => [$now->copy()->startOfMonth(), $now->copy()->endOfMonth()],
+            'rentang' => [
+                $from ? Carbon::parse($from, $tz)->startOfDay() : null,
+                $to ? Carbon::parse($to, $tz)->endOfDay() : null,
+            ],
+            default => [null, null],
+        };
+
+        if ($start !== null && $end !== null) {
+            $query->where(function (Builder $q) use ($start, $end): void {
+                $q->where('start_at', '<=', $end)
+                    ->where(function (Builder $sub) use ($start): void {
+                        $sub->whereNull('end_at')
+                            ->orWhere('end_at', '>=', $start);
+                    });
+            });
+        } elseif ($start !== null) {
+            $query->where(function (Builder $q) use ($start): void {
+                $q->whereNull('end_at')
+                    ->orWhere('end_at', '>=', $start);
+            });
+        } elseif ($end !== null) {
+            $query->where('start_at', '<=', $end);
+        }
+    }
+
+    /**
+     * Filter acara yang sedang atau akan berlangsung (end_at >= now atau start_at >= now) (F-15, F-16).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function activeOrUpcoming(Builder $query): void
+    {
+        $query->where(function (Builder $q): void {
+            $q->where('end_at', '>=', now())
+                ->orWhere(function (Builder $sub): void {
+                    $sub->whereNull('end_at')
+                        ->where('start_at', '>=', now());
+                });
+        });
+    }
+
+    /**
+     * Filter acara yang sudah selesai (arsip) (end_at < now) (F-16).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function archived(Builder $query): void
+    {
+        $query->whereNotNull('end_at')->where('end_at', '<', now());
+    }
+
+    /**
+     * Urutkan acara berdasarkan waktu mulai terdekat (start_at ascending) (F-16).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function orderByClosest(Builder $query): void
+    {
+        $query->orderBy('start_at', 'asc');
+    }
+
+    /**
+     * Urutkan acara berdasarkan publikasi terbaru (published_at descending) (F-16).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function orderByNewest(Builder $query): void
+    {
+        $query->orderByDesc('published_at');
     }
 
     /**
