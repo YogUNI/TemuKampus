@@ -13,8 +13,10 @@ use App\Models\Organization;
 use App\Models\User;
 use App\Services\RegistrationGate;
 use App\Support\EligibilitySummary;
+use App\Support\IcsBuilder;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -267,6 +269,21 @@ class EventController
             'posterUrl' => $event->poster_path
                 ? Storage::disk('public')->url($event->poster_path)
                 : null,
+        ]);
+    }
+
+    /**
+     * Unduh berkas kalender iCalendar (.ics) untuk acara (F-18).
+     */
+    public function calendar(Request $request, Event $event): Response
+    {
+        $this->ensureVisible($event, $request->user());
+
+        $ics = IcsBuilder::fromEvent($event);
+
+        return response($ics, 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.$event->slug.'.ics"',
         ]);
     }
 
