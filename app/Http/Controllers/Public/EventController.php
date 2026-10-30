@@ -2,19 +2,17 @@
 
 namespace App\Http\Controllers\Public;
 
-use App\Enums\AccountType;
 use App\Enums\EventFormat;
 use App\Enums\EventStatus;
-use App\Enums\OrganizationStatus;
 use App\Enums\Role;
-use App\Models\Category;
 use App\Models\Event;
-use App\Models\Organization;
 use App\Models\User;
 use App\Services\RegistrationGate;
 use App\Support\EligibilitySummary;
+use App\Support\IcsBuilder;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -23,217 +21,34 @@ use Illuminate\Support\Facades\Storage;
 class EventController
 {
     /**
-     * Katalog acara kampus dengan pencarian dan filter (F-16).
+     * Katalog acara kampus dengan pencarian dan filter (F-16, Livewire 7.8).
      */
     public function index(Request $request): View
     {
-        $user = $request->user();
+        $page = (int) $request->query('page', 1);
 
-        // Ambil opsi kategori dan organisasi untuk form filter sekaligus dipakai resolusi nama chip
-        $categories = Category::query()->orderBy('name')->get(['id', 'name', 'slug']);
-        $organizations = Organization::query()
-            ->where('status', OrganizationStatus::Active)
-            ->orderBy('name')
-            ->get(['id', 'name', 'slug']);
-
-        $query = Event::query()
-            ->with(['organization', 'category'])
-            ->withCount(['registrations as registrations_count' => fn ($q) => $q->active()])
-            ->visible();
-
-        $activeFilters = [];
-
-        // 1. Pencarian teks (q): teks >= 2 karakter, dipotong 80 karakter (F-16)
+        $hasActiveFilter = false;
         $q = trim((string) $request->query('q', ''));
         if (mb_strlen($q) >= 2) {
-            $query->search($q);
-            $activeFilters[] = [
-                'key' => 'q',
-                'label' => 'Kata kunci: '.$q,
-                'simple_label' => 'pencarian '.$q,
-                'remove_url' => $request->fullUrlWithoutQuery(['q', 'page']),
-            ];
+            $hasActiveFilter = true;
         }
 
-        // 2. Kategori (kategori: slug)
-        $categorySlug = $request->query('kategori');
-        if (is_string($categorySlug) && $categorySlug !== '') {
-            $selectedCategory = $categories->firstWhere('slug', $categorySlug);
-            $query->inCategory($categorySlug);
-            $catName = $selectedCategory instanceof Category ? $selectedCategory->name : $categorySlug;
-            $activeFilters[] = [
-                'key' => 'kategori',
-                'label' => 'Kategori: '.$catName,
-                'simple_label' => 'kategori '.$catName,
-                'remove_url' => $request->fullUrlWithoutQuery(['kategori', 'page']),
-            ];
-        }
-
-        // 3. Waktu (waktu: hari-ini, pekan-ini, bulan-ini, rentang + dari & sampai)
-        $waktu = $request->query('waktu');
-        if (is_string($waktu) && in_array($waktu, ['hari-ini', 'pekan-ini', 'bulan-ini', 'rentang'], true)) {
-            $from = null;
-            $to = null;
-            $periodValid = true;
-
-            if ($waktu === 'rentang') {
-                $rawFrom = $request->query('dari');
-                $rawTo = $request->query('sampai');
-                $isValidDate = fn ($d): bool => is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) === 1;
-
-                $from = $isValidDate($rawFrom) ? (string) $rawFrom : null;
-                $to = $isValidDate($rawTo) ? (string) $rawTo : null;
-
-                if ($from === null && $to === null) {
-                    $periodValid = false;
-                }
-            }
-
-            if ($periodValid) {
-                $query->period($waktu, $from, $to);
-                $waktuLabel = match ($waktu) {
-                    'hari-ini' => 'Hari ini',
-                    'pekan-ini' => 'Minggu ini',
-                    'bulan-ini' => 'Bulan ini',
-                    'rentang' => ($from && $to) ? "{$from} s.d. {$to}" : ($from ? "Mulai {$from}" : "Sampai {$to}"),
-                };
-
-                $activeFilters[] = [
-                    'key' => 'waktu',
-                    'label' => 'Waktu: '.$waktuLabel,
-                    'simple_label' => 'waktu '.$waktuLabel,
-                    'remove_url' => $request->fullUrlWithoutQuery(['waktu', 'dari', 'sampai', 'page']),
-                ];
+        foreach (['kategori', 'waktu', 'harga', 'skp', 'format', 'org', 'cocok', 'arsip'] as $param) {
+            $val = $request->query($param);
+            if (is_string($val) && $val !== '') {
+                $hasActiveFilter = true;
+                break;
             }
         }
 
-        // 4. Harga (harga: gratis / berbayar)
-        $harga = $request->query('harga');
-        if ($harga === 'gratis') {
-            $query->freeOnly();
-            $activeFilters[] = [
-                'key' => 'harga',
-                'label' => 'Harga: Gratis',
-                'simple_label' => 'harga gratis',
-                'remove_url' => $request->fullUrlWithoutQuery(['harga', 'page']),
-            ];
-        } elseif ($harga === 'berbayar') {
-            $query->paidOnly();
-            $activeFilters[] = [
-                'key' => 'harga',
-                'label' => 'Harga: Berbayar',
-                'simple_label' => 'harga berbayar',
-                'remove_url' => $request->fullUrlWithoutQuery(['harga', 'page']),
-            ];
+        if ($request->query('urut') === 'terbaru') {
+            $hasActiveFilter = true;
         }
 
-        // 5. SKP (skp: 1 -> skp_points IS NOT NULL (> 0))
-        $skp = $request->query('skp');
-        if ($skp === '1') {
-            $query->withSkp();
-            $activeFilters[] = [
-                'key' => 'skp',
-                'label' => 'Ber-SKP',
-                'simple_label' => 'ber-SKP',
-                'remove_url' => $request->fullUrlWithoutQuery(['skp', 'page']),
-            ];
-        }
-
-        // 6. Format (format: offline, online, hybrid)
-        $format = $request->query('format');
-        if (is_string($format) && in_array($format, ['offline', 'online', 'hybrid'], true)) {
-            $query->format($format);
-            $activeFilters[] = [
-                'key' => 'format',
-                'label' => 'Format: '.ucfirst($format),
-                'simple_label' => 'format '.$format,
-                'remove_url' => $request->fullUrlWithoutQuery(['format', 'page']),
-            ];
-        }
-
-        // 7. Organisasi (org: slug)
-        $orgSlug = $request->query('org');
-        if (is_string($orgSlug) && $orgSlug !== '') {
-            $selectedOrg = $organizations->firstWhere('slug', $orgSlug);
-            $query->ofOrganization($orgSlug);
-            $orgName = $selectedOrg instanceof Organization ? $selectedOrg->name : $orgSlug;
-            $activeFilters[] = [
-                'key' => 'org',
-                'label' => 'Penyelenggara: '.$orgName,
-                'simple_label' => 'penyelenggara '.$orgName,
-                'remove_url' => $request->fullUrlWithoutQuery(['org', 'page']),
-            ];
-        }
-
-        // 8. Cocok untuk saya (cocok: 1) -> hanya login + akun UMB (F-16)
-        $cocok = $request->query('cocok');
-        if ($cocok === '1' && $user !== null && $user->account_type === AccountType::Umb) {
-            $query->eligibleFor($user);
-            $activeFilters[] = [
-                'key' => 'cocok',
-                'label' => 'Cocok untuk saya',
-                'simple_label' => 'cocok untuk saya',
-                'remove_url' => $request->fullUrlWithoutQuery(['cocok', 'page']),
-            ];
-        }
-
-        // 9. Arsip (arsip: 1) -> termasuk event yang sudah lewat (default: tidak)
-        $arsip = $request->query('arsip');
-        if ($arsip === '1') {
-            $activeFilters[] = [
-                'key' => 'arsip',
-                'label' => 'Termasuk arsip',
-                'simple_label' => 'arsip',
-                'remove_url' => $request->fullUrlWithoutQuery(['arsip', 'page']),
-            ];
-        } else {
-            $query->activeOrUpcoming();
-        }
-
-        // 10. Pengurutan (urut: terdekat (default) / terbaru)
-        $urut = $request->query('urut');
-        if ($urut === 'terbaru') {
-            $query->availableFirst()->orderByNewest();
-            $activeFilters[] = [
-                'key' => 'urut',
-                'label' => 'Urutan: Terbaru',
-                'simple_label' => 'urutan terbaru',
-                'remove_url' => $request->fullUrlWithoutQuery(['urut', 'page']),
-            ];
-        } else {
-            $query->availableFirst()->orderByClosest();
-        }
-
-        // 11. Pagination 12 per halaman (F-16)
-        $events = $query->paginate(12)->withQueryString();
-
-        // 12. Meta robots noindex untuk kombinasi filter atau halaman selain pertama
-        $page = (int) $request->query('page', 1);
-        $noIndex = $activeFilters !== [] || $page > 1;
-
-        $lastFilter = ! empty($activeFilters) ? end($activeFilters) : null;
+        $noIndex = $hasActiveFilter || $page > 1;
 
         return view('events.index', [
-            'events' => $events,
-            'categories' => $categories,
-            'organizations' => $organizations,
-            'activeFilters' => $activeFilters,
-            'lastFilter' => $lastFilter,
             'noIndex' => $noIndex,
-            'filters' => [
-                'q' => $q,
-                'kategori' => $categorySlug,
-                'waktu' => $waktu,
-                'dari' => $request->query('dari'),
-                'sampai' => $request->query('sampai'),
-                'harga' => $harga,
-                'skp' => $skp,
-                'format' => $format,
-                'org' => $orgSlug,
-                'cocok' => $cocok,
-                'arsip' => $arsip,
-                'urut' => $urut ?: 'terdekat',
-            ],
         ]);
     }
 
@@ -267,6 +82,21 @@ class EventController
             'posterUrl' => $event->poster_path
                 ? Storage::disk('public')->url($event->poster_path)
                 : null,
+        ]);
+    }
+
+    /**
+     * Unduh berkas kalender iCalendar (.ics) untuk acara (F-18).
+     */
+    public function calendar(Request $request, Event $event): Response
+    {
+        $this->ensureVisible($event, $request->user());
+
+        $ics = IcsBuilder::fromEvent($event);
+
+        return response($ics, 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.$event->slug.'.ics"',
         ]);
     }
 

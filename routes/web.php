@@ -29,6 +29,7 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/acara', [EventController::class, 'index'])->name('events.index');
 
 Route::get('/e/{event:slug}', [EventController::class, 'show'])->name('events.show');
+Route::get('/e/{event:slug}/kalender.ics', [EventController::class, 'calendar'])->name('events.calendar');
 
 Route::get('/o/{organization:slug}', [PublicOrganizationController::class, 'show'])->name('organizations.show');
 

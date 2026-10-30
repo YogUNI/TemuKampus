@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Organization;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class OrganizationController extends Controller
 {
@@ -28,15 +29,11 @@ class OrganizationController extends Controller
 
         $upcomingEvents = $organization->events()
             ->visible()
-            ->where(function ($query) use ($now): void {
-                $query->where('end_at', '>=', $now)
-                    ->orWhere(function ($sub) use ($now): void {
-                        $sub->whereNull('end_at')->where('start_at', '>=', $now);
-                    });
-            })
+            ->activeOrUpcoming()
             ->with(['organization', 'category'])
             ->withCount(['registrations as registrations_count' => fn ($query) => $query->active()])
-            ->orderBy('start_at')
+            ->availableFirst()
+            ->orderByClosest()
             ->get();
 
         $pastEvents = $organization->events()
@@ -52,10 +49,40 @@ class OrganizationController extends Controller
             ->orderByDesc('start_at')
             ->get();
 
+        $logoUrl = $organization->logo_path
+            ? Storage::disk('public')->url($organization->logo_path)
+            : null;
+
         return view('organizations.show', [
             'organization' => $organization,
             'upcomingEvents' => $upcomingEvents,
             'pastEvents' => $pastEvents,
+            'logoUrl' => $logoUrl,
+            'jsonLd' => $this->jsonLd($organization, $logoUrl),
+        ]);
+    }
+
+    /**
+     * Data terstruktur Schema.org/Organization untuk mesin pencari (F-09).
+     *
+     * @return array<string, mixed>
+     */
+    private function jsonLd(Organization $organization, ?string $logoUrl): array
+    {
+        $sameAs = [];
+        if ($organization->instagram) {
+            $sameAs[] = 'https://instagram.com/'.$organization->instagram;
+        }
+
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            'name' => $organization->name,
+            'description' => $organization->description,
+            'url' => route('organizations.show', $organization),
+            'logo' => $logoUrl,
+            'email' => $organization->contact_email,
+            'sameAs' => $sameAs !== [] ? $sameAs : null,
         ]);
     }
 }

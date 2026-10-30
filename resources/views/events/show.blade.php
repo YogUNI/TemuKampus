@@ -5,13 +5,17 @@
 @section('og-title', $event->title)
 
 @push('head')
-    <meta property="og:url" content="{{ route('events.show', $event->slug) }}">
+    <link rel="canonical" href="{{ url('/e/'.$event->slug) }}">
+    <meta property="og:url" content="{{ url('/e/'.$event->slug) }}">
     @if ($posterUrl)
         <meta property="og:image" content="{{ $posterUrl }}">
         <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:image" content="{{ $posterUrl }}">
     @else
         <meta name="twitter:card" content="summary">
     @endif
+    <meta name="twitter:title" content="{{ $event->title }}">
+    <meta name="twitter:description" content="{{ $event->summary ?: 'Detail acara kampus Universitas Mercu Buana.' }}">
     <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endpush
 
@@ -34,9 +38,60 @@
         $quotaText = $remaining === null
             ? 'Tanpa batas'
             : ($remaining === 0 ? 'Penuh' : 'Sisa '.$remaining.' dari '.$event->quota);
+
+        $shareDate = $start ? $start->translatedFormat('j M Y') : 'Segera';
+        $shareText = "{$event->title} — {$shareDate}\nDaftar di: ".url('/e/'.$event->slug);
+        $waShareUrl = 'https://wa.me/?text='.rawurlencode($shareText);
+        $canonicalUrl = url('/e/'.$event->slug);
     @endphp
 
-    <div class="mx-auto w-full max-w-[1200px] px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-16">
+    <div
+        x-data="{
+            copied: false,
+            copyUrl() {
+                const url = '{{ $canonicalUrl }}';
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(url).then(() => this.onCopied());
+                } else {
+                    const input = document.createElement('textarea');
+                    input.value = url;
+                    input.style.position = 'fixed';
+                    input.style.opacity = '0';
+                    document.body.appendChild(input);
+                    input.focus();
+                    input.select();
+                    try {
+                        document.execCommand('copy');
+                        this.onCopied();
+                    } catch (e) {}
+                    document.body.removeChild(input);
+                }
+            },
+            onCopied() {
+                this.copied = true;
+                setTimeout(() => this.copied = false, 3000);
+            }
+        }"
+        class="mx-auto w-full max-w-[1200px] px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-16"
+    >
+
+        {{-- Toast Link Disalin --}}
+        <div
+            x-show="copied"
+            x-cloak
+            x-transition:enter="transition ease-snap duration-200"
+            x-transition:enter-start="translate-y-3 opacity-0"
+            x-transition:enter-end="translate-y-0 opacity-100"
+            x-transition:leave="transition ease-snap duration-150"
+            x-transition:leave-start="translate-y-0 opacity-100"
+            x-transition:leave-end="translate-y-3 opacity-0"
+            class="fixed bottom-20 right-4 z-50 flex items-center gap-2 rounded-control border-[1.5px] border-mint-500 bg-mint-100 px-4 py-2.5 text-xs font-semibold text-mint-700 shadow-float"
+            role="status"
+            aria-live="polite"
+        >
+            <x-icon name="check" :size="16" />
+            <span>Link disalin</span>
+        </div>
 
         {{-- Banner status untuk pengelola/superadmin dan acara yang dibatalkan --}}
         @if ($event->hidden_at !== null)
@@ -254,6 +309,38 @@
                     </section>
                 @endif
 
+                {{-- Bagikan & Simpan ke Kalender (F-18) --}}
+                <section class="mt-8 rounded-card border-[1.5px] border-ink-200 bg-surface p-4 sm:p-5" aria-labelledby="judul-bagikan">
+                    <h2 id="judul-bagikan" class="text-xs font-semibold uppercase tracking-wider text-ink-500">Bagikan acara</h2>
+                    <div class="mt-3 flex flex-wrap items-center gap-2.5">
+                        <a
+                            href="{{ $waShareUrl }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex min-h-11 items-center gap-2 rounded-control border-[1.5px] border-ink-900 bg-paper px-3.5 py-2 text-xs font-medium text-ink-900 shadow-sticker transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                        >
+                            <x-icon name="message-circle" :size="16" /> Bagikan ke WhatsApp
+                        </a>
+
+                        <button
+                            type="button"
+                            x-on:click="copyUrl()"
+                            class="inline-flex min-h-11 items-center gap-2 rounded-control border-[1.5px] border-ink-900 bg-paper px-3.5 py-2 text-xs font-medium text-ink-900 shadow-sticker transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                        >
+                            <x-icon x-show="!copied" name="copy" :size="16" />
+                            <x-icon x-show="copied" x-cloak name="check" :size="16" class="text-mint-600" />
+                            <span x-text="copied ? 'Link disalin!' : 'Salin link'">Salin link</span>
+                        </button>
+
+                        <a
+                            href="{{ route('events.calendar', $event->slug) }}"
+                            class="inline-flex min-h-11 items-center gap-2 rounded-control border-[1.5px] border-ink-200 bg-surface px-3.5 py-2 text-xs font-medium text-ink-700 transition-colors hover:border-ink-900 hover:text-ink-900"
+                        >
+                            <x-icon name="calendar" :size="16" /> Simpan ke kalender (.ics)
+                        </a>
+                    </div>
+                </section>
+
                 @if ($managesEvent)
                     <div class="mt-10 flex flex-wrap gap-2 border-t border-ink-200 pt-6">
                         <x-button href="{{ url('/panitia/acara/'.$event->id.'/ubah') }}" variant="secondary" size="sm">
@@ -435,6 +522,42 @@
                             <x-icon name="clock" :size="14" /> Acara selesai
                         </p>
                     @endif
+
+                    {{-- Bagikan & Kalender Cepat (F-18) --}}
+                    <div class="mt-4 border-t border-ink-100 pt-3">
+                        <p class="text-xs font-medium text-ink-500">Bagikan acara</p>
+                        <div class="mt-2 flex items-center gap-2">
+                            <a
+                                href="{{ $waShareUrl }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-control border-[1.5px] border-ink-200 bg-paper px-2.5 py-1.5 text-xs font-medium text-ink-800 transition-colors hover:border-ink-900 hover:text-ink-900"
+                                title="Bagikan ke WhatsApp"
+                            >
+                                <x-icon name="message-circle" :size="15" /> WhatsApp
+                            </a>
+
+                            <button
+                                type="button"
+                                x-on:click="copyUrl()"
+                                class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-control border-[1.5px] border-ink-200 bg-paper px-2.5 py-1.5 text-xs font-medium text-ink-800 transition-colors hover:border-ink-900 hover:text-ink-900"
+                                title="Salin tautan acara"
+                            >
+                                <x-icon x-show="!copied" name="copy" :size="15" />
+                                <x-icon x-show="copied" x-cloak name="check" :size="15" class="text-mint-600" />
+                                <span x-text="copied ? 'Tersalin' : 'Salin'">Salin</span>
+                            </button>
+
+                            <a
+                                href="{{ route('events.calendar', $event->slug) }}"
+                                class="inline-flex min-h-11 items-center justify-center rounded-control border-[1.5px] border-ink-200 bg-paper px-2.5 py-1.5 text-xs font-medium text-ink-800 transition-colors hover:border-ink-900 hover:text-ink-900"
+                                title="Unduh berkas kalender .ics"
+                            >
+                                <x-icon name="calendar" :size="15" />
+                                <span class="sr-only">Kalender (.ics)</span>
+                            </a>
+                        </div>
+                    </div>
 
                     <p class="mt-4 border-t border-ink-100 pt-3 text-xs leading-relaxed text-ink-500">
                         Data yang kamu isi hanya dipakai panitia untuk keperluan acara ini.

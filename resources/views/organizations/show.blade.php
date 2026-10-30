@@ -2,6 +2,24 @@
 
 @section('title', $organization->name)
 @section('description', $organization->description ?? 'Profil dan daftar acara kampus oleh ' . $organization->name . ' di TemuKampus.')
+@section('og-title', $organization->name)
+
+@push('head')
+    <link rel="canonical" href="{{ route('organizations.show', $organization) }}">
+    <meta property="og:url" content="{{ route('organizations.show', $organization) }}">
+    @if ($logoUrl)
+        <meta property="og:image" content="{{ $logoUrl }}">
+        <meta name="twitter:card" content="summary">
+        <meta name="twitter:image" content="{{ $logoUrl }}">
+    @else
+        <meta name="twitter:card" content="summary">
+    @endif
+    <meta name="twitter:title" content="{{ $organization->name }}">
+    <meta name="twitter:description" content="{{ $organization->description ?: 'Profil dan daftar acara kampus oleh ' . $organization->name . ' di TemuKampus.' }}">
+    @if (!empty($jsonLd))
+        <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @endif
+@endpush
 
 @section('content')
 <div class="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8">
@@ -21,9 +39,9 @@
 
             {{-- Logo / Inisial --}}
             <div class="shrink-0">
-                @if ($organization->logo_path)
+                @if ($logoUrl)
                     <img
-                        src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($organization->logo_path) }}"
+                        src="{{ $logoUrl }}"
                         alt="Logo {{ $organization->name }}"
                         class="h-24 w-24 rounded-card border-[1.5px] border-ink-200 object-cover bg-surface shadow-xs sm:h-28 sm:w-28"
                     >
@@ -107,16 +125,37 @@
     </div>
 
     {{-- Tab Acara: Mendatang & Arsip --}}
-    <div x-data="{ tab: 'upcoming' }" class="mt-10">
+    <div
+        x-data="{
+            tab: '{{ in_array(request('tab'), ['arsip', 'past'], true) ? 'past' : 'upcoming' }}',
+            setTab(newTab) {
+                this.tab = newTab;
+                if (window.history && window.history.replaceState) {
+                    const url = new URL(window.location);
+                    if (newTab === 'past') {
+                        url.searchParams.set('tab', 'arsip');
+                    } else {
+                        url.searchParams.delete('tab');
+                    }
+                    window.history.replaceState({}, '', url);
+                }
+            }
+        }"
+        class="mt-10"
+    >
         <div class="border-b border-ink-200">
-            <nav class="-mb-px flex gap-6" aria-label="Kategori Acara">
+            <nav class="-mb-px flex gap-6" aria-label="Kategori Acara" role="tablist">
                 <button
                     type="button"
-                    x-on:click="tab = 'upcoming'"
+                    role="tab"
+                    id="tab-upcoming-btn"
+                    aria-controls="tab-upcoming-panel"
+                    x-bind:aria-selected="tab === 'upcoming'"
+                    x-on:click="setTab('upcoming')"
                     x-bind:class="tab === 'upcoming'
                         ? 'border-cobalt-500 text-cobalt-600 font-semibold'
                         : 'border-transparent text-ink-500 hover:border-ink-300 hover:text-ink-700 font-medium'"
-                    class="inline-flex items-center gap-2 border-b-2 py-3 text-base transition-colors"
+                    class="inline-flex items-center gap-2 border-b-2 py-3 text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500"
                 >
                     <span>Acara Mendatang</span>
                     <span
@@ -129,11 +168,15 @@
 
                 <button
                     type="button"
-                    x-on:click="tab = 'past'"
+                    role="tab"
+                    id="tab-past-btn"
+                    aria-controls="tab-past-panel"
+                    x-bind:aria-selected="tab === 'past'"
+                    x-on:click="setTab('past')"
                     x-bind:class="tab === 'past'
                         ? 'border-cobalt-500 text-cobalt-600 font-semibold'
                         : 'border-transparent text-ink-500 hover:border-ink-300 hover:text-ink-700 font-medium'"
-                    class="inline-flex items-center gap-2 border-b-2 py-3 text-base transition-colors"
+                    class="inline-flex items-center gap-2 border-b-2 py-3 text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500"
                 >
                     <span>Arsip Acara</span>
                     <span
@@ -147,7 +190,13 @@
         </div>
 
         {{-- Panel Acara Mendatang --}}
-        <div x-show="tab === 'upcoming'" class="mt-6">
+        <div
+            x-show="tab === 'upcoming'"
+            role="tabpanel"
+            id="tab-upcoming-panel"
+            aria-labelledby="tab-upcoming-btn"
+            class="mt-6"
+        >
             @if ($upcomingEvents->isNotEmpty())
                 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     @foreach ($upcomingEvents as $event)
@@ -157,14 +206,26 @@
             @else
                 <x-empty-state
                     title="Belum ada acara mendatang"
-                    description="Organisasi ini belum mempublikasikan acara baru dalam waktu dekat. Silakan pantau berkala."
-                    icon="calendar"
-                />
+                    body="Organisasi ini belum mempublikasikan acara baru dalam waktu dekat. Silakan pantau berkala."
+                >
+                    <x-slot:action>
+                        <x-button href="{{ route('events.index') }}" variant="secondary" size="sm">
+                            Jelajahi acara lain
+                        </x-button>
+                    </x-slot:action>
+                </x-empty-state>
             @endif
         </div>
 
         {{-- Panel Arsip Acara --}}
-        <div x-show="tab === 'past'" x-cloak class="mt-6">
+        <div
+            x-show="tab === 'past'"
+            x-cloak
+            role="tabpanel"
+            id="tab-past-panel"
+            aria-labelledby="tab-past-btn"
+            class="mt-6"
+        >
             @if ($pastEvents->isNotEmpty())
                 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     @foreach ($pastEvents as $event)
@@ -174,12 +235,10 @@
             @else
                 <x-empty-state
                     title="Belum ada arsip acara"
-                    description="Belum ada riwayat acara yang telah selesai diselenggarakan oleh organisasi ini."
-                    icon="archive"
+                    body="Belum ada riwayat acara yang telah selesai diselenggarakan oleh organisasi ini."
                 />
             @endif
         </div>
     </div>
 </div>
 @endsection
-
