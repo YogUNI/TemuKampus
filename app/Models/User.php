@@ -249,8 +249,12 @@ class User extends Authenticatable implements MustVerifyEmail
         $activeId = session('active_organization_id');
 
         if ($activeId) {
+            $query = $this->role === Role::Superadmin
+                ? Organization::query()
+                : $this->organizations();
+
             /** @var Organization|null $org */
-            $org = $this->organizations()
+            $org = $query
                 ->where('organizations.id', $activeId)
                 ->where('organizations.status', OrganizationStatus::Active)
                 ->first();
@@ -263,9 +267,13 @@ class User extends Authenticatable implements MustVerifyEmail
             }
         }
 
-        // Default: organisasi aktif pertama yang diikuti user
+        // Default: organisasi aktif pertama yang diikuti user (atau organisasi pertama jika Superadmin)
+        $defaultQuery = $this->role === Role::Superadmin
+            ? Organization::query()
+            : $this->organizations();
+
         /** @var Organization|null $defaultOrg */
-        $defaultOrg = $this->organizations()
+        $defaultOrg = $defaultQuery
             ->where('organizations.status', OrganizationStatus::Active)
             ->orderBy('organizations.name')
             ->first();

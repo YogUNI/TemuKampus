@@ -119,7 +119,8 @@ describe('Sub-step 5.6 Test Alur Penuh Penyelenggara & Email M10/M11 (F-07, F-08
 
         // 7. Selesai bila: user sekarang dapat masuk /panitia dan mengakses panel panitia
         $panitiaRes = $this->actingAs($user)->get('/panitia');
-        $panitiaRes->assertRedirect(route('panitia.events.create'));
+        $panitiaRes->assertOk()
+            ->assertSee('Klub Robotika Cerdas UMB');
 
         $createEventRes = $this->actingAs($user)->get('/panitia/acara/buat');
         $createEventRes->assertOk()

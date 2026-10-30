@@ -13,6 +13,18 @@ use App\Models\User;
 class EventPolicy
 {
     /**
+     * Tentukan apakah pengguna dapat melihat daftar acara panitia (F-24).
+     */
+    public function viewAny(User $user): bool
+    {
+        if (! $user->isActive()) {
+            return false;
+        }
+
+        return in_array($user->role, [Role::Admin, Role::Superadmin], true);
+    }
+
+    /**
      * Tentukan apakah pengguna (atau tamu publik) dapat melihat detail acara (docs/02-ARCHITECTURE.md §11).
      *
      * Acara yang visible() (terbit dan tidak disembunyikan) dapat dilihat oleh siapa pun.

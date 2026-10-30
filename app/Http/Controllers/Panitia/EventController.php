@@ -8,6 +8,9 @@ use App\Actions\Events\DeleteEvent;
 use App\Actions\Events\PublishEvent;
 use App\Actions\Events\UnpublishEvent;
 use App\Actions\Events\UpdateEvent;
+use App\Enums\EventStatus;
+use App\Enums\OrganizationStatus;
+use App\Enums\RegistrationStatus;
 use App\Http\Requests\Panitia\CancelEventRequest;
 use App\Http\Requests\Panitia\StoreEventRequest;
 use App\Http\Requests\Panitia\UpdateEventRequest;
@@ -25,13 +28,89 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Wizard event (F-10) — sub-step 6.2 & 6.3.
+ * Manajemen event panitia (F-10, F-14, F-24).
  *
- * Menyiapkan tampilan wizard 4 langkah untuk membuat (create) dan mengubah (edit)
- * event. Memproses penyimpanan draf dan pembaruan via CreateEvent dan UpdateEvent.
+ * Menyiapkan dashboard daftar event (index), wizard pembuatan & perubahan (create/edit),
+ * pratinjau publikasi (preview), serta aksi transisi siklus event (publish/unpublish/cancel/destroy).
  */
 class EventController
 {
+    /**
+     * Tampilkan daftar acara organisasi aktif dengan pencarian, filter, dan paginasi (F-24).
+     */
+    public function index(Request $request): View
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        Gate::authorize('viewAny', Event::class);
+
+        $organization = $user->activeOrganization();
+
+        if (! $organization instanceof Organization) {
+            return view('panitia.events.no-organization');
+        }
+
+        $search = trim((string) $request->input('q', ''));
+        $status = (string) $request->input('status', 'semua');
+        $format = (string) $request->input('format', 'semua');
+
+        $eventsQuery = $organization->events()
+            ->with('category')
+            ->withCount([
+                'registrations as active_registrations_count' => fn ($q) => $q->active(),
+                'registrations as pending_verification_count' => fn ($q) => $q->whereIn('status', [
+                    RegistrationStatus::PendingVerification,
+                    RegistrationStatus::NeedsRevision,
+                ]),
+            ]);
+
+        if ($search !== '') {
+            $eventsQuery->where('title', 'like', "%{$search}%");
+        }
+
+        if ($status === 'draft') {
+            $eventsQuery->where('status', EventStatus::Draft);
+        } elseif ($status === 'published') {
+            $eventsQuery->where('status', EventStatus::Published)->whereNull('hidden_at');
+        } elseif ($status === 'cancelled') {
+            $eventsQuery->where('status', EventStatus::Cancelled);
+        } elseif ($status === 'hidden') {
+            $eventsQuery->whereNotNull('hidden_at');
+        }
+
+        if (in_array($format, ['offline', 'online', 'hybrid'], true)) {
+            $eventsQuery->where('format', $format);
+        }
+
+        $events = $eventsQuery->latest('created_at')->paginate(15)->withQueryString();
+
+        // Hitung ringkasan status untuk tab filter cepat
+        $allOrgEvents = $organization->events()->select(['status', 'hidden_at'])->get();
+        $counts = [
+            'total' => $allOrgEvents->count(),
+            'draft' => $allOrgEvents->where('status', EventStatus::Draft)->count(),
+            'published' => $allOrgEvents->where('status', EventStatus::Published)->whereNull('hidden_at')->count(),
+            'cancelled' => $allOrgEvents->where('status', EventStatus::Cancelled)->count(),
+            'hidden' => $allOrgEvents->whereNotNull('hidden_at')->count(),
+        ];
+
+        $userOrganizations = $user->organizations()
+            ->where('organizations.status', OrganizationStatus::Active)
+            ->orderBy('name')
+            ->get();
+
+        return view('panitia.events.index', [
+            'organization' => $organization,
+            'events' => $events,
+            'search' => $search,
+            'status' => $status,
+            'format' => $format,
+            'counts' => $counts,
+            'userOrganizations' => $userOrganizations,
+        ]);
+    }
+
     public function create(Request $request): View
     {
         /** @var User $user */

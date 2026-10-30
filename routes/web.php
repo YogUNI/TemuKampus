@@ -4,6 +4,7 @@ use App\Enums\RegistrationStatus;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrganizerApplicationController as AdminOrganizerApplicationController;
 use App\Http\Controllers\OrganizerApplicationController;
+use App\Http\Controllers\Panitia\DashboardController as PanitiaDashboardController;
 use App\Http\Controllers\Panitia\EventController as PanitiaEventController;
 use App\Http\Controllers\Panitia\OrganizationProfileController as PanitiaOrganizationProfileController;
 use App\Http\Controllers\Panitia\SwitchOrganizationController;
@@ -88,9 +89,10 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/tiket/{code}', [TicketController::class, 'show'])->name('tickets.show');
 
     /*
-    | Wizard event (sub-step 3.3e, 6.2, 6.3, F-10).
+    | Dashboard & manajemen acara panitia (F-10, F-14, F-24).
     */
-    Route::get('/panitia', fn () => redirect()->route('panitia.events.create'))->name('organizer.dashboard');
+    Route::get('/panitia', PanitiaDashboardController::class)->name('organizer.dashboard');
+    Route::get('/panitia/acara', [PanitiaEventController::class, 'index'])->name('organizer.events.index');
     Route::get('/panitia/acara/buat', [PanitiaEventController::class, 'create'])->name('panitia.events.create');
     Route::post('/panitia/acara/buat', [PanitiaEventController::class, 'store'])->name('organizer.events.store');
     Route::get('/panitia/acara/{event}/ubah', [PanitiaEventController::class, 'edit'])->name('organizer.events.edit');
