@@ -195,4 +195,3 @@ describe('Step 8.1b: UniqueCodeGenerator (reserve, claim, release)', function ()
             ->and($this->generator->transferInstruction($event, 137))->toBe('Transfer persis Rp 50.137 agar panitia lebih cepat memverifikasi.');
     });
 });
-

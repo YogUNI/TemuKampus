@@ -210,4 +210,3 @@ class UniqueCodeGenerator
         return "paycode:user:{$event->id}:{$user->id}";
     }
 }
-
