@@ -4,6 +4,7 @@ namespace App\Exceptions;
 
 use App\Enums\EventStatus;
 use App\Models\Event;
+use Illuminate\Support\Facades\Route;
 use RuntimeException;
 use Throwable;
 
@@ -42,20 +43,24 @@ class RegistrationException extends RuntimeException
 
     public static function profileIncomplete(?string $message = null): self
     {
+        $actionUrl = Route::has('profile.show') ? route('profile.show') : url('/profil');
+
         return new self(
             $message ?? 'Lengkapi profilmu dulu (nomor WhatsApp) sebelum mendaftar.',
             'PROFILE_INCOMPLETE',
-            actionUrl: route('profile.show'),
+            actionUrl: $actionUrl,
             actionLabel: 'Lengkapi profil'
         );
     }
 
     public static function emailUnverified(?string $message = null): self
     {
+        $actionUrl = Route::has('verification.notice') ? route('verification.notice') : url('/email/verify');
+
         return new self(
             $message ?? 'Verifikasi emailmu dulu untuk mendaftar event.',
             'EMAIL_UNVERIFIED',
-            actionUrl: route('verification.notice'),
+            actionUrl: $actionUrl,
             actionLabel: 'Verifikasi email'
         );
     }
@@ -100,20 +105,29 @@ class RegistrationException extends RuntimeException
 
     public static function notEligible(string $reason): self
     {
+        $message = str_starts_with($reason, 'Event ini ') ? $reason : "Event ini khusus {$reason}.";
+        $actionUrl = Route::has('events.index')
+            ? route('events.index', ['cocok' => 1])
+            : url('/acara?cocok=1');
+
         return new self(
-            "Event ini khusus {$reason}.",
+            $message,
             'NOT_ELIGIBLE',
-            actionUrl: route('events.index', ['cocok' => 1]),
+            actionUrl: $actionUrl,
             actionLabel: 'Lihat event yang cocok untukmu'
         );
     }
 
     public static function notEligibleUnknownProgram(): self
     {
+        $actionUrl = Route::has('legal.privacy')
+            ? route('legal.privacy')
+            : url('/bantuan');
+
         return new self(
             'Program studimu belum dikenali sistem. Hubungi admin lewat halaman Bantuan.',
             'NOT_ELIGIBLE_UNKNOWN_PROGRAM',
-            actionUrl: route('legal.privacy'),
+            actionUrl: $actionUrl,
             actionLabel: 'Bantuan'
         );
     }

@@ -1,12 +1,14 @@
 <?php
 
 use App\Actions\Registration\RegisterToEvent;
+use App\Enums\Audience;
 use App\Enums\RegistrationStatus;
 use App\Enums\UserStatus;
 use App\Exceptions\RegistrationException;
 use App\Models\Event;
 use App\Models\Organization;
 use App\Models\Registration;
+use App\Models\StudyProgram;
 use App\Models\User;
 use App\Support\TicketCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -177,4 +179,158 @@ test('RegisterToEvent cleans up stored proof file if transaction throws exceptio
         // Verifikasi bahwa berkas bukti bayar langsung dihapus dari disk privat
         expect(Storage::disk('proofs')->allFiles())->toBeEmpty();
     }
+});
+
+// --- SUB-STEP 8.2b TESTS: ELIGIBILITY + DUPLIKAT / DAFTAR ULANG (BR-04, BR-07, BR-11) ---
+
+test('RegisterToEvent rejects external user when event is umb_only (BR-04)', function () {
+    $umbEvent = Event::factory()->published()->create([
+        'organization_id' => $this->org->id,
+        'audience' => Audience::UmbOnly->value,
+    ]);
+
+    $externalUser = User::factory()->external()->create([
+        'email_verified_at' => now(),
+        'phone' => '089876543210',
+    ]);
+
+    expect(fn () => $this->action->handle($externalUser, $umbEvent))
+        ->toThrow(RegistrationException::class, 'khusus mahasiswa Universitas Mercu Buana');
+});
+
+test('RegisterToEvent rejects UMB user with unknown study program on restricted event (BR-04)', function () {
+    $prodi = StudyProgram::factory()->create([
+        'code' => '415',
+        'name' => 'Teknik Informatika',
+    ]);
+
+    $restrictedEvent = Event::factory()->published()->create([
+        'organization_id' => $this->org->id,
+        'audience' => Audience::Restricted->value,
+    ]);
+    $restrictedEvent->studyPrograms()->attach($prodi->id);
+
+    // User UMB tanpa prodi yang terdata (study_program_id null)
+    $unknownUser = User::factory()->umb()->withUnknownNim()->create([
+        'email_verified_at' => now(),
+        'phone' => '081234567890',
+    ]);
+
+    expect(fn () => $this->action->handle($unknownUser, $restrictedEvent))
+        ->toThrow(RegistrationException::class, 'Program studimu belum dikenali sistem');
+});
+
+test('RegisterToEvent rejects user not matching restricted study program or cohort (BR-04)', function () {
+    $prodiMesin = StudyProgram::factory()->create(['name' => 'Teknik Mesin', 'code' => '413']);
+    $prodiSipil = StudyProgram::factory()->create(['name' => 'Teknik Sipil', 'code' => '411']);
+
+    // Event restricted khusus Teknik Mesin angkatan 2023-2025
+    $restrictedEvent = Event::factory()->published()->create([
+        'organization_id' => $this->org->id,
+        'audience' => Audience::Restricted->value,
+        'cohort_min' => 2023,
+        'cohort_max' => 2025,
+    ]);
+    $restrictedEvent->studyPrograms()->attach($prodiMesin->id);
+
+    // User Teknik Sipil angkatan 2024 -> ditolak karena prodi tidak cocok
+    $userSipil = User::factory()->umb(2024)->create([
+        'study_program_id' => $prodiSipil->id,
+        'email_verified_at' => now(),
+        'phone' => '081234567890',
+    ]);
+
+    expect(fn () => $this->action->handle($userSipil, $restrictedEvent))
+        ->toThrow(RegistrationException::class, 'Event ini khusus');
+
+    // User Teknik Mesin angkatan 2021 -> ditolak karena angkatan di luar batas
+    $userMesinOld = User::factory()->umb(2021)->create([
+        'study_program_id' => $prodiMesin->id,
+        'email_verified_at' => now(),
+        'phone' => '081234567890',
+    ]);
+
+    expect(fn () => $this->action->handle($userMesinOld, $restrictedEvent))
+        ->toThrow(RegistrationException::class, 'Event ini khusus');
+
+    // User Teknik Mesin angkatan 2024 -> berhasil daftar!
+    $userMesinEligible = User::factory()->umb(2024)->create([
+        'study_program_id' => $prodiMesin->id,
+        'email_verified_at' => now(),
+        'phone' => '081234567890',
+    ]);
+
+    $reg = $this->action->handle($userMesinEligible, $restrictedEvent);
+    expect($reg)->toBeInstanceOf(Registration::class)
+        ->and($reg->status)->toBe(RegistrationStatus::Confirmed);
+});
+
+test('RegisterToEvent rejects duplicate registration when status is active (BR-07)', function () {
+    // 1. Sudah berstatus Confirmed
+    $existingConfirmed = Registration::factory()->create([
+        'event_id' => $this->event->id,
+        'user_id' => $this->user->id,
+    ]);
+    $existingConfirmed->forceFill(['status' => RegistrationStatus::Confirmed->value])->save();
+
+    expect(fn () => $this->action->handle($this->user, $this->event))
+        ->toThrow(RegistrationException::class, 'Kamu sudah terdaftar di event ini.');
+
+    // 2. Berstatus PendingVerification
+    $existingConfirmed->forceFill(['status' => RegistrationStatus::PendingVerification->value])->save();
+    expect(fn () => $this->action->handle($this->user, $this->event))
+        ->toThrow(RegistrationException::class, 'Kamu sudah terdaftar di event ini.');
+
+    // 3. Berstatus NeedsRevision
+    $existingConfirmed->forceFill(['status' => RegistrationStatus::NeedsRevision->value])->save();
+    expect(fn () => $this->action->handle($this->user, $this->event))
+        ->toThrow(RegistrationException::class, 'Kamu sudah terdaftar di event ini.');
+});
+
+test('RegisterToEvent permanently rejects re-registration when previous status is rejected (BR-11)', function () {
+    $existingRejected = Registration::factory()->create([
+        'event_id' => $this->event->id,
+        'user_id' => $this->user->id,
+    ]);
+    $existingRejected->forceFill(['status' => RegistrationStatus::Rejected->value])->save();
+
+    expect(fn () => $this->action->handle($this->user, $this->event))
+        ->toThrow(RegistrationException::class, 'Pendaftaranmu ditolak panitia');
+});
+
+test('RegisterToEvent allows re-registration on same row when previous status is cancelled (BR-07, BR-11)', function () {
+    $originalTicketCode = 'TK-7F3KQ9';
+
+    // Buat registrasi sebelumnya yang sudah berstatus Cancelled
+    $cancelledReg = Registration::factory()->create([
+        'event_id' => $this->event->id,
+        'user_id' => $this->user->id,
+        'ticket_code' => $originalTicketCode,
+    ]);
+    $cancelledReg->forceFill([
+        'status' => RegistrationStatus::Cancelled->value,
+        'cancelled_at' => now()->subDay(),
+    ])->save();
+
+    $originalId = $cancelledReg->id;
+
+    // Lakukan pendaftaran ulang
+    $newReg = $this->action->handle($this->user, $this->event);
+
+    // Pastikan baris database yang digunakan adalah baris yang SAMA (BR-07)
+    expect($newReg->id)->toBe($originalId)
+        ->and($newReg->ticket_code)->toBe($originalTicketCode) // Kode tiket tetap sama
+        ->and($newReg->status)->toBe(RegistrationStatus::Confirmed)
+        ->and($newReg->cancelled_at)->toBeNull() // Reset waktu pembatalan
+        ->and($newReg->consent_at)->not->toBeNull();
+
+    // Verifikasi hanya ada TEPAT SATU baris registrasi di database untuk user & event ini
+    expect(Registration::where('event_id', $this->event->id)->where('user_id', $this->user->id)->count())->toBe(1);
+
+    // Verifikasi log transisi mencatat transisi dari cancelled ke status baru
+    $lastLog = $newReg->statusLogs()->latest('id')->first();
+    expect($lastLog)->not->toBeNull()
+        ->and($lastLog->from_status)->toBe(RegistrationStatus::Cancelled->value)
+        ->and($lastLog->to_status)->toBe(RegistrationStatus::Confirmed->value)
+        ->and($lastLog->note)->toContain('Pendaftaran ulang');
 });

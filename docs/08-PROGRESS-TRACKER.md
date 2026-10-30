@@ -125,7 +125,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 8.1b | `UniqueCodeGenerator` (reserve/claim/release) | Arch §7.3 | Y | main | – |
 | [x] | 8.1c | `ProofStorage` + `TicketCode` | Arch §12 | Y | main | – |
 | [x] | 8.2a | `RegisterToEvent`: transaksi + lock + guard | Arch §7.4 | Y | main | – |
-| [ ] | 8.2b | Eligibility + duplikat/daftar ulang | BR-07, 11 | | | |
+| [x] | 8.2b | Eligibility + duplikat/daftar ulang | BR-07, 11 | Y | main | – |
 | [ ] | 8.2c | Kuota setelah lock | BR-06 | | | |
 | [ ] | 8.2d | Cabang berbayar/gratis + kode unik + log | BR-08, 09 | | | |
 | [ ] | 8.2e | Pembersihan file + notifikasi afterCommit | – | | | |

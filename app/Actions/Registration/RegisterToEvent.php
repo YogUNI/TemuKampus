@@ -2,6 +2,7 @@
 
 namespace App\Actions\Registration;
 
+use App\Enums\Audience;
 use App\Enums\RegistrationStatus;
 use App\Exceptions\RegistrationException;
 use App\Models\Event;
@@ -70,10 +71,14 @@ class RegisterToEvent
 
                 // 5. Kelayakan peserta / Eligibility (BR-04, ARCH §7.4 #3)
                 $eligibilityResult = $this->eligibility->check($user, $lockedEvent);
-                throw_unless(
-                    $eligibilityResult->isAllowed(),
-                    RegistrationException::notEligible($eligibilityResult->reason() ?? 'kriteria tertentu')
-                );
+                if ($eligibilityResult->isDenied()) {
+                    if ($lockedEvent->audience === Audience::Restricted && $user->study_program_id === null) {
+                        throw RegistrationException::notEligibleUnknownProgram();
+                    }
+
+                    $reason = $this->eligibility->summaryReason($user, $lockedEvent) ?? $eligibilityResult->reason() ?? 'kriteria tertentu';
+                    throw RegistrationException::notEligible($reason);
+                }
 
                 // 6. Duplikat / daftar ulang (BR-07, BR-11, ARCH §7.4 #4)
                 /** @var Registration|null $registration */
