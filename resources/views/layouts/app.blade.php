@@ -16,6 +16,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@hasSection('full-title')@yield('full-title')@else @hasSection('title')@yield('title') — @endif TemuKampus @endif</title>
+    @hasSection('robots')
+        <meta name="robots" content="@yield('robots')">
+    @endif
     <meta name="description" content="@yield('description', 'Temukan acara kampus Universitas Mercu Buana: seminar, workshop, lomba, dan rekrutmen kepanitiaan. Lihat jadwal, cek syarat, daftar sekali jalan.')">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="TemuKampus">

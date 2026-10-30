@@ -26,7 +26,7 @@ use Laravel\Fortify\Fortify;
 */
 Route::get('/', HomeController::class)->name('home');
 
-Route::view('/acara', 'events.index')->name('events.index');
+Route::get('/acara', [EventController::class, 'index'])->name('events.index');
 
 Route::get('/e/{event:slug}', [EventController::class, 'show'])->name('events.show');
 
