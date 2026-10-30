@@ -2,16 +2,12 @@
 
 namespace App\Services;
 
-use App\Enums\AccountType;
-use App\Enums\Audience;
 use App\Enums\EventStatus;
 use App\Enums\RegistrationGateState;
 use App\Enums\RegistrationStatus;
 use App\Models\Event;
 use App\Models\Registration;
-use App\Models\StudyProgram;
 use App\Models\User;
-use App\Support\EligibilitySummary;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -24,6 +20,10 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class RegistrationGate
 {
+    public function __construct(
+        protected EligibilityChecker $eligibilityChecker = new EligibilityChecker,
+    ) {}
+
     /**
      * Jalankan evaluasi 11 state pendaftaran untuk pengguna pada event tertentu.
      */
@@ -199,81 +199,10 @@ class RegistrationGate
     }
 
     /**
-     * Evaluasi eligibilitas peserta sesuai aturan BR-04 dan Arch §7.2.
-     * Mengembalikan pesan alasan ineligibilitas, atau null bila eligible.
+     * Evaluasi eligibilitas peserta sesuai aturan BR-04 dan Arch §7.2 via EligibilityChecker.
      */
     protected function checkEligibility(Event $event, User $user): ?string
     {
-        // (a) Audience public: akun terverifikasi boleh mendaftar
-        if ($event->audience === Audience::Public) {
-            return null;
-        }
-
-        // (b) Selain public: wajib akun mahasiswa UMB
-        if ($user->account_type !== AccountType::Umb) {
-            return 'Event ini khusus mahasiswa Universitas Mercu Buana.';
-        }
-
-        // (c) Audience umb_only: seluruh mahasiswa UMB boleh mendaftar
-        if ($event->audience === Audience::UmbOnly) {
-            return null;
-        }
-
-        // (d) Audience restricted: wajib mahasiswa UMB dengan prodi yang dikenal
-        if ($user->study_program_id === null) {
-            return 'Program studimu belum dikenali sistem. Hubungi admin lewat halaman Bantuan.';
-        }
-
-        // Cek target fakultas dan target prodi
-        /** @var array<int, int> $targetFaculties */
-        $targetFaculties = $event->relationLoaded('faculties')
-            ? $event->faculties->pluck('id')->all()
-            : $event->faculties()->pluck('faculties.id')->all();
-
-        /** @var array<int, int> $targetPrograms */
-        $targetPrograms = $event->relationLoaded('studyPrograms')
-            ? $event->studyPrograms->pluck('id')->all()
-            : $event->studyPrograms()->pluck('study_programs.id')->all();
-
-        $hasTarget = ! empty($targetFaculties) || ! empty($targetPrograms);
-
-        if ($hasTarget) {
-            $userFacultyId = $user->studyProgram->faculty_id
-                ?? StudyProgram::query()->whereKey($user->study_program_id)->value('faculty_id');
-
-            $matchesFaculty = $userFacultyId !== null && in_array($userFacultyId, $targetFaculties, true);
-            $matchesProgram = in_array($user->study_program_id, $targetPrograms, true);
-
-            // Semantik OR: fakultas ATAU prodi (BR-04)
-            if (! $matchesFaculty && ! $matchesProgram) {
-                return $this->formatEligibilityMessage($event);
-            }
-        }
-
-        // Cek rentang angkatan (semantik AND)
-        $cohort = $user->cohort_year;
-        if ($event->cohort_min !== null && ($cohort === null || $cohort < $event->cohort_min)) {
-            return $this->formatEligibilityMessage($event);
-        }
-
-        if ($event->cohort_max !== null && ($cohort === null || $cohort > $event->cohort_max)) {
-            return $this->formatEligibilityMessage($event);
-        }
-
-        return null;
-    }
-
-    /**
-     * Format kalimat alasan ketidakmemenuhan syarat dari EligibilitySummary.
-     */
-    protected function formatEligibilityMessage(Event $event): string
-    {
-        $summary = EligibilitySummary::for($event);
-
-        if (str_starts_with($summary, 'Khusus: ')) {
-            return 'Event ini khusus '.substr($summary, 8);
-        }
-
-        return 'Event ini '.lcfirst($summary);
+        return $this->eligibilityChecker->summaryReason($user, $event);
     }
 }
