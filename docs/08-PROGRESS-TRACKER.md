@@ -115,7 +115,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 7.5c | 11 test state CTA | F-17 | L | feat/lukman/7-5c-cta-tests | – |
 | [x] | 7.6 | Share, OG, JSON-LD, ICS | F-18 | L | feat/lukman/7-6-share-og-ics | – |
 | [x] | 7.7 | Halaman organisasi (event & arsip) | F-09 | L | feat/lukman/7-7-organization-page | – |
-| [ ] | 7.8 | Livewire `CatalogFilters` (S, setelah restu dosen) | – | | | |
+| [x] | 7.8 | Livewire `CatalogFilters` (S, setelah restu dosen) | – | L | feat/lukman/7-8-livewire-catalog-filters | – |
 | [ ] | 7.9 | Cek performa (≤ query target) | DB-Rules G | | | |
 
 ## Fase 8 — Pendaftaran inti
