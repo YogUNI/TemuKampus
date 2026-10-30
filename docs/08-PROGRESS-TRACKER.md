@@ -111,8 +111,8 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 7.3 | `/acara` filter + URL state | F-16 | Y | main | – |
 | [x] | 7.4 | `x-event-card` lengkap (badge, kuota) | Design §7 | Y | main | – |
 | [x] | 7.5a | `RegistrationGate` service | F-17 | Y | main | – |
-| [x] | 7.5b | Panel CTA | F-17 | H | feat/haikal/7-5b-cta-panel | – |
-| [ ] | 7.5c | 11 test state CTA | F-17 | | | |
+| [x] | 7.5b | Panel CTA | F-17 | H | feat/haikal/7-5b-cta-panel | #1 |
+| [x] | 7.5c | 11 test state CTA | F-17 | Y & H | main | #1 |
 | [ ] | 7.6 | Share, OG, JSON-LD, ICS | F-18 | | | |
 | [ ] | 7.7 | Halaman organisasi (event & arsip) | F-09 | | | |
 | [ ] | 7.8 | Livewire `CatalogFilters` (S, setelah restu dosen) | – | | | |
