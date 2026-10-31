@@ -12,6 +12,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\OrganizationController as PublicOrganizationController;
+use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\TicketController;
 use App\Models\Event;
 use App\Models\Registration;
@@ -39,9 +40,12 @@ Route::get('/o/{organization:slug}', [PublicOrganizationController::class, 'show
 | Pengajuan penyelenggara menyusul di Fase 5 (F-07).
 */
 Route::middleware(['auth', 'active', 'verified'])->group(function () {
-    Route::get('/e/{event:slug}/daftar', fn (Event $event) => view('events.register', ['event' => $event]))
+    Route::get('/e/{event:slug}/daftar', [RegistrationController::class, 'create'])
         ->middleware('profile.complete')
         ->name('registrations.create');
+    Route::post('/e/{event:slug}/daftar', [RegistrationController::class, 'store'])
+        ->middleware(['profile.complete', 'throttle:upload'])
+        ->name('registrations.store');
 
     Route::get('/ajukan-penyelenggara', [OrganizerApplicationController::class, 'create'])
         ->name('applications.create');

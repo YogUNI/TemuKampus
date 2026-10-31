@@ -293,7 +293,7 @@ it('keeps the registration form route reachable for verified users', function ()
     $this->actingAs($user)
         ->get('/e/'.$event->slug.'/daftar')
         ->assertOk()
-        ->assertSee('Formulir pendaftaran segera hadir');
+        ->assertSee('Formulir Pendaftaran');
 });
 
 /*
