@@ -6,6 +6,7 @@ use App\Models\Organization;
 use App\Models\Registration;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -250,4 +251,81 @@ test('halaman tiket menampilkan tombol cetak dan stepper status (F-20)', functio
         ->assertSee('Terkirim')
         ->assertSee('Diverifikasi')
         ->assertSee('Terkonfirmasi');
+});
+
+test('pemilik tiket dapat melihat berkas bukti transfer melalui rute terotorisasi (F-20, ARCH §12)', function () {
+    Storage::fake('proofs');
+
+    $fakeProofPath = "{$this->event->id}/test_proof.jpg";
+    Storage::disk('proofs')->put($fakeProofPath, 'fake-image-binary-content');
+
+    $registration = Registration::factory()->pending()->create([
+        'event_id' => $this->event->id,
+        'user_id' => $this->user->id,
+        'payment_proof_path' => $fakeProofPath,
+    ]);
+
+    $response = $this->actingAs($this->user)
+        ->get(route('tickets.proof.show', $registration->ticket_code));
+
+    $response->assertOk()
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+});
+
+test('pengguna lain atau bukan pemilik mendapat 404 ketika mengakses berkas bukti bayar (E-37, F-20)', function () {
+    Storage::fake('proofs');
+
+    $fakeProofPath = "{$this->event->id}/test_proof.jpg";
+    Storage::disk('proofs')->put($fakeProofPath, 'fake-image-binary-content');
+
+    $registration = Registration::factory()->pending()->create([
+        'event_id' => $this->event->id,
+        'user_id' => $this->user->id,
+        'payment_proof_path' => $fakeProofPath,
+    ]);
+
+    // Pengguna lain mendapatkan 404 (mencegah enumeration / guessing)
+    $this->actingAs($this->otherUser)
+        ->get(route('tickets.proof.show', $registration->ticket_code))
+        ->assertNotFound();
+
+    // Tamu (guest) diarahkan ke login
+    $this->app['auth']->forgetGuards();
+    $this->get(route('tickets.proof.show', $registration->ticket_code))
+        ->assertRedirect(route('login'));
+});
+
+test('tiket tanpa bukti bayar mengembalikan 404 pada rute bukti bayar (F-20)', function () {
+    $registration = Registration::factory()->pending()->create([
+        'event_id' => $this->event->id,
+        'user_id' => $this->user->id,
+        'payment_proof_path' => null,
+    ]);
+
+    $this->actingAs($this->user)
+        ->get(route('tickets.proof.show', $registration->ticket_code))
+        ->assertNotFound();
+});
+
+test('halaman tiket menampilkan thumbnail bukti transfer jika pendaftaran memiliki bukti (F-20)', function () {
+    $paidEvent = Event::factory()->published()->paid(50000)->create([
+        'organization_id' => $this->org->id,
+    ]);
+
+    $fakeProofPath = "{$paidEvent->id}/test_proof.jpg";
+
+    $registration = Registration::factory()->pending()->create([
+        'event_id' => $paidEvent->id,
+        'user_id' => $this->user->id,
+        'payment_proof_path' => $fakeProofPath,
+    ]);
+
+    $this->withoutVite();
+
+    $response = $this->actingAs($this->user)
+        ->get(route('tickets.show', $registration->ticket_code));
+
+    $response->assertOk()
+        ->assertSee('Bukti Transfer')
+        ->assertSee(route('tickets.proof.show', $registration->ticket_code));
 });

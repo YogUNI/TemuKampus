@@ -189,6 +189,40 @@
                 </div>
             @endif
 
+            @if ($registration->payment_proof_path)
+                <div class="rounded-lg bg-surface p-3 border border-ink-200 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <a
+                            href="{{ route('tickets.proof.show', $registration->ticket_code) }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="group relative block h-12 w-12 flex-shrink-0 overflow-hidden rounded-md border border-ink-200 bg-ink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500"
+                        >
+                            <img
+                                src="{{ route('tickets.proof.show', $registration->ticket_code) }}"
+                                alt="Bukti transfer pembayaran"
+                                class="h-full w-full object-cover transition-transform group-hover:scale-105"
+                                loading="lazy"
+                            />
+                        </a>
+                        <div class="min-w-0">
+                            <span class="text-xs font-semibold text-ink-900 block truncate">Bukti Transfer</span>
+                            <span class="text-[11px] text-ink-500 block">Klik untuk melihat berkas asli</span>
+                        </div>
+                    </div>
+
+                    <a
+                        href="{{ route('tickets.proof.show', $registration->ticket_code) }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 text-xs font-semibold text-cobalt-600 hover:text-cobalt-700 hover:underline flex-shrink-0 p-1"
+                    >
+                        <span>Lihat Bukti</span>
+                        <x-icon name="external-link" :size="13" />
+                    </a>
+                </div>
+            @endif
+
             <div class="pt-2 flex flex-wrap items-center justify-between gap-3 print:hidden">
                 <span class="text-xs text-ink-500">
                     Bukti telah tersimpan dan antrean verifikasi sedang diproses panitia.
@@ -229,6 +263,40 @@
                     <blockquote class="mt-1 text-sm text-ink-900 italic font-medium">
                         "{{ $registration->review_note }}"
                     </blockquote>
+                </div>
+            @endif
+
+            @if ($registration->payment_proof_path)
+                <div class="rounded-lg bg-surface p-3 border border-signal-200 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <a
+                            href="{{ route('tickets.proof.show', $registration->ticket_code) }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="group relative block h-12 w-12 flex-shrink-0 overflow-hidden rounded-md border border-signal-200 bg-signal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500"
+                        >
+                            <img
+                                src="{{ route('tickets.proof.show', $registration->ticket_code) }}"
+                                alt="Bukti transfer sebelumnya"
+                                class="h-full w-full object-cover transition-transform group-hover:scale-105"
+                                loading="lazy"
+                            />
+                        </a>
+                        <div class="min-w-0">
+                            <span class="text-xs font-semibold text-ink-900 block truncate">Bukti Transfer Sebelumnya</span>
+                            <span class="text-[11px] text-ink-500 block">Klik untuk melihat berkas asli</span>
+                        </div>
+                    </div>
+
+                    <a
+                        href="{{ route('tickets.proof.show', $registration->ticket_code) }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 text-xs font-semibold text-cobalt-600 hover:text-cobalt-700 hover:underline flex-shrink-0 p-1"
+                    >
+                        <span>Lihat Bukti</span>
+                        <x-icon name="external-link" :size="13" />
+                    </a>
                 </div>
             @endif
 
@@ -326,6 +394,21 @@
                             <span>{{ __('ticket.detail.meeting_btn') }}</span>
                         </x-button>
                     </div>
+                </div>
+            @endif
+
+            @if ($registration->payment_proof_path)
+                <div class="pt-2 border-t border-emerald-200/60 flex items-center justify-between text-xs text-ink-600">
+                    <span class="text-ink-500">Bukti pembayaran telah diverifikasi panitia.</span>
+                    <a
+                        href="{{ route('tickets.proof.show', $registration->ticket_code) }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 font-semibold text-cobalt-600 hover:text-cobalt-700 hover:underline"
+                    >
+                        <span>Lihat Bukti Bayar</span>
+                        <x-icon name="external-link" :size="12" />
+                    </a>
                 </div>
             @endif
 

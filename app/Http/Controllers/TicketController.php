@@ -6,9 +6,11 @@ use App\Enums\RegistrationStatus;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
+use App\Services\ProofStorage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Tiket saya (F-21): empat tab, tab aktif tersimpan di query `?tab=`.
@@ -72,6 +74,27 @@ class TicketController
             'event' => $registration->event,
             'user' => $registration->user,
         ]);
+    }
+
+    /**
+     * Tampilkan berkas bukti bayar terotorisasi (docs/02-ARCHITECTURE.md §10.3 & §12, F-20).
+     */
+    public function proof(Request $request, string $code, ProofStorage $storage): StreamedResponse
+    {
+        $registration = Registration::query()
+            ->with('event')
+            ->where('ticket_code', $code)
+            ->firstOrFail();
+
+        if ($request->user()->cannot('viewProof', $registration)) {
+            abort(404);
+        }
+
+        if (! $registration->payment_proof_path) {
+            abort(404, 'Bukti bayar tidak ditemukan.');
+        }
+
+        return $storage->response($registration->payment_proof_path);
     }
 
     /**

@@ -92,6 +92,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::get('/tiket', [TicketController::class, 'index'])->name('tickets.index');
     Route::get('/tiket/{code}', [TicketController::class, 'show'])->name('tickets.show');
+    Route::get('/tiket/{code}/bukti', [TicketController::class, 'proof'])->name('tickets.proof.show');
 
     /*
     | Dashboard & manajemen acara panitia (F-10, F-14, F-24).
