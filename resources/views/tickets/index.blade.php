@@ -31,7 +31,7 @@
 
                     <li>
                         <a
-                            href="{{ url('/tiket') }}?tab={{ $key }}"
+                            href="{{ route('tickets.index', ['tab' => $key]) }}"
                             @if ($isActive) aria-current="page" x-init="$el.scrollIntoView({ block: 'nearest', inline: 'center' })" @endif
                             class="flex min-h-11 items-center gap-2 rounded-control border-[1.5px] px-3.5 text-sm font-medium transition-[box-shadow,background-color,border-color] duration-150 {{ $isActive ? 'border-ink-900 bg-ink-900 text-white shadow-sticker' : 'border-ink-200 bg-surface text-ink-700 hover:border-ink-400' }}"
                         >
@@ -49,17 +49,26 @@
         <div class="mt-5 space-y-4">
             @forelse ($registrations as $registration)
                 <div>
-                    <x-ticket :registration="$registration" :href="url('/tiket/'.$registration->ticket_code)" />
+                    <x-ticket :registration="$registration" :href="route('tickets.show', $registration->ticket_code)" />
 
                     @if ($registration->status === \App\Enums\RegistrationStatus::NeedsRevision)
-                        <p class="mt-2 flex items-start gap-2 rounded-control border-[1.5px] border-signal-500 bg-signal-100 p-3 text-sm leading-relaxed text-ink-800">
-                            <x-icon name="triangle-alert" :size="16" class="mt-0.5 shrink-0 text-signal-600" />
+                        <div class="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-control border-[1.5px] border-signal-500 bg-signal-100 p-3 text-sm leading-relaxed text-ink-800">
+                            <div class="flex items-start gap-2">
+                                <x-icon name="triangle-alert" :size="16" class="mt-0.5 shrink-0 text-signal-600" />
                             <span>
                                 {{ $registration->review_note
                                     ? __('ticket.revision', ['note' => $registration->review_note])
                                     : __('ticket.revision_note') }}
                             </span>
-                        </p>
+                            </div>
+                            <a
+                                href="{{ route('tickets.show', $registration->ticket_code) }}"
+                                class="inline-flex items-center gap-1 font-semibold text-cobalt-700 hover:text-cobalt-800 hover:underline shrink-0 text-xs sm:text-sm"
+                            >
+                                <span>Perbaiki Bukti</span>
+                                <x-icon name="arrow-right" :size="14" />
+                            </a>
+                        </div>
                     @endif
                 </div>
             @empty
@@ -68,7 +77,7 @@
                     :body="__('ticket.empty.'.$tab.'.body')"
                 >
                     <x-slot:action>
-                        <x-button href="{{ url('/acara') }}" variant="{{ $tab === 'akan-datang' ? 'primary' : 'secondary' }}" size="sm">
+                        <x-button href="{{ route('events.index') }}" variant="{{ $tab === 'akan-datang' ? 'primary' : 'secondary' }}" size="sm">
                             {{ __('ticket.browse') }}
                         </x-button>
                     </x-slot:action>

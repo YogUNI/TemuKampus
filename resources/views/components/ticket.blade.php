@@ -12,7 +12,7 @@
 
 <{{ $isLink ? 'a' : 'div' }}
     @if ($isLink) href="{{ $href }}" @endif
-    {{ $attributes->merge(['class' => 'ticket-shape shadow-ticket block overflow-hidden rounded-ticket border-[1.5px] border-ink-900 bg-surface']) }}
+    {{ $attributes->merge(['class' => 'ticket-shape shadow-ticket block overflow-hidden rounded-ticket border-[1.5px] border-ink-900 bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500 hover:border-ink-700 transition-[border-color,box-shadow]']) }}
 >
     <div class="grid sm:grid-cols-[minmax(0,1fr)_11rem]">
         <div class="p-4 sm:p-5">

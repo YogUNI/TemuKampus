@@ -180,9 +180,17 @@ it('shows a tab specific empty state with a call to action', function () {
         ->assertSee('Belum ada tiket yang akan datang')
         ->assertSee('Cari event');
 
+    $this->actingAs($user)->get('/tiket?tab=menunggu')
+        ->assertOk()
+        ->assertSee('Tidak ada yang menunggu verifikasi');
+
     $this->actingAs($user)->get('/tiket?tab=selesai')
         ->assertOk()
         ->assertSee('Belum ada acara yang selesai');
+
+    $this->actingAs($user)->get('/tiket?tab=dibatalkan')
+        ->assertOk()
+        ->assertSee('Tidak ada pendaftaran yang dibatalkan');
 });
 
 it('paginates ten tickets per page', function () {
@@ -245,4 +253,49 @@ it('keeps the demo login shortcut out of other environments', function () {
     $user = User::factory()->create();
 
     $this->get('/_dev/masuk/'.$user->id)->assertNotFound();
+});
+
+it('orders the waiting tab by newest created_at first', function () {
+    $user = User::factory()->create();
+
+    $first = ticketFor($user, ['title' => 'Pendaftaran Lama', 'start_at' => now()->addDays(5), 'end_at' => now()->addDays(5)->addHours(2)], fn ($f) => $f->pending());
+    $first->forceFill(['created_at' => now()->subDays(3)])->save();
+
+    $second = ticketFor($user, ['title' => 'Pendaftaran Baru', 'start_at' => now()->addDays(6), 'end_at' => now()->addDays(6)->addHours(2)], fn ($f) => $f->pending());
+    $second->forceFill(['created_at' => now()->subHour()])->save();
+
+    $this->withoutVite();
+
+    $html = $this->actingAs($user)->get('/tiket?tab=menunggu')->assertOk()->getContent();
+
+    expect(strpos($html, 'Pendaftaran Baru'))->toBeLessThan(strpos($html, 'Pendaftaran Lama'));
+});
+
+it('orders the dibatalkan tab by newest updated_at first', function () {
+    $user = User::factory()->create();
+
+    $first = ticketFor($user, ['title' => 'Batal Lama', 'start_at' => now()->addDays(5), 'end_at' => now()->addDays(5)->addHours(2)], fn ($f) => $f->cancelled());
+    $first->forceFill(['updated_at' => now()->subDays(5)])->save();
+
+    $second = ticketFor($user, ['title' => 'Batal Baru', 'start_at' => now()->addDays(6), 'end_at' => now()->addDays(6)->addHours(2)], fn ($f) => $f->rejected());
+    $second->forceFill(['updated_at' => now()->subHour()])->save();
+
+    $this->withoutVite();
+
+    $html = $this->actingAs($user)->get('/tiket?tab=dibatalkan')->assertOk()->getContent();
+
+    expect(strpos($html, 'Batal Baru'))->toBeLessThan(strpos($html, 'Batal Lama'));
+});
+
+it('displays perbaiki bukti action button for needs revision registration on waiting tab', function () {
+    $user = User::factory()->create();
+
+    $revision = ticketFor($user, ['title' => 'Perlu Koreksi Transfer', 'start_at' => now()->addDays(5), 'end_at' => now()->addDays(5)->addHours(2)], fn ($f) => $f->needsRevision());
+
+    $this->withoutVite();
+
+    $this->actingAs($user)->get('/tiket?tab=menunggu')
+        ->assertOk()
+        ->assertSee('Perbaiki Bukti')
+        ->assertSee(route('tickets.show', $revision->ticket_code));
 });
