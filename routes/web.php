@@ -7,6 +7,7 @@ use App\Http\Controllers\OrganizerApplicationController;
 use App\Http\Controllers\Panitia\DashboardController as PanitiaDashboardController;
 use App\Http\Controllers\Panitia\EventController as PanitiaEventController;
 use App\Http\Controllers\Panitia\OrganizationProfileController as PanitiaOrganizationProfileController;
+use App\Http\Controllers\Panitia\RegistrationController as PanitiaRegistrationController;
 use App\Http\Controllers\Panitia\SwitchOrganizationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\EventController;
@@ -110,6 +111,11 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/panitia/acara/{event}/batal-publikasi', [PanitiaEventController::class, 'unpublish'])->name('organizer.events.unpublish');
     Route::post('/panitia/acara/{event}/batalkan', [PanitiaEventController::class, 'cancel'])->name('organizer.events.cancel');
     Route::delete('/panitia/acara/{event}', [PanitiaEventController::class, 'destroy'])->name('organizer.events.destroy');
+
+    /*
+    | Verifikasi pendaftaran & daftar hadir peserta (Fase 9, F-25, docs/02-ARCHITECTURE.md §10.4).
+    */
+    Route::get('/panitia/acara/{event}/peserta', [PanitiaRegistrationController::class, 'index'])->name('organizer.registrations.index');
 
     /*
     | Rute Superadmin (F-08, F-29, docs/02-ARCHITECTURE.md §10.5).

@@ -42,4 +42,17 @@ describe('Phone helper', function () {
         'invalid prefix' => '07123456789',
         'letters' => '0812ABCDEF',
     ]);
+
+    it('generates WhatsApp link with country code and without plus sign', function (string $input, string $expected) {
+        expect(Phone::waUrl($input))->toBe($expected);
+    })->with([
+        ['081234567890', 'https://wa.me/6281234567890'],
+        ['+6281234567890', 'https://wa.me/6281234567890'],
+        ['0812-3456-7890', 'https://wa.me/6281234567890'],
+    ]);
+
+    it('returns null waUrl for empty or null phone', function () {
+        expect(Phone::waUrl(null))->toBeNull()
+            ->and(Phone::waUrl(''))->toBeNull();
+    });
 });

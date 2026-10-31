@@ -60,4 +60,20 @@ final class Phone
         // Format E.164 Indonesia: +628 dilanjutkan 7 s.d. 12 digit numerik
         return (bool) preg_match('/^\+628[1-9][0-9]{6,11}$/', $normalized);
     }
+
+    /**
+     * Bentuk tautan WhatsApp (https://wa.me/<nomor> tanpa tanda plus) (docs/05-FEATURE-SPECS-B.md §F-25).
+     * Mengembalikan null bila nomor telepon kosong.
+     */
+    public static function waUrl(?string $phone): ?string
+    {
+        $normalized = self::normalize($phone);
+        if ($normalized === null) {
+            return null;
+        }
+
+        $digits = ltrim($normalized, '+');
+
+        return 'https://wa.me/'.$digits;
+    }
 }

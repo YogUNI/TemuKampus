@@ -214,6 +214,15 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
+                            {{-- Daftar Peserta (F-25) --}}
+                            <a
+                                href="{{ route('organizer.registrations.index', $event) }}"
+                                class="inline-flex min-h-11 items-center gap-1.5 rounded-control border-[1.5px] border-ink-900 bg-ink-900 px-3.5 py-1.5 text-sm font-semibold text-white shadow-sticker transition hover:bg-ink-800"
+                            >
+                                <x-icon name="users" :size="16" />
+                                <span>Daftar Peserta ({{ $activeRegistrationsCount }})</span>
+                            </a>
+
                             {{-- Salin Link --}}
                             <button
                                 type="button"

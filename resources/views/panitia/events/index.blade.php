@@ -280,6 +280,15 @@
                                 </a>
 
                                 <a
+                                    href="{{ route('organizer.registrations.index', $event) }}"
+                                    class="inline-flex min-h-11 items-center gap-1 rounded-control border-[1.5px] border-ink-300 bg-surface px-2.5 py-1 text-xs font-semibold text-ink-800 transition hover:bg-ink-100"
+                                    title="Daftar Peserta Acara"
+                                >
+                                    <x-icon name="users" :size="14" />
+                                    Peserta
+                                </a>
+
+                                <a
                                     href="{{ route('organizer.events.edit', $event) }}"
                                     class="inline-flex min-h-11 items-center gap-1 rounded-control border-[1.5px] border-ink-300 bg-surface px-2.5 py-1 text-xs font-semibold text-ink-800 transition hover:bg-ink-100"
                                     title="Ubah Pengaturan Acara"
