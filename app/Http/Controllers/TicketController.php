@@ -53,17 +53,25 @@ class TicketController
     }
 
     /**
-     * Detail tiket masih berupa halaman sementara sampai sub-step 8.4.
+     * Tampilkan detail tiket peserta (F-20, docs/05-FEATURE-SPECS-B.md).
      */
     public function show(Request $request, string $code): View
     {
         $registration = Registration::query()
-            ->with(['event.organization'])
+            ->with([
+                'event.organization',
+                'event.category',
+                'user.studyProgram.faculty',
+            ])
             ->where('ticket_code', $code)
             ->whereBelongsTo($request->user())
             ->firstOrFail();
 
-        return view('tickets.show', ['registration' => $registration]);
+        return view('tickets.show', [
+            'registration' => $registration,
+            'event' => $registration->event,
+            'user' => $registration->user,
+        ]);
     }
 
     /**

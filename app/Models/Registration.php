@@ -215,4 +215,27 @@ class Registration extends Model
             RegistrationStatus::Rejected->value,
         ]);
     }
+
+    /**
+     * Tentukan apakah pendaftaran ini dapat dibatalkan oleh peserta (BR-12, F-22).
+     *
+     * Syarat:
+     * 1. Acara belum dimulai (event.start_at > now).
+     * 2. Status pendaftaran adalah pending_verification, needs_revision, atau confirmed.
+     */
+    public function canBeCancelled(?CarbonInterface $now = null): bool
+    {
+        $now ??= now();
+
+        if ($this->event === null || $this->event->start_at === null) {
+            return false;
+        }
+
+        return $this->event->start_at->isAfter($now)
+            && in_array($this->status, [
+                RegistrationStatus::PendingVerification,
+                RegistrationStatus::NeedsRevision,
+                RegistrationStatus::Confirmed,
+            ], true);
+    }
 }

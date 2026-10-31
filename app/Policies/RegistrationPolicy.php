@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\RegistrationStatus;
+use App\Enums\Role;
+use App\Models\Registration;
+use App\Models\User;
+
+/**
+ * Policy otorisasi pendaftaran event (docs/02-ARCHITECTURE.md §11, F-20, F-22, F-23).
+ */
+class RegistrationPolicy
+{
+    /**
+     * Pemilik registrasi dapat melihat tiket (F-20).
+     */
+    public function view(User $user, Registration $registration): bool
+    {
+        return $registration->user_id === $user->id;
+    }
+
+    /**
+     * Peserta dapat membatalkan pendaftaran sebelum acara dimulai (BR-12, F-22).
+     */
+    public function cancel(User $user, Registration $registration): bool
+    {
+        if ($registration->user_id !== $user->id) {
+            return false;
+        }
+
+        return $registration->canBeCancelled();
+    }
+
+    /**
+     * Peserta dapat mengirim ulang bukti bila status needs_revision (F-23).
+     */
+    public function resubmit(User $user, Registration $registration): bool
+    {
+        return $registration->user_id === $user->id
+            && $registration->status === RegistrationStatus::NeedsRevision;
+    }
+
+    /**
+     * Pemilik, panitia organisasi acara, atau superadmin dapat melihat bukti bayar (F-19, F-25).
+     */
+    public function viewProof(User $user, Registration $registration): bool
+    {
+        if ($registration->user_id === $user->id) {
+            return true;
+        }
+
+        if ($user->role === Role::Superadmin) {
+            return true;
+        }
+
+        return $user->organizations()
+            ->where('organizations.id', $registration->event->organization_id)
+            ->exists();
+    }
+}
