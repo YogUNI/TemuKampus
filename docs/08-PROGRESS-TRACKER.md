@@ -135,7 +135,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 8.5 | Tiket Saya (data nyata) | F-21 | Y | main | – |
 | [x] | 8.6 | `CancelRegistration` | F-22 | Y | main | – |
 | [x] | 8.7 | `ResubmitProof` | F-23 | Y | main | – |
-| [ ] | 8.8 | Notifikasi M3, M4, M7 | Msg §4 | | | |
+| [x] | 8.8 | Notifikasi M3, M4, M7 | Msg §4 | Y | main | – |
 | [ ] | 8.9 | Test lengkap area pendaftaran | Arch §14 | | | |
 
 ## Fase 9 — Verifikasi & daftar hadir

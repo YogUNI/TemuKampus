@@ -43,7 +43,9 @@ class RegistrationConfirmedNotification extends Notification implements ShouldQu
             ? route('tickets.show', ['code' => $ticketCode])
             : url("/tiket/{$ticketCode}");
 
-        $dateFormatted = $this->event->start_at->locale('id')->isoFormat('dddd, D MMMM Y, HH:mm [WIB]');
+        $dateFormatted = $this->event->start_at
+            ? $this->event->start_at->locale('id')->isoFormat('dddd, D MMMM Y, HH:mm [WIB]')
+            : 'Menyusul';
         $location = $this->event->isOnline() ? 'Online' : (string) ($this->event->location_name ?? 'Kampus UMB');
 
         $mail = (new MailMessage)
@@ -61,6 +63,11 @@ class RegistrationConfirmedNotification extends Notification implements ShouldQu
 
         if ($this->event->isOnline() && ! empty($this->event->online_url)) {
             $mail->line("**Tautan Pertemuan Online:** {$this->event->online_url}");
+        }
+
+        if (Route::has('events.calendar') && ! empty($this->event->slug)) {
+            $calendarUrl = route('events.calendar', $this->event->slug);
+            $mail->line("[Tambah ke Kalender (ICS)]({$calendarUrl})");
         }
 
         $mail->action('Lihat tiket', $ticketUrl)
