@@ -229,12 +229,13 @@
                 </span>
 
                 @if ($registration->canBeCancelled())
-                    <a
-                        href="{{ route('tickets.index') }}"
-                        class="text-xs font-medium text-danger-600 hover:text-danger-700 hover:underline"
+                    <button
+                        type="button"
+                        x-on:click="$dispatch('open-modal', 'cancel-registration-modal')"
+                        class="text-xs font-medium text-danger-600 hover:text-danger-700 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-500 rounded"
                     >
                         {{ __('ticket.detail.cancel_registration') }}
-                    </a>
+                    </button>
                 @endif
             </div>
         </x-card>
@@ -312,12 +313,13 @@
                 </x-button>
 
                 @if ($registration->canBeCancelled())
-                    <a
-                        href="{{ route('tickets.index') }}"
-                        class="text-xs sm:text-sm font-medium text-danger-600 hover:text-danger-700 hover:underline px-2 py-1"
+                    <button
+                        type="button"
+                        x-on:click="$dispatch('open-modal', 'cancel-registration-modal')"
+                        class="text-xs sm:text-sm font-medium text-danger-600 hover:text-danger-700 hover:underline px-2 py-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-500 rounded"
                     >
                         {{ __('ticket.detail.cancel_registration') }}
-                    </a>
+                    </button>
                 @endif
             </div>
         </x-card>
@@ -424,12 +426,13 @@
                 </x-button>
 
                 @if ($registration->canBeCancelled())
-                    <a
-                        href="{{ route('tickets.index') }}"
-                        class="text-xs font-medium text-ink-500 hover:text-danger-600 hover:underline"
+                    <button
+                        type="button"
+                        x-on:click="$dispatch('open-modal', 'cancel-registration-modal')"
+                        class="text-xs font-medium text-ink-500 hover:text-danger-600 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-500 rounded"
                     >
                         {{ __('ticket.detail.cancel_registration') }}
-                    </a>
+                    </button>
                 @endif
             </div>
         </x-card>
@@ -544,6 +547,49 @@
         </div>
     </x-card>
 </div>
+
+@if ($registration->canBeCancelled())
+    <x-modal name="cancel-registration-modal" :title="__('ticket.detail.cancel_modal_title')">
+        <form method="POST" action="{{ route('tickets.cancel', $registration->ticket_code) }}" class="space-y-4">
+            @csrf
+
+            <p class="text-xs sm:text-sm text-ink-700 leading-relaxed">
+                {{ __('ticket.detail.cancel_modal_confirm', ['title' => $event->title]) }}
+            </p>
+
+            @if ($event->is_paid)
+                <div class="rounded-lg border border-signal-200 bg-signal-50 p-3 text-xs sm:text-sm text-signal-900 flex items-start gap-2.5">
+                    <x-icon name="alert-triangle" :size="18" class="text-signal-700 shrink-0 mt-0.5" />
+                    <span>{{ __('ticket.detail.cancel_modal_paid_notice') }}</span>
+                </div>
+            @endif
+
+            <p class="text-xs text-ink-500">
+                {{ __('ticket.detail.cancel_modal_quota_notice') }}
+            </p>
+
+            <div class="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
+                <x-button
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    x-on:click="close()"
+                >
+                    {{ __('ticket.detail.cancel_modal_back') }}
+                </x-button>
+
+                <x-button
+                    type="submit"
+                    variant="danger"
+                    size="md"
+                >
+                    <x-icon name="x" :size="16" />
+                    <span>{{ __('ticket.detail.cancel_modal_submit') }}</span>
+                </x-button>
+            </div>
+        </form>
+    </x-modal>
+@endif
 
 <script>
 function ticketPage() {

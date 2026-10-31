@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Registration\CancelRegistration;
 use App\Enums\RegistrationStatus;
+use App\Exceptions\RegistrationException;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
 use App\Services\ProofStorage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -98,13 +102,51 @@ class TicketController
     }
 
     /**
+     * Batalkan pendaftaran tiket peserta (BR-12, F-22).
+     */
+    public function cancel(Request $request, string $code, CancelRegistration $action): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $registration = Registration::query()
+            ->with('event')
+            ->where('ticket_code', $code)
+            ->firstOrFail();
+
+        // Isolasi pemilik: jika orang lain menebak kode tiket, kembalikan 404 (E-37, F-22)
+        if ($registration->user_id !== $user->id) {
+            abort(404);
+        }
+
+        // Otorisasi Policy `cancel`
+        Gate::authorize('cancel', $registration);
+
+        try {
+            $action->handle(
+                registration: $registration,
+                actor: $user,
+                reason: $request->input('reason')
+            );
+
+            return redirect()
+                ->route('tickets.show', $code)
+                ->with('success', __('ticket.cancel_success'));
+        } catch (RegistrationException $e) {
+            return redirect()
+                ->route('tickets.show', $code)
+                ->with('error', $e->getMessage());
+        }
+    }
+
+    /**
      * @return Builder<Registration>
      */
     private function base(User $user): Builder
     {
         return Registration::query()
             ->whereBelongsTo($user)
-            ->with(['event.organization']);
+            ->with(['event.organization', 'event.category']);
     }
 
     /**

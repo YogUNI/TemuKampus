@@ -91,7 +91,15 @@ return [
         'cancelled_title' => 'Pendaftaran Dibatalkan',
         'cancelled_help' => 'Pendaftaran ini telah dibatalkan.',
         'cannot_cancel_started' => 'Pendaftaran tidak dapat dibatalkan karena acara sudah dimulai.',
+        'cancel_modal_title' => 'Batalkan pendaftaran?',
+        'cancel_modal_confirm' => 'Apakah kamu yakin ingin membatalkan pendaftaran untuk acara :title?',
+        'cancel_modal_paid_notice' => 'Pembayaran tidak dikembalikan otomatis. Hubungi panitia untuk pengembalian dana.',
+        'cancel_modal_quota_notice' => 'Setelah dibatalkan, kuota tiketmu akan dilepaskan.',
+        'cancel_modal_submit' => 'Batalkan pendaftaran',
+        'cancel_modal_back' => 'Kembali',
     ],
+
+    'cancel_success' => 'Pendaftaran berhasil dibatalkan.',
 
     'placeholder' => [
         'title' => 'Halaman tiket lengkap segera hadir',
