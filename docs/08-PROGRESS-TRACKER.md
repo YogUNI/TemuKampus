@@ -136,7 +136,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 8.6 | `CancelRegistration` | F-22 | Y | main | – |
 | [x] | 8.7 | `ResubmitProof` | F-23 | Y | main | – |
 | [x] | 8.8 | Notifikasi M3, M4, M7 | Msg §4 | Y | main | – |
-| [ ] | 8.9 | Test lengkap area pendaftaran | Arch §14 | | | |
+| [x] | 8.9 | Test lengkap area pendaftaran | Arch §14 | Y | main | – |
 
 ## Fase 9 — Verifikasi & daftar hadir
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |
