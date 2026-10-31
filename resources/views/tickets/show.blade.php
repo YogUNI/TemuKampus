@@ -249,9 +249,19 @@
                     <x-icon name="alert-triangle" :size="20" />
                 </div>
                 <div class="space-y-1">
-                    <h2 class="font-display text-base sm:text-lg font-semibold text-ink-900">
-                        {{ __('ticket.detail.revision_title') }}
-                    </h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="font-display text-base sm:text-lg font-semibold text-ink-900">
+                            {{ __('ticket.detail.revision_title') }}
+                        </h2>
+                        @php
+                            $resubmitCount = $registration->resubmitCount();
+                        @endphp
+                        @if ($resubmitCount > 0)
+                            <x-badge tone="amber" class="text-[11px]">
+                                {{ __('ticket.detail.resubmit_count_badge', ['current' => $resubmitCount + 1, 'max' => 5]) }}
+                            </x-badge>
+                        @endif
+                    </div>
                     <p class="text-xs sm:text-sm text-ink-700 leading-relaxed">
                         {{ __('ticket.detail.revision_help') }}
                     </p>
@@ -301,16 +311,31 @@
                 </div>
             @endif
 
+            @if (! $registration->canResubmitProof())
+                <div class="rounded-lg border border-danger-200 bg-danger-50 p-3 text-xs sm:text-sm text-danger-900 flex items-start gap-2.5">
+                    <x-icon name="alert-circle" :size="18" class="text-danger-700 flex-shrink-0 mt-0.5" />
+                    <div>
+                        <span class="font-medium block">{{ __('ticket.detail.resubmit_limit_reached') }}</span>
+                        @if ($event->organization->contact_email)
+                            <span class="mt-1 block text-ink-700">Kontak: <a href="mailto:{{ $event->organization->contact_email }}" class="text-cobalt-600 hover:underline font-semibold">{{ $event->organization->contact_email }}</a></span>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
             <div class="pt-2 flex flex-wrap items-center gap-3 print:hidden">
-                <x-button
-                    href="{{ route('registrations.create', $event->slug) }}"
-                    variant="primary"
-                    size="md"
-                    class="bg-signal-500 hover:bg-signal-600 text-white"
-                >
-                    <x-icon name="upload" :size="16" />
-                    <span>{{ __('ticket.detail.resubmit_btn') }}</span>
-                </x-button>
+                @if ($registration->canResubmitProof())
+                    <x-button
+                        type="button"
+                        x-on:click="$dispatch('open-modal', 'resubmit-proof-modal')"
+                        variant="primary"
+                        size="md"
+                        class="bg-signal-500 hover:bg-signal-600 text-white cursor-pointer"
+                    >
+                        <x-icon name="upload" :size="16" />
+                        <span>{{ __('ticket.detail.resubmit_btn') }}</span>
+                    </x-button>
+                @endif
 
                 @if ($registration->canBeCancelled())
                     <button
@@ -591,7 +616,184 @@
     </x-modal>
 @endif
 
+@if ($registration->canResubmitProof())
+    <x-modal name="resubmit-proof-modal" :title="__('ticket.detail.resubmit_modal_title')">
+        <form
+            method="POST"
+            action="{{ route('tickets.proof.update', $registration->ticket_code) }}"
+            enctype="multipart/form-data"
+            x-data="resubmitDropzone()"
+            class="space-y-4"
+        >
+            @csrf
+
+            <p class="text-xs sm:text-sm text-ink-600 leading-relaxed">
+                {{ __('ticket.detail.resubmit_modal_help') }}
+            </p>
+
+            {{-- Error Message --}}
+            <div x-show="errorMessage" x-cloak class="rounded-lg border border-danger-200 bg-danger-50 p-3 text-xs text-danger-800 flex items-start gap-2">
+                <x-icon name="alert-circle" :size="16" class="text-danger-600 shrink-0 mt-0.5" />
+                <span x-text="errorMessage"></span>
+            </div>
+
+            {{-- Dropzone Area --}}
+            <div class="space-y-2">
+                {{-- Dropzone when empty --}}
+                <div
+                    x-show="!previewUrl"
+                    @dragover.prevent="dragover = true"
+                    @dragleave.prevent="dragover = false"
+                    @drop.prevent="handleDrop($event)"
+                    @click="$refs.proofInput.click()"
+                    :class="dragover ? 'border-cobalt-500 bg-cobalt-50/50' : 'border-ink-300 hover:border-cobalt-400 bg-canvas/60 hover:bg-canvas'"
+                    class="rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition-colors duration-150 ease-snap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500"
+                    tabindex="0"
+                    @keydown.enter.prevent="$refs.proofInput.click()"
+                    @keydown.space.prevent="$refs.proofInput.click()"
+                >
+                    <div class="mx-auto w-10 h-10 rounded-full bg-cobalt-50 text-cobalt-600 flex items-center justify-center">
+                        <x-icon name="upload" :size="20" />
+                    </div>
+                    <p class="mt-2.5 text-xs sm:text-sm font-medium text-ink-900">
+                        Seret & lepas bukti baru di sini, atau <span class="text-cobalt-600 underline">pilih berkas</span>
+                    </p>
+                    <p class="mt-1 text-[11px] text-ink-500">
+                        JPG, PNG, atau WebP — Maks. 4 MB (Min. 300×300 px)
+                    </p>
+                </div>
+
+                {{-- Preview when selected --}}
+                <div x-show="previewUrl" x-cloak class="rounded-xl border border-ink-200 bg-surface p-3 sm:p-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden bg-ink-100 border border-ink-200 shrink-0">
+                            <img :src="previewUrl" alt="Pratinjau Bukti Baru" class="w-full h-full object-cover" />
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs sm:text-sm font-semibold text-ink-900 truncate" x-text="fileName"></p>
+                            <p class="text-[11px] text-ink-500 mt-0.5" x-text="fileSize"></p>
+                            <div class="mt-1.5 flex items-center gap-3">
+                                <button
+                                    type="button"
+                                    @click="$refs.proofInput.click()"
+                                    class="text-xs font-medium text-cobalt-600 hover:text-cobalt-700 hover:underline cursor-pointer"
+                                >
+                                    Ganti foto
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="removeFile()"
+                                    class="text-xs font-medium text-danger-600 hover:text-danger-700 hover:underline cursor-pointer"
+                                >
+                                    Hapus
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <input
+                    x-ref="proofInput"
+                    type="file"
+                    name="payment_proof"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="sr-only"
+                    @change="handleFileSelect($event)"
+                />
+            </div>
+
+            <div class="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
+                <x-button
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    x-on:click="close()"
+                >
+                    {{ __('ticket.detail.cancel_modal_back') }}
+                </x-button>
+
+                <x-button
+                    type="submit"
+                    variant="primary"
+                    size="md"
+                    ::disabled="!hasFile"
+                    class="bg-signal-500 hover:bg-signal-600 text-white border-signal-500"
+                >
+                    <x-icon name="upload" :size="16" />
+                    <span>{{ __('ticket.detail.resubmit_modal_submit') }}</span>
+                </x-button>
+            </div>
+        </form>
+    </x-modal>
+@endif
+
 <script>
+function resubmitDropzone() {
+    return {
+        dragover: false,
+        previewUrl: null,
+        fileName: '',
+        fileSize: '',
+        hasFile: false,
+        errorMessage: null,
+
+        handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                this.processFile(file);
+            }
+        },
+
+        handleDrop(event) {
+            this.dragover = false;
+            const file = event.dataTransfer.files[0];
+            if (file) {
+                this.$refs.proofInput.files = event.dataTransfer.files;
+                this.processFile(file);
+            }
+        },
+
+        processFile(file) {
+            this.errorMessage = null;
+
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                this.errorMessage = 'Format berkas harus berupa JPG, PNG, atau WebP.';
+                this.removeFile();
+                return;
+            }
+
+            if (file.size > 4 * 1024 * 1024) {
+                this.errorMessage = 'Ukuran berkas melebihi batas maksimal 4 MB.';
+                this.removeFile();
+                return;
+            }
+
+            this.fileName = file.name;
+            this.fileSize = (file.size / 1024).toFixed(1) + ' KB';
+            if (file.size > 1024 * 1024) {
+                this.fileSize = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                this.previewUrl = e.target.result;
+                this.hasFile = true;
+            };
+            reader.readAsDataURL(file);
+        },
+
+        removeFile() {
+            this.previewUrl = null;
+            this.fileName = '';
+            this.fileSize = '';
+            this.hasFile = false;
+            if (this.$refs.proofInput) {
+                this.$refs.proofInput.value = '';
+            }
+        }
+    };
+}
 function ticketPage() {
     return {
         copied: false,

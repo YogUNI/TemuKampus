@@ -63,11 +63,11 @@ class RegistrationFactory extends Factory
         ]);
     }
 
-    public function needsRevision(): static
+    public function needsRevision(?string $note = null): static
     {
         return $this->withProtected([
             'status' => RegistrationStatus::NeedsRevision->value,
-            'review_note' => 'Bukti transfer buram, mohon unggah ulang.',
+            'review_note' => $note ?? 'Bukti transfer buram, mohon unggah ulang.',
         ]);
     }
 

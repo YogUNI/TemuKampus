@@ -202,6 +202,22 @@ class RegistrationException extends RuntimeException
         );
     }
 
+    public static function resubmitNotAllowed(?string $message = null): self
+    {
+        return new self(
+            $message ?? 'Bukti baru hanya bisa dikirim ketika panitia meminta revisi.',
+            'RESUBMIT_NOT_ALLOWED'
+        );
+    }
+
+    public static function resubmitLimit(?string $message = null): self
+    {
+        return new self(
+            $message ?? 'Batas pengiriman ulang bukti tercapai. Hubungi panitia.',
+            'RESUBMIT_LIMIT'
+        );
+    }
+
     public static function storageFailed(): self
     {
         return new self(

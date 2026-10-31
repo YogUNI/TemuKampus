@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Registration\CancelRegistration;
+use App\Actions\Registration\ResubmitProof;
 use App\Enums\RegistrationStatus;
 use App\Exceptions\RegistrationException;
+use App\Http\Requests\ResubmitProofRequest;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
@@ -13,6 +15,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -132,6 +135,50 @@ class TicketController
             return redirect()
                 ->route('tickets.show', $code)
                 ->with('success', __('ticket.cancel_success'));
+        } catch (RegistrationException $e) {
+            return redirect()
+                ->route('tickets.show', $code)
+                ->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Unggah ulang bukti pembayaran tiket (F-23).
+     */
+    public function resubmitProof(
+        ResubmitProofRequest $request,
+        string $code,
+        ResubmitProof $action,
+    ): RedirectResponse {
+        /** @var User $user */
+        $user = $request->user();
+
+        $registration = Registration::query()
+            ->with('event')
+            ->where('ticket_code', $code)
+            ->firstOrFail();
+
+        // Isolasi pemilik: jika orang lain menebak kode tiket, kembalikan 404 (E-37, F-23)
+        if ($registration->user_id !== $user->id) {
+            abort(404);
+        }
+
+        // Otorisasi Policy `resubmit`
+        Gate::authorize('resubmit', $registration);
+
+        try {
+            /** @var UploadedFile $proof */
+            $proof = $request->file('payment_proof');
+
+            $action->handle(
+                registration: $registration,
+                actor: $user,
+                proof: $proof,
+            );
+
+            return redirect()
+                ->route('tickets.show', $code)
+                ->with('success', __('ticket.resubmit_success'));
         } catch (RegistrationException $e) {
             return redirect()
                 ->route('tickets.show', $code)

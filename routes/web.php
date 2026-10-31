@@ -93,6 +93,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/tiket', [TicketController::class, 'index'])->name('tickets.index');
     Route::get('/tiket/{code}', [TicketController::class, 'show'])->name('tickets.show');
     Route::get('/tiket/{code}/bukti', [TicketController::class, 'proof'])->name('tickets.proof.show');
+    Route::post('/tiket/{code}/bukti', [TicketController::class, 'resubmitProof'])->middleware('throttle:upload')->name('tickets.proof.update');
     Route::post('/tiket/{code}/batal', [TicketController::class, 'cancel'])->name('tickets.cancel');
 
     /*

@@ -238,4 +238,29 @@ class Registration extends Model
                 RegistrationStatus::Confirmed,
             ], true);
     }
+
+    /**
+     * Hitung berapa kali peserta telah melakukan pengiriman ulang bukti bayar (F-23).
+     * Dihitung dari riwayat transisi `needs_revision` -> `pending_verification` di log.
+     */
+    public function resubmitCount(): int
+    {
+        return $this->statusLogs()
+            ->where('from_status', RegistrationStatus::NeedsRevision->value)
+            ->where('to_status', RegistrationStatus::PendingVerification->value)
+            ->count();
+    }
+
+    /**
+     * Tentukan apakah peserta masih dapat mengirim ulang bukti pembayaran (F-23).
+     *
+     * Syarat:
+     * 1. Status pendaftaran adalah needs_revision.
+     * 2. Belum mencapai batas maksimal 5 kali pengiriman ulang (E-38, F-23).
+     */
+    public function canResubmitProof(): bool
+    {
+        return $this->status === RegistrationStatus::NeedsRevision
+            && $this->resubmitCount() < 5;
+    }
 }

@@ -84,6 +84,11 @@ return [
         'revision_title' => 'Bukti Bayar Perlu Diperbaiki',
         'revision_help' => 'Panitia meminta bukti baru agar pendaftaranmu bisa diverifikasi.',
         'resubmit_btn' => 'Kirim Bukti Baru',
+        'resubmit_modal_title' => 'Kirim Bukti Pembayaran Baru',
+        'resubmit_modal_help' => 'Unggah foto atau tangkapan layar bukti transfer yang jelas (JPG, PNG, atau WebP, maks. 4 MB).',
+        'resubmit_modal_submit' => 'Kirim Bukti Baru',
+        'resubmit_limit_reached' => 'Batas pengiriman ulang bukti tercapai (5 kali). Silakan hubungi panitia penyelenggara bila ada kendala pembayaran.',
+        'resubmit_count_badge' => 'Pengiriman ke-:current dari :max',
         'rejected_title' => 'Pendaftaran Tidak Disetujui',
         'rejected_help' => 'Pendaftaranmu ditolak oleh panitia penyelenggara.',
         'rejected_note' => 'Catatan Panitia: :note',
@@ -100,6 +105,7 @@ return [
     ],
 
     'cancel_success' => 'Pendaftaran berhasil dibatalkan.',
+    'resubmit_success' => 'Bukti baru terkirim.',
 
     'placeholder' => [
         'title' => 'Halaman tiket lengkap segera hadir',
