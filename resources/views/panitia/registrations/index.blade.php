@@ -350,6 +350,19 @@
                         {{-- Aksi Cepat --}}
                         <x-td label="Aksi" align="right">
                             <div class="flex items-center justify-end gap-1.5">
+                                @if ($registration->payment_proof_path)
+                                    <a
+                                        href="{{ route('organizer.registrations.proof', $registration) }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="inline-flex min-h-9 items-center gap-1 rounded-control border border-ink-300 bg-surface px-2.5 py-1 text-xs font-semibold text-ink-800 transition hover:bg-ink-100"
+                                        title="Buka Berkas Bukti Bayar di Tab Baru"
+                                    >
+                                        <x-icon name="eye" :size="13" />
+                                        <span>Bukti</span>
+                                    </a>
+                                @endif
+
                                 @if ($registration->status === \App\Enums\RegistrationStatus::Confirmed)
                                     <a
                                         href="{{ route('tickets.show', $registration->ticket_code) }}"

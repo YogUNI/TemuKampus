@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\Panitia;
 
 use App\Enums\RegistrationStatus;
+use App\Enums\Role;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
+use App\Services\ProofStorage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Pengelolaan daftar pendaftar acara panitia (F-25, docs/05-FEATURE-SPECS-B.md).
@@ -113,5 +116,33 @@ class RegistrationController
             'search' => $search,
             'sort' => $sort,
         ]);
+    }
+
+    /**
+     * Alirkan (stream) berkas bukti pembayaran terotorisasi dari disk privat (docs/02-ARCHITECTURE.md §10.4 & §12, F-25).
+     *
+     * Hanya dapat diakses oleh panitia organisasi pemilik acara atau Superadmin.
+     * Mengalirkan berkas dari disk privat 'proofs' dengan header keamanan:
+     * - Content-Disposition: inline
+     * - X-Content-Type-Options: nosniff
+     * - Cache-Control: private
+     */
+    public function proof(Request $request, Registration $registration, ProofStorage $storage): StreamedResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        // Rute area /panitia hanya dapat diakses oleh admin atau superadmin
+        if (! in_array($user->role, [Role::Admin, Role::Superadmin], true)) {
+            abort(403, 'Hanya panitia atau superadmin yang dapat mengakses rute ini.');
+        }
+
+        Gate::authorize('viewProof', $registration);
+
+        if (! $registration->payment_proof_path) {
+            abort(404, 'Bukti bayar tidak ditemukan.');
+        }
+
+        return $storage->response($registration->payment_proof_path);
     }
 }

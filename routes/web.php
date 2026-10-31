@@ -116,6 +116,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     | Verifikasi pendaftaran & daftar hadir peserta (Fase 9, F-25, docs/02-ARCHITECTURE.md §10.4).
     */
     Route::get('/panitia/acara/{event}/peserta', [PanitiaRegistrationController::class, 'index'])->name('organizer.registrations.index');
+    Route::get('/panitia/pendaftaran/{registration}/bukti', [PanitiaRegistrationController::class, 'proof'])->name('organizer.registrations.proof');
 
     /*
     | Rute Superadmin (F-08, F-29, docs/02-ARCHITECTURE.md §10.5).

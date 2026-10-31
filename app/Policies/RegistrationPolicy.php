@@ -46,6 +46,10 @@ class RegistrationPolicy
      */
     public function viewProof(User $user, Registration $registration): bool
     {
+        if (! $user->isActive()) {
+            return false;
+        }
+
         if ($registration->user_id === $user->id) {
             return true;
         }
