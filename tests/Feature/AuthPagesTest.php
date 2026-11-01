@@ -13,14 +13,14 @@ it('renders the login page', function () {
 
     $this->get('/login')
         ->assertOk()
-        ->assertSee('Masuk ke TemuKampus')
-        ->assertSee('Pakai email dan password akunmu untuk lanjut.')
+        ->assertSee('Masuk')
+        ->assertSee('Lanjutkan mendaftar event kampus.')
         ->assertSee('name="email"', false)
         ->assertSee('name="password"', false)
         ->assertSee('name="remember"', false)
         ->assertSee('Lupa password?')
         ->assertSee('Belum punya akun?')
-        ->assertSee('Daftar sekarang')
+        ->assertSee('Daftar')
         ->assertSee('action="http://temukampus.test/login"', false);
 });
 
@@ -45,7 +45,8 @@ it('renders the register page with every F-01 field', function () {
 
     $this->get('/register')
         ->assertOk()
-        ->assertSee('Buat akun TemuKampus')
+        ->assertSee('Buat akun')
+        ->assertSee('Gratis, dan cukup sekali.')
         ->assertSee('name="account_type"', false)
         ->assertSee('value="umb"', false)
         ->assertSee('value="external"', false)
@@ -118,15 +119,18 @@ it('sends the study programme map so the NIM preview can name the programme', fu
         ->assertSee('Program studi belum dikenali, tidak apa-apa. Admin akan meninjau.');
 });
 
-it('marks the active page in the login and register switch', function () {
+it('links the two auth pages to each other without a fake tab bar', function () {
     $this->withoutVite();
 
-    $login = $this->get('/login')->assertOk()->getContent();
-    $register = $this->get('/register')->assertOk()->getContent();
+    $this->get('/login')
+        ->assertOk()
+        ->assertSee(url('/register'), false)
+        ->assertDontSee('aria-current="page"', false);
 
-    expect($login)->toContain('aria-current="page"')
-        ->and(substr_count($login, 'aria-current="page"'))->toBe(1)
-        ->and(substr_count($register, 'aria-current="page"'))->toBe(1);
+    $this->get('/register')
+        ->assertOk()
+        ->assertSee(url('/login'), false)
+        ->assertDontSee('aria-current="page"', false);
 });
 
 it('uses the split auth layout on both pages', function () {
@@ -135,8 +139,9 @@ it('uses the split auth layout on both pages', function () {
     foreach (['/login', '/register'] as $url) {
         $this->get($url)
             ->assertOk()
-            ->assertSee('Satu tempat untuk')
-            ->assertSee('Kembali ke beranda')
+            ->assertSee('Satu akun untuk semua event kampus.')
+            ->assertSee('Isi data sekali. Daftar event berikutnya tinggal klik.')
+            ->assertSee('Tiket kamu')
             ->assertSee('Lewati ke konten');
     }
 });

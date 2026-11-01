@@ -27,7 +27,7 @@ describe('Sub-step 4.2 Fortify views', function () {
             ->assertSee('Kembali ke halaman masuk')
             ->assertSee('action="http://temukampus.test/forgot-password"', false)
             ->assertSee('Lewati ke konten')
-            ->assertSee('Kembali ke beranda');
+            ->assertSee('Satu akun untuk semua event kampus.');
 
         expect($response->getContent())->not->toContain('·');
     });

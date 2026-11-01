@@ -7,6 +7,7 @@
     'autocomplete' => 'new-password',
     'checklist' => false,
     'value' => '',
+    'variant' => 'default',
 ])
 
 @php
@@ -23,8 +24,17 @@
         $error ? $id.'-error' : null,
     ])->filter()->implode(' ');
 
-    $classes = 'block w-full min-h-11 rounded-control border-[1.5px] bg-surface py-2.5 pl-3.5 pr-12 text-base text-ink-900 placeholder:text-ink-400 transition-colors duration-150 '
-        .($error ? 'border-danger-500' : 'border-ink-200 hover:border-ink-300');
+    $isAuth = $variant === 'auth';
+
+    $shape = $isAuth
+        ? 'h-[52px] rounded-[12px] pl-4 pr-[6.5rem] font-medium'
+        : 'min-h-11 rounded-control py-2.5 pl-3.5 pr-12';
+
+    $border = $error
+        ? 'border-danger-500'
+        : ($isAuth ? 'border-ink-900 hover:border-cobalt-500' : 'border-ink-200 hover:border-ink-300');
+
+    $classes = 'block w-full border-[1.5px] bg-surface text-base text-ink-900 placeholder:text-ink-400 transition-colors duration-150 '.$shape.' '.$border;
 
     // Nama kolom ikut dibacakan supaya dua tombol mata di satu halaman tidak tertukar.
     $showLabel = $label ? __('auth.password_show').': '.$label : __('auth.password_show');
@@ -50,16 +60,28 @@
             {{ $attributes->merge(['class' => $classes]) }}
         />
 
-        <button
-            type="button"
-            x-on:click="show = !show"
-            x-bind:aria-pressed="show.toString()"
-            class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-control text-ink-500 transition-colors duration-150 hover:text-ink-900"
-        >
-            <span class="sr-only" x-text="show ? @js($hideLabel) : @js($showLabel)">{{ $showLabel }}</span>
-            <span x-show="!show" aria-hidden="true"><x-icon name="eye" :size="18" /></span>
-            <span x-show="show" x-cloak aria-hidden="true"><x-icon name="eye-off" :size="18" /></span>
-        </button>
+        @if ($isAuth)
+            <button
+                type="button"
+                x-on:click="show = ! show"
+                x-bind:aria-pressed="show.toString()"
+                class="absolute inset-y-0 right-2.5 flex items-center rounded-[8px] px-2 text-sm font-semibold text-cobalt-600 transition-colors duration-150 hover:text-cobalt-700"
+            >
+                <span class="sr-only" x-text="show ? @js($hideLabel) : @js($showLabel)">{{ $showLabel }}</span>
+                <span aria-hidden="true" x-text="show ? @js(__('auth.password_hide_short')) : @js(__('auth.password_show_short'))">{{ __('auth.password_show_short') }}</span>
+            </button>
+        @else
+            <button
+                type="button"
+                x-on:click="show = !show"
+                x-bind:aria-pressed="show.toString()"
+                class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-control text-ink-500 transition-colors duration-150 hover:text-ink-900"
+            >
+                <span class="sr-only" x-text="show ? @js($hideLabel) : @js($showLabel)">{{ $showLabel }}</span>
+                <span x-show="!show" aria-hidden="true"><x-icon name="eye" :size="18" /></span>
+                <span x-show="show" x-cloak aria-hidden="true"><x-icon name="eye-off" :size="18" /></span>
+            </button>
+        @endif
     </div>
 
     @if ($hint)

@@ -653,6 +653,26 @@
         translate: 0 calc(var(--parallax, 0px) - 6px);
     }
 
+    /* ---------- Kotak centang kustom (halaman masuk & daftar) ---------- */
+    .check-box > svg {
+        opacity: 0;
+        transition: opacity 150ms var(--ease-snap);
+    }
+
+    .peer:checked ~ .check-box {
+        background-color: var(--color-cobalt-500);
+        border-color: var(--color-cobalt-500);
+    }
+
+    .peer:checked ~ .check-box > svg {
+        opacity: 1;
+    }
+
+    .peer:focus-visible ~ .check-box {
+        outline: 2px solid var(--color-cobalt-500);
+        outline-offset: 2px;
+    }
+
     /* ---------- Reveal saat digulir ---------- */
     html.has-js [data-reveal] {
         opacity: 0;

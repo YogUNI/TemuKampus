@@ -71,8 +71,9 @@
                     <x-password-input name="demo_password_error" label="Password" error="password minimal 8 karakter dengan huruf dan angka." required />
                 </div>
 
-                <div class="mt-6 max-w-sm">
-                    <x-auth-switch active="login" />
+                <div class="mt-6 max-w-sm space-y-3">
+                    <x-checkbox name="demo_remember" label="Ingat saya" checked />
+                    <x-checkbox name="demo_terms" label="Saya setuju dengan syarat dan kebijakan privasi." />
                 </div>
             </x-card>
         </section>

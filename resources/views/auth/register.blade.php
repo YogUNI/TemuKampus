@@ -2,23 +2,24 @@
 
 @section('title', __('auth.register.title'))
 @section('subtitle', __('auth.register.subtitle'))
+@section('form_width', 'max-w-[440px]')
 
 @section('content')
     @php
         // Markup tautan dibuat di sini (bukan input pengguna), jadi aman dirender mentah.
-        $termsLink = '<a href="'.url('/syarat').'" class="font-medium text-cobalt-600 underline decoration-cobalt-200 underline-offset-2 hover:text-cobalt-700">'.__('auth.register.terms_link').'</a>';
-        $privacyLink = '<a href="'.url('/privasi').'" class="font-medium text-cobalt-600 underline decoration-cobalt-200 underline-offset-2 hover:text-cobalt-700">'.__('auth.register.privacy_link').'</a>';
+        $termsLink = '<a href="'.url('/syarat').'" class="font-semibold text-cobalt-600 underline underline-offset-2 hover:text-cobalt-700">'.__('auth.register.terms_link').'</a>';
+        $privacyLink = '<a href="'.url('/privasi').'" class="font-semibold text-cobalt-600 underline underline-offset-2 hover:text-cobalt-700">'.__('auth.register.privacy_link').'</a>';
 
-        $radioCard = 'peer-checked:border-ink-900 peer-checked:shadow-sticker peer-focus-visible:ring-3 peer-focus-visible:ring-cobalt-500 peer-focus-visible:ring-offset-2';
+        $chip = 'inline-flex h-11 items-center rounded-full border-[1.5px] border-ink-900 bg-surface px-4 text-sm font-semibold text-ink-900 transition-colors duration-150 '
+            .'peer-checked:bg-ink-900 peer-checked:text-white '
+            .'peer-focus-visible:ring-2 peer-focus-visible:ring-cobalt-500 peer-focus-visible:ring-offset-2';
     @endphp
 
-    <x-auth-switch active="register" />
-
     @if ($errors->any())
-        <div role="alert" class="mt-5 flex items-start gap-2 rounded-control border-[1.5px] border-danger-500 bg-danger-100 p-3 text-sm text-danger-700">
+        <div role="alert" class="mb-[18px] flex items-start gap-2 rounded-[12px] border-[1.5px] border-danger-500 bg-danger-100 p-3 text-sm text-danger-700">
             <x-icon name="triangle-alert" :size="16" class="mt-0.5" />
             <div>
-                <p class="font-medium">{{ __('auth.error_summary') }}</p>
+                <p class="font-semibold">{{ __('auth.error_summary') }}</p>
                 <p class="mt-0.5">{{ $errors->first() }}</p>
             </div>
         </div>
@@ -27,43 +28,26 @@
     <form
         method="POST"
         action="{{ url('/register') }}"
-        class="mt-5 space-y-5"
+        class="space-y-[16px]"
         x-data="{ type: @js(old('account_type', 'umb')), loading: false }"
         x-on:submit="loading = true"
         x-init="$el.querySelector('[aria-invalid=true]')?.focus()"
     >
         @csrf
 
-        {{-- Jenis akun --}}
+        {{-- Jenis akun sebagai chip: dua pilihan, bukan kartu besar. --}}
         <fieldset>
-            <legend class="text-sm font-medium text-ink-700">{{ __('auth.register.account_type') }}</legend>
-            <p class="mt-1 text-sm text-ink-500">{{ __('auth.register.account_type_hint') }}</p>
+            <legend class="sr-only">{{ __('auth.register.account_type') }}</legend>
 
-            <div class="mt-2.5 grid gap-2 sm:grid-cols-2">
+            <div class="flex flex-wrap gap-2">
                 <label class="cursor-pointer">
                     <input type="radio" name="account_type" value="umb" x-model="type" class="peer sr-only">
-                    <span class="flex h-full items-start gap-3 rounded-card border-[1.5px] border-ink-200 bg-surface p-3 transition-[box-shadow,border-color] duration-150 hover:border-ink-300 {{ $radioCard }}">
-                        <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-cobalt-50 text-cobalt-600">
-                            <x-icon name="graduation-cap" :size="18" />
-                        </span>
-                        <span class="min-w-0">
-                            <span class="block text-sm font-semibold text-ink-900">{{ __('auth.register.umb') }}</span>
-                            <span class="mt-0.5 block text-xs leading-relaxed text-ink-500">{{ __('auth.register.umb_hint') }}</span>
-                        </span>
-                    </span>
+                    <span class="{{ $chip }}">{{ __('auth.register.umb') }}</span>
                 </label>
 
                 <label class="cursor-pointer">
                     <input type="radio" name="account_type" value="external" x-model="type" class="peer sr-only">
-                    <span class="flex h-full items-start gap-3 rounded-card border-[1.5px] border-ink-200 bg-surface p-3 transition-[box-shadow,border-color] duration-150 hover:border-ink-300 {{ $radioCard }}">
-                        <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-ink-100 text-ink-700">
-                            <x-icon name="globe" :size="18" />
-                        </span>
-                        <span class="min-w-0">
-                            <span class="block text-sm font-semibold text-ink-900">{{ __('auth.register.external') }}</span>
-                            <span class="mt-0.5 block text-xs leading-relaxed text-ink-500">{{ __('auth.register.external_hint') }}</span>
-                        </span>
-                    </span>
+                    <span class="{{ $chip }}">{{ __('auth.register.external') }}</span>
                 </label>
             </div>
 
@@ -74,8 +58,8 @@
             @endif
         </fieldset>
 
-        {{-- Identitas --}}
         <x-input
+            variant="auth"
             name="name"
             :label="__('auth.register.name')"
             :placeholder="__('auth.register.name_placeholder')"
@@ -86,10 +70,10 @@
         />
 
         <x-input
+            variant="auth"
             name="email"
             type="email"
             :label="__('auth.register.email')"
-            :hint="__('auth.register.email_hint')"
             :placeholder="__('auth.email_placeholder')"
             :value="old('email')"
             autocomplete="email"
@@ -109,9 +93,9 @@
             ]), @js(old('nim', '')))"
         >
             <x-input
+                variant="auth"
                 name="nim"
                 :label="__('auth.register.nim')"
-                :hint="__('auth.register.nim_hint')"
                 :value="old('nim')"
                 inputmode="numeric"
                 maxlength="11"
@@ -123,23 +107,28 @@
                 :error="$errors->first('nim')"
             />
 
-            <p class="mt-1.5 flex items-center gap-1.5 text-sm" x-show="digits.length >= 5" x-cloak aria-live="polite">
-                <x-icon
-                    name="id-card"
-                    :size="16"
-                    x-bind:class="state === 'future' ? 'text-danger-600' : (state === 'known' ? 'text-cobalt-600' : 'text-ink-400')"
-                />
-                <span
-                    x-text="preview"
-                    :class="state === 'known' ? 'font-medium text-ink-700' : (state === 'future' ? 'font-medium text-danger-600' : 'text-ink-500')"
-                ></span>
-                <span class="ml-auto shrink-0 text-xs tabular text-ink-400" x-text="digits.length + '/11'"></span>
-            </p>
+            {{-- Pratinjau prodi & angkatan, mengikuti kotak mint di referensi. --}}
+            <div
+                class="mt-2 flex items-center gap-2 rounded-[10px] border-[1.5px] px-3 py-2 text-sm font-semibold"
+                x-show="digits.length >= 5"
+                x-cloak
+                aria-live="polite"
+                x-bind:class="state === 'known'
+                    ? 'border-mint-700 bg-surface text-mint-700'
+                    : (state === 'future' ? 'border-danger-500 bg-danger-100 text-danger-600' : 'border-ink-200 bg-surface text-ink-500')"
+            >
+                <x-icon name="id-card" :size="16" class="shrink-0" />
+                <span x-text="preview"></span>
+                <span class="ml-auto shrink-0 text-xs font-medium tabular text-ink-400" x-text="digits.length + '/11'"></span>
+            </div>
+
+            <p class="mt-1.5 text-sm text-ink-500">{{ __('auth.register.nim_hint') }}</p>
         </div>
 
         {{-- Asal institusi (hanya akun umum) --}}
         <div x-show="type === 'external'" x-cloak>
             <x-input
+                variant="auth"
                 name="institution_name"
                 :label="__('auth.register.institution')"
                 :placeholder="__('auth.register.institution_placeholder')"
@@ -152,6 +141,7 @@
         </div>
 
         <x-input
+            variant="auth"
             name="phone"
             type="tel"
             :label="__('auth.register.phone')"
@@ -163,11 +153,10 @@
             :error="$errors->first('phone')"
         />
 
-        {{-- Keamanan --}}
         <x-password-input
+            variant="auth"
             name="password"
             :label="__('auth.register.password')"
-            :hint="__('auth.register.password_hint')"
             autocomplete="new-password"
             required
             checklist
@@ -175,6 +164,7 @@
         />
 
         <x-password-input
+            variant="auth"
             name="password_confirmation"
             :label="__('auth.register.password_confirmation')"
             autocomplete="new-password"
@@ -182,20 +172,10 @@
             :error="$errors->first('password_confirmation')"
         />
 
-        {{-- Persetujuan --}}
         <div>
-            <label for="terms" class="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-ink-700">
-                <input
-                    id="terms"
-                    name="terms"
-                    type="checkbox"
-                    value="1"
-                    required
-                    class="mt-0.5 h-4.5 w-4.5 shrink-0 rounded-[5px] border-[1.5px] border-ink-300 text-cobalt-500"
-                    @checked(old('terms'))
-                >
+            <x-checkbox name="terms" id="terms" value="1" required :checked="(bool) old('terms')">
                 <span>{!! __('auth.register.terms', ['terms' => $termsLink, 'privacy' => $privacyLink]) !!}</span>
-            </label>
+            </x-checkbox>
 
             @if ($errors->has('terms'))
                 <p class="mt-1.5 flex items-center gap-1.5 text-sm text-danger-600">
@@ -204,13 +184,19 @@
             @endif
         </div>
 
-        <x-button type="submit" class="w-full" x-bind:disabled="loading" x-bind:aria-busy="loading.toString()">
+        <x-button
+            type="submit"
+            weight="bold"
+            class="h-[52px] w-full rounded-[12px] text-base"
+            x-bind:disabled="loading"
+            x-bind:aria-busy="loading.toString()"
+        >
             <span x-text="loading ? @js(__('auth.register.loading')) : @js(__('auth.register.submit'))">{{ __('auth.register.submit') }}</span>
         </x-button>
     </form>
 
-    <p class="mt-5 border-t border-ink-100 pt-4 text-center text-sm text-ink-600">
+    <p class="mt-5 text-center text-sm text-ink-600">
         {{ __('auth.register.have_account') }}
-        <a href="{{ url('/login') }}" class="inline-flex min-h-11 items-center px-1 font-medium text-cobalt-600 hover:text-cobalt-700">{{ __('auth.register.login_link') }}</a>
+        <a href="{{ url('/login') }}" class="font-semibold text-cobalt-600 underline underline-offset-2 hover:text-cobalt-700">{{ __('auth.register.login_link') }}</a>
     </p>
 @endsection

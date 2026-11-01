@@ -1,6 +1,7 @@
 @props([
     'variant' => 'primary',
     'size' => 'md',
+    'weight' => null,
     'loading' => false,
     'loadingLabel' => 'Mengirim…',
     'href' => null,
@@ -8,7 +9,16 @@
 ])
 
 @php
-    $base = 'inline-flex items-center justify-center gap-2 rounded-control font-medium transition-[transform,box-shadow,background-color,color] duration-150 ease-snap disabled:pointer-events-none disabled:opacity-60';
+    $base = 'inline-flex items-center justify-center gap-2 rounded-control transition-[transform,box-shadow,background-color,color] duration-150 ease-snap disabled:pointer-events-none disabled:opacity-60';
+
+    // Bobot huruf sebagai prop supaya tidak bergantung pada urutan utilitas.
+    $weights = [
+        'medium' => 'font-medium',
+        'semibold' => 'font-semibold',
+        'bold' => 'font-bold',
+    ];
+
+    $fontWeight = $weights[$weight ?? 'medium'] ?? $weights['medium'];
 
     $sizes = [
         // Target sentuh ≥ 44 px di mobile, boleh lebih rapat di desktop (DESIGN §5, §11).
@@ -24,7 +34,7 @@
         'danger' => 'border-[1.5px] border-danger-500 bg-surface text-danger-600 hover:bg-danger-100 active:translate-x-0.5 active:translate-y-0.5',
     ];
 
-    $classes = trim($base.' '.($sizes[$size] ?? $sizes['md']).' '.($variants[$variant] ?? $variants['primary']));
+    $classes = trim($base.' '.$fontWeight.' '.($sizes[$size] ?? $sizes['md']).' '.($variants[$variant] ?? $variants['primary']));
 @endphp
 
 @if ($href)

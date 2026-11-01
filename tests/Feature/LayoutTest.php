@@ -144,7 +144,7 @@ it('renders the split authentication layout', function () {
         ->toContain('name="email"')
         ->toContain('name="password"')
         ->toContain('Lupa kata sandi?')
-        ->toContain('Kembali ke beranda');
+        ->toContain('Satu akun untuk semua event kampus.');
 });
 
 /*

@@ -162,12 +162,14 @@ it('strictly enforces no middle dot separators in any blade view file', function
     expect($violations)->toBeEmpty();
 });
 
-it('verifies dark auth card feature points use solid badge instead of bare signal text icon', function () {
+it('keeps the auth panel legible with an inverted mark on cobalt', function () {
     $this->withoutVite();
 
     $html = $this->get('/login')->getContent();
 
     expect($html)
-        ->toContain('bg-signal-500 text-ink-900')
+        // Panel Cobalt memakai tiket putih + takik Cobalt, bukan putih di atas putih.
+        ->toContain('bg-cobalt-500')
+        ->toContain('fill-white')
         ->not->toContain('text-signal-500');
 });

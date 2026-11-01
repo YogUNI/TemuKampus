@@ -5,6 +5,7 @@
     'hint' => null,
     'required' => false,
     'type' => 'text',
+    'variant' => 'default',
 ])
 
 @php
@@ -15,8 +16,20 @@
         $error ? $id.'-error' : null,
     ])->filter()->implode(' ');
 
-    $classes = 'block w-full min-h-11 rounded-control border-[1.5px] bg-surface px-3.5 py-2.5 text-base text-ink-900 placeholder:text-ink-400 transition-colors duration-150 disabled:cursor-not-allowed disabled:bg-ink-100 disabled:text-ink-500 '
-        .($error ? 'border-danger-500' : 'border-ink-200 hover:border-ink-300');
+    /*
+     * `variant="auth"` mengikuti referensi halaman Masuk/Daftar: tinggi 52 px,
+     * radius 12 px, border Ink penuh, teks 16 px medium.
+     */
+    $shape = $variant === 'auth'
+        ? 'h-[52px] rounded-[12px] px-4 font-medium'
+        : 'min-h-11 rounded-control px-3.5 py-2.5';
+
+    $border = $error
+        ? 'border-danger-500'
+        : ($variant === 'auth' ? 'border-ink-900 hover:border-cobalt-500' : 'border-ink-200 hover:border-ink-300');
+
+    $classes = 'block w-full border-[1.5px] bg-surface text-base text-ink-900 placeholder:text-ink-400 transition-colors duration-150 disabled:cursor-not-allowed disabled:bg-ink-100 disabled:text-ink-500 '
+        .$shape.' '.$border;
 @endphp
 
 <div class="space-y-1.5">

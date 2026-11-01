@@ -49,7 +49,7 @@ it('renders the custom login view via Fortify loginView route', function () {
 
     $this->get('/login')
         ->assertOk()
-        ->assertSee('Masuk ke TemuKampus')
+        ->assertSee('Lanjutkan mendaftar event kampus.')
         ->assertSee('name="email"', false)
         ->assertSee('name="password"', false);
 });
@@ -59,7 +59,7 @@ it('renders the custom register view via Fortify registerView route', function (
 
     $this->get('/register')
         ->assertOk()
-        ->assertSee('Buat akun TemuKampus')
+        ->assertSee('Gratis, dan cukup sekali.')
         ->assertSee('name="account_type"', false)
         ->assertSee('name="nim"', false);
 });

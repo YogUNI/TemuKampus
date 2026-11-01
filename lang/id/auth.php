@@ -17,7 +17,18 @@ return [
     'email_placeholder' => 'nama@example.com',
     'password_show' => 'Tampilkan password',
     'password_hide' => 'Sembunyikan password',
+    'password_show_short' => 'Tampilkan',
+    'password_hide_short' => 'Sembunyikan',
     'error_summary' => 'Ada yang perlu diperbaiki sebelum lanjut.',
+
+    /*
+    | Panel merek di sisi kiri halaman masuk & daftar.
+    */
+    'panel' => [
+        'headline' => 'Satu akun untuk semua event kampus.',
+        'body' => 'Isi data sekali. Daftar event berikutnya tinggal klik.',
+        'ticket_label' => 'Tiket kamu',
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -32,28 +43,28 @@ return [
     ],
 
     'login' => [
-        'title' => 'Masuk ke TemuKampus',
-        'subtitle' => 'Pakai email dan password akunmu untuk lanjut.',
+        'title' => 'Masuk',
+        'subtitle' => 'Lanjutkan mendaftar event kampus.',
         'email' => 'Email',
         'password' => 'Password',
-        'remember' => 'Ingat saya di perangkat ini',
+        'remember' => 'Ingat saya',
         'forgot' => 'Lupa password?',
         'submit' => 'Masuk',
         'loading' => 'Memeriksa…',
         'no_account' => 'Belum punya akun?',
-        'register_link' => 'Daftar sekarang',
+        'register_link' => 'Daftar',
         'help' => 'Akun ditangguhkan atau NIM bermasalah? Hubungi admin lewat halaman Bantuan.',
     ],
 
     'register' => [
-        'title' => 'Buat akun TemuKampus',
-        'subtitle' => 'Cukup sekali daftar untuk semua acara kampus.',
+        'title' => 'Buat akun',
+        'subtitle' => 'Gratis, dan cukup sekali.',
 
         'account_type' => 'Jenis akun',
         'account_type_hint' => 'Pilih sesuai statusmu. Bisa diubah lewat admin kalau salah pilih.',
         'umb' => 'Mahasiswa UMB',
         'umb_hint' => 'NIM dipakai untuk mencocokkan program studi dan angkatan.',
-        'external' => 'Umum',
+        'external' => 'Peserta luar UMB',
         'external_hint' => 'Untuk peserta dari luar UMB yang ikut acara terbuka.',
 
         'name' => 'Nama lengkap',
