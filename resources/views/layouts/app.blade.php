@@ -7,6 +7,7 @@
     $isSuperadmin = $user?->role === \App\Enums\Role::Superadmin;
     $isAdmin = $isSuperadmin || $user?->role === \App\Enums\Role::Admin;
     $onCatalog = request()->is('acara', 'acara/*', 'e/*');
+    $onOrganizations = request()->is('organisasi', 'organisasi/*', 'o/*');
     $onTickets = request()->is('tiket', 'tiket/*');
 @endphp
 <!DOCTYPE html>
@@ -32,51 +33,29 @@
 
 <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-ink-900 focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-white">Lewati ke konten</a>
 
-<header class="sticky top-0 z-40 border-b border-ink-200/80 bg-paper/95 backdrop-blur-sm">
-    <div class="mx-auto flex h-16 w-full max-w-[1200px] items-center gap-2 px-4 sm:px-6 lg:px-8">
+<header class="sticky top-0 z-40 border-b-[1.5px] border-ink-200 bg-surface">
+    <div class="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 lg:px-8">
 
-        <a href="{{ url('/') }}" class="flex min-h-11 items-center gap-2 rounded-control py-1 pr-2" aria-label="TemuKampus — ke beranda">
-            <span class="flex h-9 w-9 items-center justify-center rounded-[10px] bg-cobalt-500 text-white shadow-sticker">
-                <x-icon name="ticket" :size="20" />
-            </span>
-            <span class="font-display text-lg font-semibold tracking-tight">TemuKampus</span>
-        </a>
-
-        <nav class="ml-3 hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
-            <x-nav-link href="{{ url('/acara') }}" :active="$onCatalog">Acara</x-nav-link>
-            @auth
-                <x-nav-link href="{{ url('/tiket') }}" :active="$onTickets">Tiket saya</x-nav-link>
-            @endauth
-            @if ($isAdmin)
-                <x-nav-link href="{{ url($isSuperadmin ? '/admin' : '/panitia') }}" :active="request()->is('panitia', 'panitia/*', 'admin', 'admin/*')">Panel</x-nav-link>
-            @endif
-        </nav>
-
-        <div class="ml-auto flex items-center gap-1 sm:gap-2">
-            <form method="get" action="{{ url('/acara') }}" role="search" class="hidden sm:block">
-                <label for="cari-header" class="sr-only">Cari acara</label>
-                <div class="relative">
-                    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400">
-                        <x-icon name="search" :size="18" />
-                    </span>
-                    <input
-                        id="cari-header"
-                        name="q"
-                        type="search"
-                        value="{{ request('q') }}"
-                        placeholder="Cari acara atau organisasi"
-                        class="h-11 w-44 rounded-control border-[1.5px] border-ink-200 bg-surface pl-10 pr-3 text-sm text-ink-900 placeholder:text-ink-400 focus:border-cobalt-500 focus:outline-none lg:w-64"
-                    >
-                </div>
-            </form>
-
-            <a href="{{ url('/acara') }}" class="inline-flex h-11 w-11 items-center justify-center rounded-control text-ink-700 hover:bg-ink-100 sm:hidden" aria-label="Cari acara">
-                <x-icon name="search" />
+        <div class="flex min-w-0 items-center gap-6 lg:gap-10">
+            <a href="{{ url('/') }}" class="flex items-center gap-2" aria-label="TemuKampus — ke beranda">
+                <x-brand-mark :size="32" />
+                <span class="font-display text-xl font-extrabold tracking-[-0.03em]">Temu<span class="font-medium">Kampus</span></span>
             </a>
 
+            <nav class="hidden items-center gap-7 md:flex" aria-label="Navigasi utama">
+                <x-nav-link href="{{ url('/acara') }}" :active="$onCatalog">Acara</x-nav-link>
+                <x-nav-link href="{{ url('/organisasi') }}" :active="$onOrganizations">Organisasi</x-nav-link>
+                <x-nav-link href="{{ url('/tiket') }}" :active="$onTickets">Tiket saya</x-nav-link>
+                @if ($isAdmin)
+                    <x-nav-link href="{{ url($isSuperadmin ? '/admin' : '/panitia') }}" :active="request()->is('panitia', 'panitia/*', 'admin', 'admin/*')">Panel</x-nav-link>
+                @endif
+            </nav>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-2">
             @guest
                 <x-button href="{{ url('/login') }}" variant="ghost" size="sm">Masuk</x-button>
-                <x-button href="{{ url('/register') }}" variant="primary" size="sm" class="hidden sm:inline-flex">Daftar</x-button>
+                <x-button href="{{ url('/register') }}" size="sm">Daftar</x-button>
             @else
                 <div class="relative" x-data="{ open: false }" x-on:keydown.escape.window="open = false" x-on:click.outside="open = false">
                     <button
@@ -84,9 +63,9 @@
                         x-on:click="open = ! open"
                         x-bind:aria-expanded="open ? 'true' : 'false'"
                         aria-haspopup="menu"
-                        class="flex h-11 items-center gap-2 rounded-control border-[1.5px] border-ink-200 bg-surface pl-1.5 pr-2.5 text-sm font-medium hover:border-ink-300"
+                        class="flex h-11 items-center gap-2 rounded-full border-[1.5px] border-ink-200 bg-surface pl-1 pr-2.5 text-sm font-semibold hover:border-ink-400"
                     >
-                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-ink-900 text-xs font-semibold uppercase text-white">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-ink-900 text-xs font-bold uppercase text-white">
                             {{ mb_substr($user->name, 0, 2) }}
                         </span>
                         <span class="hidden max-w-[9rem] truncate sm:inline">{{ $user->name }}</span>

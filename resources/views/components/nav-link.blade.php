@@ -2,13 +2,12 @@
 
 @php
     /*
-     * Tautan navigasi desktop. Status aktif memakai `aria-current="page"`
-     * (bukan hanya warna) agar terbaca pembaca layar (docs/04-DESIGN.md §11).
+     * Tautan navigasi desktop (referensi Beranda desktop: nav datar 15 px,
+     * jarak 28 px). Status aktif ditandai `aria-current="page"` + warna Cobalt,
+     * bukan hanya warna (docs/04-DESIGN.md §11).
      */
-    $classes = 'inline-flex min-h-11 items-center rounded-control px-3 text-sm font-medium transition-colors duration-150 '
-        .($active
-            ? 'bg-ink-900 text-white'
-            : 'text-ink-700 hover:bg-ink-100 hover:text-ink-900');
+    $classes = 'inline-flex min-h-11 items-center text-[15px] font-semibold transition-colors duration-150 '
+        .($active ? 'text-cobalt-600' : 'text-ink-700 hover:text-cobalt-600');
 @endphp
 
 <a

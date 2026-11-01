@@ -41,6 +41,7 @@ Route::get('/e/{event:slug}', [EventController::class, 'show'])->name('events.sh
 Route::get('/e/{event:slug}/kalender.ics', [EventController::class, 'calendar'])->name('events.calendar');
 
 Route::get('/o/{organization:slug}', [PublicOrganizationController::class, 'show'])->name('organizations.show');
+Route::get('/organisasi', [PublicOrganizationController::class, 'index'])->name('organizations.directory');
 
 /*
 | Rute peserta yang memerlukan autentikasi, status aktif, dan email terverifikasi (docs/02-ARCHITECTURE.md §10.3).

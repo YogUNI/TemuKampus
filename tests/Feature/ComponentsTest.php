@@ -59,15 +59,15 @@ it('renders a select with a label and a chevron icon', function () {
 it('renders every badge tone', function (string $tone, string $class) {
     $html = Blade::render("<x-badge tone=\"{$tone}\">Label</x-badge>");
 
-    expect($html)->toContain($class)->toContain('rounded-badge');
+    expect($html)->toContain($class)->toContain('rounded-[8px]')->toContain('h-6');
 })->with([
-    ['mint', 'border-mint-500'],
+    ['mint', 'border-mint-700'],
     ['ink', 'bg-ink-900'],
     ['cobalt', 'bg-cobalt-500'],
     ['signal', 'bg-signal-500'],
     ['danger', 'bg-danger-100'],
     ['outline', 'border-ink-900'],
-    ['neutral', 'text-ink-500'],
+    ['neutral', 'text-ink-600'],
 ]);
 
 it('renders a status pill for every registration status using the enum label and colour', function (RegistrationStatus $status) {

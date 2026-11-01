@@ -3,43 +3,44 @@
 @section('full-title', 'TemuKampus — Event kampus UMB')
 
 @section('content')
-    <section class="mx-auto w-full max-w-[1200px] px-4 pb-2 pt-8 sm:px-6 sm:pt-12 lg:px-8">
-        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-12">
+    <section class="mx-auto w-full max-w-[1200px] px-4 pb-2 pt-6 sm:px-6 sm:pt-10 lg:px-8 lg:pt-12">
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_540px] lg:items-center lg:gap-10">
 
-            <div class="max-w-2xl">
-                <h1 class="font-display text-3xl leading-[1.1] tracking-tight sm:text-4xl lg:text-[2.75rem]">
-                    Event kampus UMB,<br class="hidden sm:block"> tanpa cari-cari di grup WA.
+            <div>
+                <h1 class="font-display text-[36px] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-5xl sm:leading-[1.05] lg:text-[68px] lg:leading-[.98] lg:tracking-[-0.035em]">
+                    Event kampus UMB, tanpa cari-cari di grup WA.
                 </h1>
 
-                <p class="mt-4 max-w-xl text-base leading-relaxed text-ink-600">
-                    Lihat jadwal, cek syarat, daftar sekali jalan. Tiket dan status pembayaran ada di satu tempat.
+                <p class="mt-3 max-w-[460px] text-base leading-relaxed text-ink-500 sm:mt-5 sm:text-[19px]">
+                    Lihat jadwal, cek syarat, daftar sekali jalan. Poster, harga, SKP, dan siapa yang boleh ikut, semuanya jelas sebelum kamu daftar.
                 </p>
 
-                {{-- Kolom cari berbentuk tiket bertakik --}}
+                {{-- Kolom cari berbentuk tiket bertakik (referensi Beranda desktop: 72 px) --}}
                 <form
                     method="get"
                     action="{{ url('/acara') }}"
                     role="search"
-                    class="ticket-shape shadow-ticket mt-7 flex w-full max-w-xl items-center gap-2 rounded-ticket border-[1.5px] border-ink-900 bg-surface p-2"
+                    class="ticket-shape mt-6 flex h-16 w-full max-w-[560px] items-center gap-2 rounded-[24px] border-[1.5px] border-ink-900 bg-surface pl-5 pr-2.5 drop-shadow-[4px_4px_0_var(--color-ink-900)] sm:mt-7 sm:h-[72px] sm:pl-6"
                 >
                     <label for="cari-beranda" class="sr-only">Cari acara</label>
-                    <div class="relative min-w-0 flex-1">
-                        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400">
-                            <x-icon name="search" :size="18" />
-                        </span>
-                        <input
-                            id="cari-beranda"
-                            name="q"
-                            type="search"
-                            placeholder="Cari acara, organisasi, atau topik"
-                            class="h-11 w-full border-0 bg-transparent pl-9 pr-2 text-base text-ink-900 placeholder:text-ink-400 focus:outline-none"
-                        >
-                    </div>
-                    <x-button type="submit" class="shrink-0">Cari</x-button>
+                    <span class="pointer-events-none text-ink-500">
+                        <x-icon name="search" :size="20" />
+                    </span>
+                    <input
+                        id="cari-beranda"
+                        name="q"
+                        type="search"
+                        placeholder="Cari event, organisasi, topik"
+                        class="h-full min-w-0 flex-1 border-0 bg-transparent text-base text-ink-900 placeholder:text-ink-500 focus:outline-none"
+                    >
+                    <button
+                        type="submit"
+                        class="inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] bg-cobalt-500 px-5 text-[15px] font-bold text-white transition-colors duration-150 hover:bg-cobalt-600 sm:h-12"
+                    >Cari</button>
                 </form>
 
                 @if ($chips !== [])
-                    <div class="mt-4 flex flex-wrap gap-2">
+                    <div class="mt-5 flex flex-wrap gap-2 sm:mt-6">
                         @foreach ($chips as $chip)
                             <x-chip :href="$chip['href']" :active="$chip['active']">{{ $chip['label'] }}</x-chip>
                         @endforeach
@@ -63,15 +64,15 @@
         <section class="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8" aria-labelledby="judul-cocok">
             <div class="flex items-end justify-between gap-4">
                 <div>
-                    <h2 id="judul-cocok" class="font-display text-xl font-semibold tracking-tight">Cocok untuk kamu</h2>
-                    <p class="mt-1 text-sm text-ink-500">Sesuai program studi dan angkatanmu.</p>
+                    <h2 id="judul-cocok" class="font-display text-2xl font-extrabold tracking-[-0.02em] sm:text-[30px]">Cocok untuk kamu</h2>
+                    <p class="mt-1 text-sm text-ink-500 sm:text-[15px]">Sesuai program studi dan angkatanmu.</p>
                 </div>
-                <a href="{{ url('/acara?cocok=1') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-cobalt-600 hover:text-cobalt-700">
+                <a href="{{ url('/acara?cocok=1') }}" class="inline-flex min-h-11 items-center text-[15px] font-semibold text-cobalt-600 underline decoration-cobalt-500/40 underline-offset-4 hover:text-cobalt-700">
                     Lihat semua
                 </a>
             </div>
 
-            <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($forYou as $event)
                     <li>
                         <x-event-card :event="$event" />

@@ -5,32 +5,34 @@
      * dipakai komposisi geometris dari inisial organisasi.
      */
     $posterTones = [
-        ['bg' => 'bg-cobalt-500', 'text' => 'text-white', 'mark' => 'text-white/15'],
-        ['bg' => 'bg-ink-900', 'text' => 'text-white', 'mark' => 'text-white/15'],
-        ['bg' => 'bg-mint-100', 'text' => 'text-mint-700', 'mark' => 'text-mint-500/30'],
+        ['bg' => 'bg-cobalt-500', 'text' => 'text-white'],
+        ['bg' => 'bg-ink-900', 'text' => 'text-white'],
+        ['bg' => 'bg-surface', 'text' => 'text-ink-900'],
     ];
+    // Geometri persis referensi: 230 px per kartu, geser 150 px, rotasi -6/0/+6.
     $posterSlots = [
-        ['tilt' => -6, 'left' => '0rem', 'top' => '2.75rem', 'z' => 'z-10'],
-        ['tilt' => 2, 'left' => '5.5rem', 'top' => '0rem', 'z' => 'z-20'],
-        ['tilt' => 8, 'left' => '11rem', 'top' => '3.25rem', 'z' => 'z-10'],
+        ['rotate' => -6, 'left' => '0px', 'top' => '50px', 'z' => 'z-10'],
+        ['rotate' => 0, 'left' => '150px', 'top' => '0px', 'z' => 'z-20'],
+        ['rotate' => 6, 'left' => '300px', 'top' => '70px', 'z' => 'z-10'],
     ];
 @endphp
 
 @if ($events->isNotEmpty())
-    <div class="relative hidden h-[20rem] lg:block" role="group" aria-label="Poster acara terdekat">
+    <div class="relative hidden h-[430px] lg:block" role="group" aria-label="Poster acara terdekat">
         @foreach ($events as $index => $event)
             @php
                 $slot = $posterSlots[$index] ?? $posterSlots[0];
                 $tone = $posterTones[$index % count($posterTones)];
+                $art = $index % 3;
             @endphp
 
             <a
                 href="{{ url('/e/'.$event->slug) }}"
-                class="hero-poster {{ $slot['z'] }} absolute w-44 overflow-hidden rounded-card border-[1.5px] border-ink-900 bg-surface"
-                style="--tilt: {{ $slot['tilt'] }}deg; left: {{ $slot['left'] }}; top: {{ $slot['top'] }};"
+                class="hero-poster {{ $slot['z'] }} absolute w-[230px] overflow-hidden rounded-[20px] border-[1.5px] border-ink-900 bg-surface shadow-[6px_6px_0_0_var(--color-ink-900)]"
+                style="--tilt: {{ $slot['rotate'] }}deg; left: {{ $slot['left'] }}; top: {{ $slot['top'] }};"
                 aria-label="Lihat acara {{ $event->title }}"
             >
-                <span class="relative flex aspect-[4/5] items-center justify-center overflow-hidden {{ $tone['bg'] }}">
+                <span class="relative block aspect-[4/5] overflow-hidden {{ $tone['bg'] }}">
                     @if ($event->poster_path)
                         <img
                             src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($event->poster_path) }}"
@@ -39,19 +41,20 @@
                             loading="lazy"
                         >
                     @else
-                        <span class="pointer-events-none absolute -right-6 -top-6 {{ $tone['mark'] }}" aria-hidden="true">
-                            <x-icon name="ticket" stroke="1" :size="92" class="rotate-12" />
-                        </span>
-                        <span class="font-display text-4xl font-bold tracking-tight {{ $tone['text'] }}">
-                            {{ $event->organization->initials() }}
-                        </span>
+                        {{-- Poster geometris (referensi): lingkaran signal, cincin, atau pita atas. --}}
+                        @if ($art === 0)
+                            <span class="absolute -right-8 -top-8 h-[130px] w-[130px] rounded-full bg-signal-500" aria-hidden="true"></span>
+                            <span class="absolute left-3.5 top-4 h-[46px] w-[46px] rounded-[12px] border-[3px] border-white" aria-hidden="true"></span>
+                        @elseif ($art === 1)
+                            <span class="absolute -left-5 top-7 h-[200px] w-[200px] rounded-full border-[26px] border-signal-500" aria-hidden="true"></span>
+                        @else
+                            <span class="absolute inset-x-0 top-0 h-[46%] bg-signal-500" aria-hidden="true"></span>
+                            <span class="absolute right-4 top-5 h-16 w-16 rounded-full bg-ink-900" aria-hidden="true"></span>
+                        @endif
                     @endif
-                </span>
 
-                <span class="block px-2.5 py-2">
-                    <span class="line-clamp-2 text-xs font-medium leading-snug text-ink-900">{{ $event->title }}</span>
-                    <span class="mt-1 block text-[11px] text-ink-500">
-                        {{ $event->start_at?->translatedFormat('j M') }}
+                    <span class="absolute inset-x-3 bottom-3 line-clamp-3 font-display text-[22px] font-extrabold leading-none tracking-[-0.02em] {{ $tone['text'] }}">
+                        {{ $event->title }}
                     </span>
                 </span>
             </a>

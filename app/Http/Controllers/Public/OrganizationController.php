@@ -11,6 +11,25 @@ use Illuminate\Support\Facades\Storage;
 class OrganizationController extends Controller
 {
     /**
+     * Daftar organisasi kampus untuk menu "Organisasi" di navigasi utama.
+     */
+    public function index(Request $request): View
+    {
+        $organizations = Organization::query()
+            ->active()
+            ->with('faculty')
+            ->withCount([
+                'events as upcoming_events_count' => fn ($query) => $query->visible()->activeOrUpcoming(),
+            ])
+            ->orderBy('name')
+            ->get();
+
+        return view('organizations.index', [
+            'organizations' => $organizations,
+        ]);
+    }
+
+    /**
      * Tampilkan halaman publik organisasi (F-09, ARCHITECTURE §10.1).
      *
      * Menampilkan profil organisasi, tautan Instagram, email kontak,

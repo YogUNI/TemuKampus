@@ -59,7 +59,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
 
 ### BATCH 1: Halaman Publik & Mahasiswa (Eksplorasi & Pendaftaran)
 
-#### [ ] Step V1.1 — Beranda (Home)
+#### [x] Step V1.1 — Beranda (Home)
 - **Target File**: `resources/views/home.blade.php`, `resources/views/home/sections/hero.blade.php`, `resources/views/home/sections/upcoming.blade.php`, `resources/views/home/sections/skp.blade.php`
 - **Referensi Visual**: `scratch/visual_screens/Beranda desktop.html` & `Beranda.html`
 - **Penyelarasan Visual**:
@@ -421,7 +421,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
 
 | Batch | Sub-Step | Halaman / Fitur | Target Blade | Status |
 |---|---|---|---|---|
-| **B1** | **V1.1** | Beranda (Home) Desktop & Mobile | `home.blade.php` + sections | [ ] Menunggu |
+| **B1** | **V1.1** | Beranda (Home) Desktop & Mobile | `home.blade.php` + sections | [x] Selesai |
 | **B1** | **V1.2** | Katalog Acara & Filter Drawer | `events/index.blade.php` | [ ] Menunggu |
 | **B1** | **V1.3** | Detail Acara & Panel Sticky Tiket | `events/show.blade.php` | [ ] Menunggu |
 | **B1** | **V1.4** | Formulir Pendaftaran & Upload Bukti | `events/register.blade.php` | [ ] Menunggu |

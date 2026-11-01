@@ -48,10 +48,10 @@
     };
 
     $tones = [
-        ['bg' => 'bg-cobalt-500', 'text' => 'text-white', 'mark' => 'text-white/15'],
-        ['bg' => 'bg-ink-900', 'text' => 'text-white', 'mark' => 'text-white/15'],
-        ['bg' => 'bg-mint-100', 'text' => 'text-mint-700', 'mark' => 'text-mint-500/30'],
-        ['bg' => 'bg-signal-100', 'text' => 'text-ink-900', 'mark' => 'text-signal-500/40'],
+        ['bg' => 'bg-cobalt-500', 'text' => 'text-white'],
+        ['bg' => 'bg-ink-900', 'text' => 'text-white'],
+        ['bg' => 'bg-surface', 'text' => 'text-ink-900'],
+        ['bg' => 'bg-signal-100', 'text' => 'text-ink-900'],
     ];
     $tone = $tones[$event->id % count($tones)];
 
@@ -74,13 +74,18 @@
                 loading="lazy"
             >
         @else
-            <span class="pointer-events-none absolute -right-8 -top-8 block {{ $tone['mark'] }}" aria-hidden="true">
-                <x-icon name="ticket" stroke="1" :size="132" class="rotate-12" />
-            </span>
-            <span class="pointer-events-none absolute -bottom-10 -left-6 block {{ $tone['mark'] }}" aria-hidden="true">
-                <x-icon name="ticket" stroke="1" :size="96" class="-rotate-12" />
-            </span>
-            <span class="absolute inset-0 flex items-center justify-center font-display text-5xl font-bold tracking-tight {{ $tone['text'] }}">
+            {{-- Poster geometris (referensi Beranda): lingkaran signal, cincin, atau pita atas. --}}
+            @php $art = $event->id % 3; @endphp
+            @if ($art === 0)
+                <span class="absolute -right-8 -top-8 h-[130px] w-[130px] rounded-full bg-signal-500" aria-hidden="true"></span>
+                <span class="absolute left-3.5 top-4 h-[46px] w-[46px] rounded-[12px] border-[3px] border-white" aria-hidden="true"></span>
+            @elseif ($art === 1)
+                <span class="absolute -left-5 top-7 h-[200px] w-[200px] rounded-full border-[26px] border-signal-500" aria-hidden="true"></span>
+            @else
+                <span class="absolute inset-x-0 top-0 h-[46%] bg-signal-500" aria-hidden="true"></span>
+                <span class="absolute right-4 top-5 h-16 w-16 rounded-full bg-ink-900" aria-hidden="true"></span>
+            @endif
+            <span class="absolute inset-0 flex items-center justify-center font-display text-5xl font-extrabold tracking-[-0.03em] {{ $tone['text'] }}">
                 {{ $initials }}
             </span>
         @endif
@@ -98,7 +103,7 @@
         @endif
     </div>
 
-    <div class="flex flex-1 flex-col gap-2 p-4">
+    <div class="flex flex-1 flex-col px-3.5 pb-4 pt-3">
         <div class="flex flex-wrap items-center gap-1.5">
             @if ($event->is_paid)
                 <x-badge tone="ink">{{ \App\Support\Rupiah::format($event->price) }}</x-badge>
@@ -115,21 +120,21 @@
             @endif
         </div>
 
-        <h3 class="line-clamp-2 font-display text-base font-semibold leading-snug text-ink-900">
+        <h3 class="mt-2.5 line-clamp-2 font-display text-base font-bold leading-[1.25] text-ink-900">
             {{ $event->title }}
         </h3>
 
         @if ($orgName !== '')
-            <p class="line-clamp-1 text-sm text-ink-600">{{ $orgName }}</p>
+            <p class="mt-0.5 line-clamp-1 text-sm text-ink-500">{{ $orgName }}</p>
         @endif
 
-        <div class="mt-auto flex flex-col gap-1 pt-2 text-sm text-ink-500">
-            <span class="flex items-center gap-1.5">
-                <x-icon name="calendar" :size="16" />
-                {{ $event->start_at?->translatedFormat('D, j M Y') }}
+        <div class="mt-auto flex flex-col gap-1 pt-2.5 text-sm">
+            <span class="flex items-center gap-1.5 font-semibold text-ink-900">
+                <x-icon name="calendar" :size="16" class="shrink-0 text-ink-500" />
+                {{ $event->start_at?->translatedFormat('D, j M, H.i') }} WIB
             </span>
-            <span class="flex items-center gap-1.5">
-                <x-icon :name="$formatIcon" :size="16" />
+            <span class="flex items-center gap-1.5 text-ink-500">
+                <x-icon :name="$formatIcon" :size="16" class="shrink-0" />
                 {{ $locationLabel }}
             </span>
         </div>

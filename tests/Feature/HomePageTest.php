@@ -346,7 +346,8 @@ it('renders real uploaded poster in hero and geometric fallback when poster is n
     expect($hero)->toContain('Seminar Desain Interaksi')
         ->and($hero)->toContain('posters/seminar-desain.webp')
         ->and($hero)->toContain('Diskusi Rutin Ormawa')
-        ->and($hero)->toContain($eventWithoutPoster->organization->initials());
+        // Poster fallback memakai komposisi geometris (referensi V1.1), bukan inisial organisasi.
+        ->and($hero)->toContain('signal-500');
 });
 
 it('prefers events with posters in hero up to three slots', function () {
