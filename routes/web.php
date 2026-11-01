@@ -3,6 +3,7 @@
 use App\Enums\RegistrationStatus;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EventModerationController;
+use App\Http\Controllers\Admin\OrganizationController as AdminOrganizationController;
 use App\Http\Controllers\Admin\OrganizerApplicationController as AdminOrganizerApplicationController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\OrganizerApplicationController;
@@ -155,6 +156,13 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/pengguna/{user}/aktifkan', [AdminUserController::class, 'unsuspend'])->name('users.unsuspend');
         Route::post('/pengguna/{user}/koreksi-nim', [AdminUserController::class, 'correctNim'])->name('users.correct-nim');
         Route::post('/pengguna/{user}/rilis-nim', [AdminUserController::class, 'releaseNim'])->name('users.release-nim');
+
+        /*
+        | Moderasi Organisasi (FR-SA-005, sub-step 10.4).
+        */
+        Route::get('/organisasi', [AdminOrganizationController::class, 'index'])->name('organizations.index');
+        Route::post('/organisasi/{organization}/suspend', [AdminOrganizationController::class, 'suspend'])->name('organizations.suspend');
+        Route::post('/organisasi/{organization}/aktifkan', [AdminOrganizationController::class, 'unsuspend'])->name('organizations.unsuspend');
     });
 });
 
