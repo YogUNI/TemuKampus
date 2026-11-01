@@ -3,6 +3,9 @@
 use App\Enums\RegistrationStatus;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EventModerationController;
+use App\Http\Controllers\Admin\Master\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\Master\FacultyController as AdminFacultyController;
+use App\Http\Controllers\Admin\Master\StudyProgramController as AdminStudyProgramController;
 use App\Http\Controllers\Admin\OrganizationController as AdminOrganizationController;
 use App\Http\Controllers\Admin\OrganizerApplicationController as AdminOrganizerApplicationController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -163,6 +166,29 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/organisasi', [AdminOrganizationController::class, 'index'])->name('organizations.index');
         Route::post('/organisasi/{organization}/suspend', [AdminOrganizationController::class, 'suspend'])->name('organizations.suspend');
         Route::post('/organisasi/{organization}/aktifkan', [AdminOrganizationController::class, 'unsuspend'])->name('organizations.unsuspend');
+
+        /*
+        | Master Data CRUD (F-32, sub-step 10.5).
+        */
+        Route::prefix('master')->as('master.')->group(function () {
+            // Fakultas
+            Route::get('/fakultas', [AdminFacultyController::class, 'index'])->name('faculties.index');
+            Route::post('/fakultas', [AdminFacultyController::class, 'store'])->name('faculties.store');
+            Route::put('/fakultas/{faculty}', [AdminFacultyController::class, 'update'])->name('faculties.update');
+            Route::delete('/fakultas/{faculty}', [AdminFacultyController::class, 'destroy'])->name('faculties.destroy');
+
+            // Program Studi
+            Route::get('/prodi', [AdminStudyProgramController::class, 'index'])->name('study-programs.index');
+            Route::post('/prodi', [AdminStudyProgramController::class, 'store'])->name('study-programs.store');
+            Route::put('/prodi/{studyProgram}', [AdminStudyProgramController::class, 'update'])->name('study-programs.update');
+            Route::delete('/prodi/{studyProgram}', [AdminStudyProgramController::class, 'destroy'])->name('study-programs.destroy');
+
+            // Kategori
+            Route::get('/kategori', [AdminCategoryController::class, 'index'])->name('categories.index');
+            Route::post('/kategori', [AdminCategoryController::class, 'store'])->name('categories.store');
+            Route::put('/kategori/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
+            Route::delete('/kategori/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+        });
     });
 });
 

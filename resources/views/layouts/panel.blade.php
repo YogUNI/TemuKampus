@@ -16,6 +16,7 @@
             ['label' => 'Moderasi acara', 'href' => url('/admin/acara'), 'icon' => 'shield-check', 'active' => request()->is('admin/acara*')],
             ['label' => 'Pengguna', 'href' => url('/admin/pengguna'), 'icon' => 'users', 'active' => request()->is('admin/pengguna*')],
             ['label' => 'Organisasi', 'href' => url('/admin/organisasi'), 'icon' => 'building', 'active' => request()->is('admin/organisasi*')],
+            ['label' => 'Master data', 'href' => url('/admin/master/fakultas'), 'icon' => 'database', 'active' => request()->is('admin/master*')],
             ['label' => 'Log moderasi', 'href' => url('/admin/log'), 'icon' => 'clipboard-check', 'active' => request()->is('admin/log*')],
         ]
         : [
