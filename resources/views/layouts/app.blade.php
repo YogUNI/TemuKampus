@@ -28,17 +28,47 @@
     <meta name="theme-color" content="{{ config('temukampus.brand_color') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
+
+    @if (request()->is('/'))
+        {{--
+            Splash hanya tampil sekali per sesi. Keputusan diambil sebelum paint
+            supaya tidak ada kedipan konten (tanpa menunggu Alpine/JS bundle).
+        --}}
+    @endif
+    <script>
+        document.documentElement.classList.add('has-js');
+        try {
+            if (window.sessionStorage.getItem('tk_splash') === '1') {
+                document.documentElement.classList.add('splash-done');
+            }
+        } catch (error) {
+            /* sessionStorage diblokir: splash tampil, tidak fatal */
+        }
+    </script>
 </head>
 <body class="flex min-h-dvh flex-col bg-paper font-sans text-ink-900 antialiased {{ $user ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0' : '' }}">
 
 <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-ink-900 focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-white">Lewati ke konten</a>
 
-<header class="sticky top-0 z-40 border-b-[1.5px] border-ink-200 bg-surface">
+@if (request()->is('/'))
+    {{-- Splash: dua panel tiket terbelah, murni CSS, sekali per sesi. --}}
+    <div class="splash" data-splash aria-hidden="true">
+        <span class="splash__panel splash__panel--top"></span>
+        <span class="splash__panel splash__panel--bottom"></span>
+        <span class="splash__content">
+            <x-brand-mark :size="44" rotate="rotate-0" />
+            <span class="splash__wordmark">Temu<span>Kampus</span></span>
+            <span class="splash__bar"><span></span></span>
+        </span>
+    </div>
+@endif
+
+<header class="site-header sticky top-0 z-40 border-b-[1.5px] border-ink-200 bg-surface" data-site-header>
     <div class="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 lg:px-8">
 
         <div class="flex min-w-0 items-center gap-6 lg:gap-10">
             <a href="{{ url('/') }}" class="flex items-center gap-2" aria-label="TemuKampus — ke beranda">
-                <x-brand-mark :size="32" />
+                <x-brand-mark :size="32" class="brand-mark" />
                 <span class="font-display text-xl font-extrabold tracking-[-0.03em]">Temu<span class="font-medium">Kampus</span></span>
             </a>
 

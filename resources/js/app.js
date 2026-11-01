@@ -729,6 +729,135 @@ document.addEventListener('alpine:init', () => {
     }));
 });
 
+/* ==========================================================================
+ * Interaksi global (bukan Alpine): navigasi, kursor, splash, reveal.
+ * Semua menghormati prefers-reduced-motion dan pointer kasar (layar sentuh).
+ * ========================================================================== */
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Navigasi: bar memendek + bayangan stiker setelah 8 px gulir. */
+(() => {
+    const header = document.querySelector('[data-site-header]');
+    if (!header) return;
+
+    const sync = () => {
+        header.dataset.scrolled = window.scrollY > 8 ? 'true' : 'false';
+    };
+
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+})();
+
+/* Kursor kustom: titik instan + cincin yang menyusul (lerp 0,18). */
+(() => {
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    if (!finePointer || prefersReducedMotion()) return;
+
+    const layer = document.createElement('div');
+    layer.className = 'cursor-layer';
+    layer.setAttribute('aria-hidden', 'true');
+
+    const ring = document.createElement('span');
+    ring.className = 'cursor-ring';
+
+    const dot = document.createElement('span');
+    dot.className = 'cursor-dot';
+
+    layer.append(ring, dot);
+    document.body.append(layer);
+    document.body.dataset.cursor = 'on';
+
+    let pointerX = window.innerWidth / 2;
+    let pointerY = window.innerHeight / 2;
+    let ringX = pointerX;
+    let ringY = pointerY;
+
+    window.addEventListener(
+        'pointermove',
+        (event) => {
+            pointerX = event.clientX;
+            pointerY = event.clientY;
+            dot.style.transform = `translate3d(${pointerX}px, ${pointerY}px, 0)`;
+        },
+        { passive: true },
+    );
+
+    const follow = () => {
+        ringX += (pointerX - ringX) * 0.18;
+        ringY += (pointerY - ringY) * 0.18;
+        ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+        window.requestAnimationFrame(follow);
+    };
+
+    window.requestAnimationFrame(follow);
+
+    const interactive = 'a, button, [role="button"], summary, input[type="checkbox"], input[type="radio"], label[for], .chip';
+    const state = (value) => {
+        document.body.dataset.cursor = value;
+    };
+
+    document.addEventListener('pointerover', (event) => {
+        if (event.target.closest?.(interactive)) state('hover');
+    });
+
+    document.addEventListener('pointerout', (event) => {
+        if (event.target.closest?.(interactive)) state('on');
+    });
+
+    window.addEventListener('pointerdown', () => state('down'), { passive: true });
+    window.addEventListener('pointerup', () => state('on'), { passive: true });
+})();
+
+/* Reveal saat section masuk viewport, dengan jeda bertingkat per kartu. */
+(() => {
+    const items = Array.from(document.querySelectorAll('[data-reveal]'));
+    if (items.length === 0) return;
+
+    const show = (element) => element.classList.add('is-in');
+
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+        items.forEach(show);
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+
+                const element = entry.target;
+                element.style.transitionDelay = `${Number(element.dataset.reveal ?? 0)}ms`;
+                show(element);
+                observer.unobserve(element);
+            });
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    );
+
+    items.forEach((element) => observer.observe(element));
+})();
+
+/* Splash: hapus dari DOM setelah panel bawah selesai terangkat. */
+(() => {
+    const splash = document.querySelector('[data-splash]');
+    if (!splash) return;
+
+    try {
+        window.sessionStorage.setItem('tk_splash', '1');
+    } catch {
+        /* mode privat: splash cukup tampil sekali per muat halaman */
+    }
+
+    const dismiss = () => splash.remove();
+
+    splash.addEventListener('animationend', (event) => {
+        if (event.animationName === 'splash-lift-bottom') dismiss();
+    });
+
+    window.setTimeout(dismiss, 2200);
+})();
+
 window.Alpine = Alpine;
 
 Alpine.start();

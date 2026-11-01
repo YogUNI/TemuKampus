@@ -6,7 +6,7 @@
      * jarak 28 px). Status aktif ditandai `aria-current="page"` + warna Cobalt,
      * bukan hanya warna (docs/04-DESIGN.md §11).
      */
-    $classes = 'inline-flex min-h-11 items-center text-[15px] font-semibold transition-colors duration-150 '
+    $classes = 'nav-link inline-flex min-h-11 items-center text-[15px] font-semibold transition-colors duration-150 '
         .($active ? 'text-cobalt-600' : 'text-ink-700 hover:text-cobalt-600');
 @endphp
 

@@ -14,7 +14,7 @@
     @else
         <ul class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($events as $event)
-                <li>
+                <li data-reveal="{{ 60 + $loop->index * 70 }}">
                     <x-event-card :event="$event" />
                 </li>
             @endforeach

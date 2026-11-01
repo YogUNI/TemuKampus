@@ -18,7 +18,7 @@
 @endphp
 
 @if ($events->isNotEmpty())
-    <div class="relative hidden h-[430px] lg:block" role="group" aria-label="Poster acara terdekat">
+    <div class="relative hidden h-[430px] lg:block" role="group" aria-label="Poster acara terdekat" data-reveal="120">
         @foreach ($events as $index => $event)
             @php
                 $slot = $posterSlots[$index] ?? $posterSlots[0];

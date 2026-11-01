@@ -2,16 +2,15 @@
     Logo TemuKampus: tiket miring dengan dua takik, pin putih, titik signal.
     Digambar dengan kelas Tailwind (bukan hex) supaya lolos tes "no hex in views".
 --}}
-@props(['size' => 32])
+@props(['size' => 32, 'rotate' => '-rotate-6'])
 
 <svg
     width="{{ $size }}"
     height="{{ $size }}"
     viewBox="0 0 32 32"
-    class="-rotate-6 shrink-0"
+    {{ $attributes->merge(['class' => $rotate.' shrink-0']) }}
     aria-hidden="true"
     focusable="false"
-    {{ $attributes }}
 >
     <rect x="2" y="7" width="28" height="18" rx="5" class="fill-cobalt-500" />
     <circle cx="2" cy="16" r="3" class="fill-white" />

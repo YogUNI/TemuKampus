@@ -6,7 +6,7 @@
     <section class="mx-auto w-full max-w-[1200px] px-4 pb-2 pt-6 sm:px-6 sm:pt-10 lg:px-8 lg:pt-12">
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_540px] lg:items-center lg:gap-10">
 
-            <div>
+            <div data-reveal="0">
                 <h1 class="font-display text-[36px] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-5xl sm:leading-[1.05] lg:text-[68px] lg:leading-[.98] lg:tracking-[-0.035em]">
                     Event kampus UMB, tanpa cari-cari di grup WA.
                 </h1>
@@ -58,6 +58,10 @@
     </section>
 
     {!! $upcomingHtml !!}
+
+    <div class="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8" aria-hidden="true">
+        <div class="perforation"></div>
+    </div>
 
     {{-- "Cocok untuk kamu": hanya akun UMB dengan prodi dikenal, tidak di-cache --}}
     @if ($forYou->isNotEmpty())
