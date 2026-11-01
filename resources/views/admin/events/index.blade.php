@@ -211,7 +211,7 @@
                                         </div>
                                         <div class="flex flex-wrap items-center gap-1.5 text-xs text-ink-500">
                                             <span class="rounded bg-surface-200 px-1.5 py-0.5 text-[11px] font-medium text-ink-700">
-                                                {{ $event->category->name ?? 'Kategori' }}
+                                                {{ $event->category?->name ?? 'Tanpa Kategori' }}
                                             </span>
                                             <span class="capitalize">{{ $event->format->value }}</span>
                                             <span>({{ $event->registrations_count }} peserta)</span>
@@ -231,12 +231,16 @@
 
                                 {{-- Kolom Pelaksanaan --}}
                                 <td class="px-6 py-4 whitespace-nowrap text-xs text-ink-600">
-                                    <div class="font-medium text-ink-900">
-                                        {{ $event->start_at->translatedFormat('d M Y') }}
-                                    </div>
-                                    <div>
-                                        {{ $event->start_at->format('H:i') }} WIB
-                                    </div>
+                                    @if ($event->start_at)
+                                        <div class="font-medium text-ink-900">
+                                            {{ $event->start_at->translatedFormat('d M Y') }}
+                                        </div>
+                                        <div>
+                                            {{ $event->start_at->format('H:i') }} WIB
+                                        </div>
+                                    @else
+                                        <span class="italic text-ink-400">Belum diatur</span>
+                                    @endif
                                 </td>
 
                                 {{-- Kolom Status --}}
@@ -340,7 +344,11 @@
 
                         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-600">
                             <div>
-                                <span>{{ $event->start_at->translatedFormat('d M Y, H:i') }} WIB</span>
+                                @if ($event->start_at)
+                                    <span>{{ $event->start_at->translatedFormat('d M Y, H:i') }} WIB</span>
+                                @else
+                                    <span class="italic text-ink-400">Jadwal belum diatur</span>
+                                @endif
                                 <span class="capitalize ml-1">({{ $event->format->value }})</span>
                             </div>
                             <span class="font-medium text-ink-700">{{ $event->registrations_count }} pendaftar</span>

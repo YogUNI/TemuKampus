@@ -47,6 +47,15 @@ it('renders the event moderation index for superadmin with statistics and list',
         'hidden_reason' => 'Melanggar ketentuan kampus dan izin belum ada.',
     ]);
 
+    // Acara draf tanpa start_at dan tanpa kategori
+    Event::factory()->draft()->create([
+        'organization_id' => $org->id,
+        'category_id' => null,
+        'title' => 'Acara Draf Belum Ada Jadwal',
+        'start_at' => null,
+        'end_at' => null,
+    ]);
+
     $response = $this->actingAs($superadmin)->get('/admin/acara');
 
     $response->assertOk()
@@ -56,6 +65,8 @@ it('renders the event moderation index for superadmin with statistics and list',
         ->assertSee('Seminar Kecerdasan Buatan')
         ->assertSee('Acara Ilegal Tanpa Izin')
         ->assertSee('Melanggar ketentuan kampus dan izin belum ada.')
+        ->assertSee('Acara Draf Belum Ada Jadwal')
+        ->assertSee('Belum diatur')
         ->assertSee('BEM Fasilkom');
 });
 
