@@ -37,6 +37,7 @@ return [
             'activity' => 'Aktivitas terbaru',
             'activity_empty' => 'Belum ada aktivitas moderasi.',
             'activity_empty_hint' => 'Sembunyikan acara atau tangguhkan akun untuk melihat catatannya di sini.',
+            'activity_all' => 'Lihat semua log moderasi',
             'unknown' => 'Akun dengan prodi tak dikenal',
             'unknown_hint' => 'NIM terisi tetapi tidak cocok dengan program studi mana pun. Koreksi NIM lewat halaman pengguna.',
             'unknown_empty' => 'Semua NIM dikenali sistem.',

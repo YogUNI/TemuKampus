@@ -26,14 +26,19 @@ use Illuminate\Support\Facades\Cache;
  */
 class DashboardController
 {
-    private const CACHE_KEY = 'admin.dashboard.v1';
+    public const CACHE_KEY = 'admin.dashboard.v1';
 
     public function __invoke(Request $request): View
     {
+        /** @var User|null $user */
         $user = $request->user();
 
-        if ($user->role !== Role::Superadmin) {
-            abort(403);
+        if (! $user || $user->role !== Role::Superadmin) {
+            abort(403, 'Akses ditolak. Halaman khusus Superadmin.');
+        }
+
+        if ($request->has('refresh')) {
+            Cache::forget(self::CACHE_KEY);
         }
 
         $data = Cache::remember(self::CACHE_KEY, 60, fn (): array => $this->collect());
@@ -81,12 +86,14 @@ class DashboardController
         $rows = [];
 
         foreach ($applications as $application) {
+            $orgName = $application->organization_id === null
+                ? $application->proposed_org_name
+                : ($application->organization !== null ? $application->organization->name : $application->proposed_org_name);
+
             $rows[] = [
                 'id' => $application->id,
                 'applicant' => $application->user->name,
-                'organization' => $application->organization_id === null
-                    ? $application->proposed_org_name
-                    : $application->organization->name,
+                'organization' => $orgName,
                 'created_at' => $application->created_at->translatedFormat('j M, H.i'),
             ];
         }
@@ -108,11 +115,18 @@ class DashboardController
         $rows = [];
 
         foreach ($logs as $log) {
+            $actorName = $log->actor ? $log->actor->name : __('admin.dashboard.system');
+            $targetTypeKey = 'admin.dashboard.target.'.$log->target_type;
+            $targetLabel = __($targetTypeKey);
+            if ($targetLabel === $targetTypeKey) {
+                $targetLabel = ucfirst((string) $log->target_type);
+            }
+
             $rows[] = [
                 'id' => $log->id,
-                'actor' => $log->actor->name,
+                'actor' => $actorName,
                 'action' => ModerationAction::label($log->action),
-                'target' => __('admin.dashboard.target.'.$log->target_type).' #'.$log->target_id,
+                'target' => $targetLabel.' #'.$log->target_id,
                 'time' => $log->created_at->translatedFormat('j M, H.i'),
             ];
         }

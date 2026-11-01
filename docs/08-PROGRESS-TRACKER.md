@@ -154,7 +154,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 ## Fase 10 — Superadmin & moderasi
 | ✔ | ID | Sub-step | Rujukan | Pemilik | Branch | PR |
 |---|---|---|---|---|---|---|
-| [ ] | 10.1 | Dashboard Superadmin (data nyata) | F-29 | | | |
+| [x] | 10.1 | Dashboard Superadmin (data nyata) | F-29 | Y | main | – |
 | [ ] | 10.2 | Moderasi event (hide/unhide) | F-30 | | | |
 | [ ] | 10.3 | Pengguna: suspend, koreksi/rilis NIM | F-31 | | | |
 | [ ] | 10.4 | Organisasi: suspend | – | | | |

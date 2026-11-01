@@ -204,3 +204,31 @@ it('caches the numbers for sixty seconds', function () {
     expect($this->actingAs($admin)->get('/admin')->assertOk()->viewData('usersTotal'))
         ->toBe($before + 3);
 });
+
+it('clears cache and shows fresh numbers when refresh parameter is provided', function () {
+    $admin = superadmin();
+
+    $before = $this->actingAs($admin)->get('/admin')->assertOk()->viewData('usersTotal');
+
+    User::factory()->count(2)->create();
+
+    // Tanpa refresh: tetap nilai lama karena cache 60s
+    $cached = $this->actingAs($admin)->get('/admin')->assertOk()->viewData('usersTotal');
+    expect($cached)->toBe($before);
+
+    // Dengan ?refresh=1: cache direset otomatis dan mengembalikan nilai baru
+    $refreshed = $this->actingAs($admin)->get('/admin?refresh=1')->assertOk()->viewData('usersTotal');
+    expect($refreshed)->toBe($before + 2);
+});
+
+it('displays the refresh button and deep links in the dashboard', function () {
+    $this->withoutVite();
+
+    $this->actingAs(superadmin())->get('/admin')
+        ->assertOk()
+        ->assertSee('Segarkan')
+        ->assertSee('/admin?refresh=1')
+        ->assertSee('/admin/pengguna')
+        ->assertSee('/admin/organisasi')
+        ->assertSee('/admin/acara');
+});
