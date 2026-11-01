@@ -41,4 +41,3 @@ class RejectRegistrationRequest extends FormRequest
         ];
     }
 }
-

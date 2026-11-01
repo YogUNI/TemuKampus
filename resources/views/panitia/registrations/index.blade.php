@@ -325,7 +325,17 @@
 
                         {{-- Status (x-status-pill) --}}
                         <x-td label="Status">
-                            <x-status-pill :status="$registration->status" />
+                            <div class="space-y-1">
+                                <x-status-pill :status="$registration->status" />
+                                @if ($registration->payment_proof_hash && isset($duplicateHashes[$registration->payment_proof_hash]))
+                                    <div>
+                                        <span class="inline-flex items-center gap-1 rounded border border-danger-300 bg-danger-50 px-1.5 py-0.5 text-[10px] font-bold text-danger-700" title="Checksum berkas bukti terdeteksi duplikat dengan pendaftaran lain (BR-22)">
+                                            <x-icon name="triangle-alert" :size="11" class="text-danger-600" />
+                                            <span>Hash Duplikat</span>
+                                        </span>
+                                    </div>
+                                @endif
+                            </div>
                         </x-td>
 
                         {{-- Nominal (amount_due) --}}

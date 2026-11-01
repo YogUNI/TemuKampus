@@ -114,6 +114,21 @@ class RegistrationController
 
         $registrations = $query->paginate(20)->withQueryString();
 
+        // Deteksi checksum (hash) duplikat pada pendaftaran di halaman ini (BR-22)
+        $pageHashes = $registrations->getCollection()->pluck('payment_proof_hash')->filter()->unique()->all();
+        $duplicateHashes = [];
+
+        if (! empty($pageHashes)) {
+            $duplicateHashes = Registration::query()
+                ->where('event_id', $event->id)
+                ->whereIn('payment_proof_hash', $pageHashes)
+                ->groupBy('payment_proof_hash')
+                ->havingRaw('COUNT(*) > 1')
+                ->pluck('payment_proof_hash')
+                ->flip()
+                ->all();
+        }
+
         return view('panitia.registrations.index', [
             'event' => $event,
             'organization' => $event->organization,
@@ -122,6 +137,7 @@ class RegistrationController
             'status' => $status,
             'search' => $search,
             'sort' => $sort,
+            'duplicateHashes' => $duplicateHashes,
         ]);
     }
 
@@ -178,7 +194,7 @@ class RegistrationController
         // Ambil seluruh antrean verifikasi: pending_verification & needs_revision, terlama dulu (F-26)
         $queueQuery = $event->registrations()
             ->awaitingVerification()
-            ->with(['user.studyProgram.faculty', 'statusLogs.actor'])
+            ->with(['user.studyProgram.faculty', 'statusLogs.actor', 'event'])
             ->orderBy('registrations.created_at', 'asc')
             ->orderBy('registrations.id', 'asc');
 

@@ -185,7 +185,44 @@
                 </div>
 
                 {{-- PANEL KANAN: Detail & Pratinjau Bukti --}}
-                <div class="space-y-5 lg:col-span-7 xl:col-span-8">
+                <div
+                    x-data="{
+                        showRevisionModal: false,
+                        showRejectModal: false,
+                        revisionReason: '',
+                        rejectReason: '',
+                        testMutationInput: '',
+                        copiedTotal: false,
+                        copiedBase: false,
+                        copiedAccount: false,
+                        copiedHash: false,
+                        setTemplate(text) {
+                            this.revisionReason = text;
+                        },
+                        setRejectTemplate(text) {
+                            this.rejectReason = text;
+                        },
+                        openRejectWithReason(reason) {
+                            this.rejectReason = reason;
+                            this.showRejectModal = true;
+                        },
+                        copy(text, key) {
+                            navigator.clipboard.writeText(text);
+                            this[key] = true;
+                            setTimeout(() => this[key] = false, 2500);
+                        },
+                        get mutationMatch() {
+                            if (!this.testMutationInput) return null;
+                            const cleaned = this.testMutationInput.replace(/[^0-9]/g, '');
+                            const num = parseInt(cleaned, 10);
+                            if (isNaN(num)) return null;
+                            if (num === {{ $selected ? $selected->amount_due : 0 }}) return 'exact';
+                            if (num === {{ $selected ? $selected->event->price : 0 }}) return 'base';
+                            return 'mismatch';
+                        }
+                    }"
+                    class="space-y-5 lg:col-span-7 xl:col-span-8"
+                >
                     @if ($selected)
                         {{-- Bar Navigasi Item Berikutnya / Sebelumnya (F-26) --}}
                         <div class="flex flex-wrap items-center justify-between gap-3 rounded-card border-[1.5px] border-ink-200 bg-surface px-4 py-3">
@@ -226,23 +263,14 @@
                             </div>
                         </div>
 
-                        {{-- Kotak Nominal Seharusnya (Besar + Salin) (F-26) --}}
-                        <div
-                            x-data="{
-                                copied: false,
-                                copyAmount() {
-                                    navigator.clipboard.writeText('{{ $selected->amount_due }}');
-                                    this.copied = true;
-                                    setTimeout(() => this.copied = false, 2500);
-                                }
-                            }"
-                            class="rounded-card border-[1.5px] border-ink-900 bg-surface p-5 shadow-sticker"
-                        >
-                            <div class="flex flex-wrap items-center justify-between gap-4">
+                        {{-- Kotak Petunjuk Rekonsiliasi & Nominal Seharusnya (BR-22, F-19, E-29) --}}
+                        <div class="rounded-card border-[1.5px] border-ink-900 bg-surface p-5 shadow-sticker space-y-4">
+                            {{-- Baris Utama Nominal --}}
+                            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-ink-100 pb-4">
                                 <div>
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-ink-500">
-                                        Nominal Seharusnya (Cocokkan dengan Mutasi Bank/QRIS)
-                                    </p>
+                                    <span class="text-xs font-semibold uppercase tracking-wider text-ink-500">
+                                        Nominal Seharusnya (Cocokkan dengan Mutasi Bank / QRIS)
+                                    </span>
                                     <div class="mt-1 flex items-baseline gap-3">
                                         <p class="font-display text-3xl font-extrabold tracking-tight text-ink-900 sm:text-4xl tabular">
                                             {{ \App\Support\Rupiah::format($selected->amount_due) }}
@@ -253,50 +281,220 @@
                                             </span>
                                         @endif
                                     </div>
-
-                                    @if ($selected->unique_code)
-                                        <p class="mt-1 text-xs text-ink-500">
-                                            Rincian: Harga tiket {{ \App\Support\Rupiah::format($selected->amount_due - $selected->unique_code) }} + Kode transfer unik {{ $selected->unique_code }}
-                                        </p>
-                                    @endif
+                                    <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-600">
+                                        <span>Harga Tiket: <strong>{{ \App\Support\Rupiah::format($selected->event->price) }}</strong></span>
+                                        @if ($selected->unique_code)
+                                            <span>/</span>
+                                            <span>Kode Transfer: <strong>+{{ $selected->unique_code }}</strong></span>
+                                        @endif
+                                    </div>
                                 </div>
 
-                                <button
-                                    type="button"
-                                    x-on:click="copyAmount()"
-                                    class="inline-flex min-h-11 items-center gap-2 rounded-control bg-ink-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-ink-800 focus:outline-none focus:ring-2 focus:ring-ink-900 focus:ring-offset-2"
-                                >
-                                    <x-icon name="copy" :size="15" />
-                                    <span x-text="copied ? 'Nominal Berhasil Disalin!' : 'Salin Angka'">Salin Angka</span>
-                                </button>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button
+                                        type="button"
+                                        x-on:click="copy('{{ $selected->amount_due }}', 'copiedTotal')"
+                                        class="inline-flex min-h-11 items-center gap-2 rounded-control bg-ink-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-ink-800 focus:outline-none focus:ring-2 focus:ring-ink-900 focus:ring-offset-2"
+                                        title="Salin nominal total tagihan ({{ $selected->amount_due }})"
+                                    >
+                                        <x-icon name="copy" :size="15" />
+                                        <span x-text="copiedTotal ? 'Tersalin!' : 'Salin Total Tagihan'">Salin Total Tagihan</span>
+                                    </button>
+
+                                    @if ($selected->unique_code)
+                                        <button
+                                            type="button"
+                                            x-on:click="copy('{{ $selected->event->price }}', 'copiedBase')"
+                                            class="inline-flex min-h-11 items-center gap-2 rounded-control border border-ink-300 bg-paper px-3 py-2 text-xs font-medium text-ink-800 transition hover:bg-ink-100"
+                                            title="Salin harga dasar tiket ({{ $selected->event->price }})"
+                                        >
+                                            <x-icon name="copy" :size="14" />
+                                            <span x-text="copiedBase ? 'Tersalin!' : 'Salin Harga Dasar'">Salin Harga Dasar</span>
+                                        </button>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- Informasi Rekening Tujuan Pembayaran Acara --}}
+                            <div class="rounded-control bg-paper border border-ink-200 p-3 text-xs space-y-1.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-semibold text-ink-700">Rekening Tujuan Pembayaran Acara:</span>
+                                    @if ($selected->event->payment_qris_path)
+                                        <span class="rounded-chip bg-mint-100 text-mint-800 border border-mint-300 px-2 py-0.5 font-semibold text-[11px]">
+                                            Mendukung QRIS
+                                        </span>
+                                    @endif
+                                </div>
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-800">
+                                    @if ($selected->event->payment_bank_name)
+                                        <span>Bank: <strong>{{ $selected->event->payment_bank_name }}</strong></span>
+                                    @endif
+                                    @if ($selected->event->payment_account_number)
+                                        <span class="inline-flex items-center gap-1.5">
+                                            No. Rek: <strong class="font-mono">{{ $selected->event->payment_account_number }}</strong>
+                                            <button
+                                                type="button"
+                                                x-on:click="copy('{{ $selected->event->payment_account_number }}', 'copiedAccount')"
+                                                class="rounded p-1 text-ink-500 hover:text-ink-800"
+                                                title="Salin nomor rekening"
+                                            >
+                                                <x-icon name="copy" :size="13" />
+                                            </button>
+                                            <span x-show="copiedAccount" x-cloak class="text-[11px] font-bold text-mint-700">Tersalin</span>
+                                        </span>
+                                    @endif
+                                    @if ($selected->event->payment_account_name)
+                                        <span>a.n. <strong>{{ $selected->event->payment_account_name }}</strong></span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- Komparator Pencocokan Cepat Mutasi & Petunjuk Toleransi (F-19, E-29) --}}
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-1 text-xs">
+                                <div class="space-y-1">
+                                    <label for="test_mutation" class="font-semibold text-ink-800">
+                                        Uji Angka Mutasi Rekening:
+                                    </label>
+                                    <div>
+                                        <input
+                                            id="test_mutation"
+                                            type="text"
+                                            x-model="testMutationInput"
+                                            placeholder="Ketik angka dari m-banking..."
+                                            class="w-full rounded-control border border-ink-300 p-2 text-xs font-mono text-ink-900 focus:border-cobalt-500 focus:outline-none"
+                                        >
+                                    </div>
+                                    <template x-if="mutationMatch === 'exact'">
+                                        <p class="inline-flex items-center gap-1 font-semibold text-mint-700">
+                                            <x-icon name="check" :size="13" /> Cocok Persis (Tagihan + Kode Unik)
+                                        </p>
+                                    </template>
+                                    <template x-if="mutationMatch === 'base'">
+                                        <p class="inline-flex items-center gap-1 font-semibold text-cobalt-700">
+                                            <x-icon name="check" :size="13" /> Cocok dengan Harga Dasar (Sah Disetujui)
+                                        </p>
+                                    </template>
+                                    <template x-if="mutationMatch === 'mismatch'">
+                                        <p class="inline-flex items-center gap-1 font-semibold text-amber-700">
+                                            <x-icon name="triangle-alert" :size="13" /> Angka berbeda dari harga dasar maupun total
+                                        </p>
+                                    </template>
+                                </div>
+
+                                <div class="rounded-control bg-ink-50 p-2.5 text-[11px] leading-relaxed text-ink-600">
+                                    <p class="font-semibold text-ink-800">Panduan Rekonsiliasi (F-19, E-29):</p>
+                                    <p class="mt-0.5">
+                                        Kode unik berfungsi mempermudah pencarian mutasi. Jika peserta mentransfer sesuai harga tiket dasar ({{ \App\Support\Rupiah::format($selected->event->price) }}) tanpa kode unik atau dengan kode reservasi kedaluwarsa, panitia tetap dapat menyetujui selama mutasi rekening terverifikasi.
+                                    </p>
+                                </div>
                             </div>
                         </div>
 
-                        {{-- Peringatan Checksum / Hash Duplikat (BR-22, F-26) --}}
+                        {{-- Peringatan Checksum / Hash Duplikat (BR-22, F-26 Anti-Penipuan) --}}
                         @if ($duplicateProofRegistrations->isNotEmpty())
-                            <div class="rounded-card border-[1.5px] border-danger-500 bg-danger-50 p-4 text-sm text-danger-900">
-                                <div class="flex items-start gap-2.5">
-                                    <x-icon name="triangle-alert" :size="20" class="mt-0.5 shrink-0 text-danger-600" />
-                                    <div class="space-y-1.5">
-                                        <p class="font-bold text-danger-900">
-                                            Peringatan Berkas Duplikat Terdeteksi (BR-22)
-                                        </p>
-                                        <p class="text-xs leading-relaxed text-danger-800">
-                                            Berkas bukti pembayaran ini memiliki checksum (hash SHA-256) yang identik dengan <strong>{{ $duplicateProofRegistrations->count() }} pendaftaran lain</strong>. Waspadai potensi penggunaan ulang struk transfer yang sama!
-                                        </p>
-                                        <div class="mt-2 space-y-1 text-xs">
-                                            <p class="font-semibold text-danger-900">Pendaftaran lain dengan berkas serupa:</p>
-                                            <ul class="list-disc space-y-0.5 pl-4 text-danger-800">
-                                                @foreach ($duplicateProofRegistrations as $dup)
-                                                    <li>
-                                                        <strong>{{ $dup->user->name }}</strong> ({{ $dup->ticket_code }}) —
-                                                        Status: {{ $dup->status->label() }} —
-                                                        Acara: {{ $dup->event->title }}
-                                                    </li>
-                                                @endforeach
-                                            </ul>
+                            @php
+                                $hasConfirmedDuplicate = $duplicateProofRegistrations->contains(fn ($dup) => $dup->status === \App\Enums\RegistrationStatus::Confirmed);
+                            @endphp
+                            <div class="rounded-card border-[2px] {{ $hasConfirmedDuplicate ? 'border-danger-600 bg-danger-50' : 'border-amber-500 bg-amber-50' }} p-5 text-sm space-y-3">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="flex items-start gap-2.5">
+                                        <x-icon name="triangle-alert" :size="22" class="mt-0.5 shrink-0 {{ $hasConfirmedDuplicate ? 'text-danger-600' : 'text-amber-600' }}" />
+                                        <div>
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <h3 class="font-bold {{ $hasConfirmedDuplicate ? 'text-danger-900' : 'text-amber-900' }}">
+                                                    Peringatan Berkas Duplikat Terdeteksi (BR-22)
+                                                </h3>
+                                                @if ($hasConfirmedDuplicate)
+                                                    <span class="rounded-chip bg-danger-600 px-2 py-0.5 text-[11px] font-bold text-white uppercase tracking-wider">
+                                                        Tingkat Risiko: KRITIS
+                                                    </span>
+                                                @else
+                                                    <span class="rounded-chip bg-amber-600 px-2 py-0.5 text-[11px] font-bold text-white uppercase tracking-wider">
+                                                        Tingkat Risiko: SEDANG
+                                                    </span>
+                                                @endif
+                                            </div>
+                                            <p class="mt-1 text-xs leading-relaxed {{ $hasConfirmedDuplicate ? 'text-danger-800' : 'text-amber-800' }}">
+                                                @if ($hasConfirmedDuplicate)
+                                                    Berkas bukti pembayaran ini memiliki checksum (hash SHA-256) yang identik dengan struk pembayaran yang <strong>SUDAH TERKONFIRMASI</strong> pada pendaftaran lain. Harap berhati-hati terhadap indikasi struk palsu atau pemakaian ulang bukti transfer!
+                                                @else
+                                                    Berkas bukti pembayaran ini memiliki checksum (hash SHA-256) yang identik dengan <strong>{{ $duplicateProofRegistrations->count() }} pendaftaran lain</strong>.
+                                                @endif
+                                            </p>
                                         </div>
                                     </div>
+
+                                    @if ($selected->payment_proof_hash)
+                                        <div class="shrink-0 text-right">
+                                            <button
+                                                type="button"
+                                                x-on:click="copy('{{ $selected->payment_proof_hash }}', 'copiedHash')"
+                                                class="inline-flex items-center gap-1 rounded border border-ink-300 bg-surface px-2 py-1 font-mono text-[11px] text-ink-700 hover:bg-ink-100"
+                                                title="Salin hash SHA-256 lengkap"
+                                            >
+                                                <x-icon name="copy" :size="12" />
+                                                <span x-text="copiedHash ? 'Tersalin' : 'Hash: {{ substr($selected->payment_proof_hash, 0, 8) }}...'"></span>
+                                            </button>
+                                        </div>
+                                    @endif
+                                </div>
+
+                                {{-- Daftar Pendaftaran yang Memakai Bukti yang Sama --}}
+                                <div class="rounded-control bg-surface border {{ $hasConfirmedDuplicate ? 'border-danger-300' : 'border-amber-300' }} p-3 space-y-2 text-xs">
+                                    <p class="font-bold text-ink-900">
+                                        Pendaftaran Lain dengan Berkas Serupa ({{ $duplicateProofRegistrations->count() }} ditemukan):
+                                    </p>
+                                    <div class="divide-y divide-ink-100">
+                                        @foreach ($duplicateProofRegistrations as $dup)
+                                            <div class="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                                                <div class="space-y-0.5">
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="font-bold text-ink-900">{{ $dup->user->name }}</span>
+                                                        <span class="font-mono text-ink-500">({{ $dup->user->nim ?? 'Eksternal' }})</span>
+                                                        <span class="font-mono text-[11px] font-semibold text-ink-700">[{{ $dup->ticket_code }}]</span>
+                                                    </div>
+                                                    <div class="flex flex-wrap items-center gap-2 text-[11px] text-ink-500">
+                                                        <span>Acara: <strong>{{ $dup->event->title }}</strong></span>
+                                                        @if ($dup->event_id === $selected->event_id)
+                                                            <span class="rounded bg-cobalt-50 text-cobalt-700 px-1.5 py-0.2 border border-cobalt-200">Acara Sama</span>
+                                                        @else
+                                                            <span class="rounded bg-ink-100 text-ink-700 px-1.5 py-0.2 border border-ink-200">Acara Lain</span>
+                                                        @endif
+                                                        <span>/</span>
+                                                        <span>Daftar: {{ $dup->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</span>
+                                                    </div>
+                                                </div>
+
+                                                <div class="flex items-center gap-2">
+                                                    <x-status-pill :status="$dup->status" />
+                                                    @if ($dup->event_id === $selected->event_id)
+                                                        <a
+                                                            href="{{ route('organizer.verification.index', [$event, 'selected' => $dup->id]) }}"
+                                                            class="inline-flex items-center gap-1 rounded border border-ink-300 bg-paper px-2 py-1 text-[11px] font-semibold text-ink-800 hover:bg-ink-100"
+                                                        >
+                                                            <span>Buka di Antrean</span>
+                                                            <x-icon name="external-link" :size="12" />
+                                                        </a>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                {{-- Aksi Cepat Penolakan Duplikasi --}}
+                                <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                    <span class="{{ $hasConfirmedDuplicate ? 'text-danger-800' : 'text-amber-800' }}">
+                                        Jika bukti tidak valid, tolak pendaftaran ini dengan alasan duplikasi.
+                                    </span>
+                                    <button
+                                        type="button"
+                                        x-on:click="openRejectWithReason('Bukti transfer terindikasi palsu atau telah digunakan peserta lain (duplikasi checksum SHA-256).')"
+                                        class="inline-flex items-center gap-1 rounded-control bg-danger-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-danger-700"
+                                    >
+                                        <x-icon name="ban" :size="14" />
+                                        <span>Tolak Karena Duplikasi (BR-22)</span>
+                                    </button>
                                 </div>
                             </div>
                         @endif
@@ -473,21 +671,7 @@
                         </div>
 
                         {{-- Tombol Aksi Verifikasi (F-26, Step 9.3 & 9.4) --}}
-                        <div
-                            x-data="{
-                                showRevisionModal: false,
-                                showRejectModal: false,
-                                revisionReason: '',
-                                rejectReason: '',
-                                setTemplate(text) {
-                                    this.revisionReason = text;
-                                },
-                                setRejectTemplate(text) {
-                                    this.rejectReason = text;
-                                }
-                            }"
-                            class="rounded-card border-[1.5px] border-ink-200 bg-surface p-5 space-y-4"
-                        >
+                        <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-5 space-y-4">
                             <h2 class="font-display text-sm font-bold text-ink-900 border-b border-ink-100 pb-2">
                                 Aksi Verifikasi Panitia
                             </h2>

@@ -41,4 +41,3 @@ class RequestRevisionRequest extends FormRequest
         ];
     }
 }
-
