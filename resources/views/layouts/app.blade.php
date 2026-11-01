@@ -55,8 +55,9 @@
     <div class="splash" data-splash aria-hidden="true">
         <span class="splash__panel splash__panel--top"></span>
         <span class="splash__panel splash__panel--bottom"></span>
+        <span class="splash__seam"></span>
         <span class="splash__content">
-            <x-brand-mark :size="44" rotate="rotate-0" />
+            <x-brand-mark :size="44" rotate="rotate-0" class="splash__mark" />
             <span class="splash__wordmark">Temu<span>Kampus</span></span>
             <span class="splash__bar"><span></span></span>
         </span>

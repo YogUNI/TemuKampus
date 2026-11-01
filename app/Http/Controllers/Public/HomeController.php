@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Public;
 use App\Enums\AccountType;
 use App\Models\Category;
 use App\Models\Event;
+use App\Models\Organization;
+use App\Models\Registration;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -56,13 +58,43 @@ class HomeController
             fn (): array => $this->chips(),
         );
 
+        $stats = Cache::remember(
+            'home.stats.v1',
+            self::CACHE_TTL_SECONDS,
+            fn (): array => $this->stats(),
+        );
+
+        $organizationNames = Cache::remember(
+            'home.organizations.v1',
+            self::CACHE_TTL_SECONDS,
+            fn (): array => Organization::query()->active()->orderBy('name')->pluck('name')->all(),
+        );
+
         return view('home', [
             'heroHtml' => $heroHtml,
             'upcomingHtml' => $upcomingHtml,
             'skpHtml' => $skpHtml,
             'chips' => $chips,
+            'stats' => $stats,
+            'organizationNames' => $organizationNames,
             'forYou' => $this->forYou($request),
         ]);
+    }
+
+    /**
+     * Angka ringkas di bawah kolom cari (F-15): acara yang bisa didaftar,
+     * organisasi aktif, dan pendaftaran aktif. Semua skalar supaya aman
+     * disimpan di cache.
+     *
+     * @return array{events: int, organizations: int, registrations: int}
+     */
+    private function stats(): array
+    {
+        return [
+            'events' => Event::query()->visible()->activeOrUpcoming()->count(),
+            'organizations' => Organization::query()->active()->count(),
+            'registrations' => Registration::query()->active()->count(),
+        ];
     }
 
     /**

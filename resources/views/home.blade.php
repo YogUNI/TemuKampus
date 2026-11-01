@@ -46,6 +46,26 @@
                         @endforeach
                     </div>
                 @endif
+
+                @php
+                    $statLabels = [
+                        'events' => 'acara bisa didaftar',
+                        'organizations' => 'organisasi aktif',
+                        'registrations' => 'pendaftaran tercatat',
+                    ];
+                @endphp
+
+                {{-- Angka ringkas: angka menghitung naik saat masuk viewport, tanpa JS tetap terbaca. --}}
+                <dl class="mt-6 flex flex-wrap items-end gap-x-6 gap-y-3 sm:mt-7" data-reveal="200">
+                    @foreach ($stats as $key => $value)
+                        <div class="flex items-baseline gap-2 border-l-[1.5px] border-ink-200 pl-6 first:border-l-0 first:pl-0">
+                            <dt class="order-2 text-[13px] text-ink-500 sm:text-sm">{{ $statLabels[$key] }}</dt>
+                            <dd class="order-1 font-display text-[22px] font-extrabold leading-none tracking-[-0.03em] tabular-nums sm:text-[26px]" data-count-to="{{ $value }}">
+                                {{ number_format($value, 0, ',', '.') }}
+                            </dd>
+                        </div>
+                    @endforeach
+                </dl>
             </div>
 
             {{--
@@ -56,6 +76,8 @@
             {!! $heroHtml !!}
         </div>
     </section>
+
+    @include('home.sections.marquee', ['organizations' => $organizationNames])
 
     {!! $upcomingHtml !!}
 

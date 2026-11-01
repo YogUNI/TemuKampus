@@ -858,6 +858,86 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
     window.setTimeout(dismiss, 2200);
 })();
 
+/* Parallax poster hero: tiap kartu bergeser beda kecepatan saat digulir. */
+(() => {
+    const posters = Array.from(document.querySelectorAll('.hero-poster'));
+    if (posters.length === 0 || prefersReducedMotion()) return;
+
+    const factors = [-0.06, 0.03, 0.08];
+    let frame = 0;
+
+    const apply = () => {
+        const offset = window.scrollY;
+
+        posters.forEach((poster, index) => {
+            const factor = factors[index] ?? 0;
+            poster.style.setProperty('--parallax', `${(offset * factor).toFixed(1)}px`);
+        });
+
+        frame = 0;
+    };
+
+    window.addEventListener(
+        'scroll',
+        () => {
+            if (frame === 0) frame = window.requestAnimationFrame(apply);
+        },
+        { passive: true },
+    );
+
+    apply();
+})();
+
+/* Angka ringkas: hitung naik saat masuk viewport (nilai akhir sudah ada di HTML). */
+(() => {
+    const nodes = Array.from(document.querySelectorAll('[data-count-to]'));
+    if (nodes.length === 0) return;
+
+    const formatter = new Intl.NumberFormat('id-ID');
+
+    const settle = (node) => {
+        node.textContent = formatter.format(Number(node.dataset.countTo));
+    };
+
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+        nodes.forEach(settle);
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+
+                const node = entry.target;
+                observer.unobserve(node);
+
+                const target = Number(node.dataset.countTo);
+                const start = performance.now();
+                const duration = 900;
+
+                const tick = (now) => {
+                    const progress = Math.min(1, (now - start) / duration);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+
+                    node.textContent = formatter.format(Math.round(target * eased));
+
+                    if (progress < 1) {
+                        window.requestAnimationFrame(tick);
+                    } else {
+                        settle(node);
+                    }
+                };
+
+                window.requestAnimationFrame(tick);
+            });
+        },
+        { threshold: 0.4 },
+    );
+
+    nodes.forEach((node) => observer.observe(node));
+})();
+
 window.Alpine = Alpine;
 
 Alpine.start();

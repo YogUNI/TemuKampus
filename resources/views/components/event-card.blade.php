@@ -70,7 +70,7 @@
             <img
                 src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($event->poster_path) }}"
                 alt="{{ $event->posterAlt() }}"
-                class="h-full w-full object-cover"
+                class="h-full w-full object-cover transition-transform duration-500 ease-snap group-hover:scale-[1.04]"
                 loading="lazy"
             >
         @else

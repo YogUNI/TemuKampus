@@ -280,7 +280,8 @@ it('keeps the query count bounded on a cold cache', function () {
 
     $this->get('/')->assertOk();
 
-    expect($selects)->toBeLessThanOrEqual(8);
+    // 8 query section + 3 hitungan agregat untuk strip angka di hero.
+    expect($selects)->toBeLessThanOrEqual(11);
 });
 
 it('serves the public sections from cache for sixty seconds', function () {
