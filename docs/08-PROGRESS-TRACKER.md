@@ -143,7 +143,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 |---|---|---|---|---|---|---|
 | [x] | 9.1 | Tabel peserta + filter | F-25 | Y | main | – |
 | [x] | 9.2 | Route bukti terotorisasi | Arch §12 | Y | main | – |
-| [ ] | 9.3 | Antrean verifikasi (Blade) | F-26 | | | |
+| [x] | 9.3 | Antrean verifikasi (Blade) | F-26 | Y | main | – |
 | [ ] | 9.4 | Approve / Revisi / Tolak + log + email | Arch §7.5 | | | |
 | [ ] | 9.5 | Petunjuk duplikat & nominal | BR-22 | | | |
 | [ ] | 9.6 | Ekspor CSV aman | F-25 | | | |

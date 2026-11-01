@@ -1,0 +1,793 @@
+@extends('layouts.panel')
+
+@section('title', 'Antrean Verifikasi — '.$event->title)
+@section('context', $organization->name)
+
+@section('content')
+    <div class="mx-auto w-full max-w-[1400px] space-y-6">
+
+        {{-- Navigasi & Breadcrumb --}}
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-ink-500">
+                <a href="{{ route('organizer.events.index') }}" class="transition hover:text-ink-900">
+                    Acara Saya
+                </a>
+                <span aria-hidden="true">/</span>
+                <a href="{{ route('organizer.events.preview', $event) }}" class="max-w-[160px] truncate transition hover:text-ink-900 sm:max-w-[260px]">
+                    {{ $event->title }}
+                </a>
+                <span aria-hidden="true">/</span>
+                <a href="{{ route('organizer.registrations.index', $event) }}" class="transition hover:text-ink-900">
+                    Peserta
+                </a>
+                <span aria-hidden="true">/</span>
+                <span class="font-semibold text-ink-900">Antrean Verifikasi</span>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <a
+                    href="{{ route('organizer.registrations.index', $event) }}"
+                    class="inline-flex min-h-11 items-center gap-1.5 rounded-control border-[1.5px] border-ink-300 bg-surface px-3.5 py-2 text-xs font-semibold text-ink-800 transition hover:bg-ink-100 focus:outline-none focus:ring-2 focus:ring-cobalt-500 focus:ring-offset-2"
+                >
+                    <x-icon name="users" :size="15" />
+                    <span>Semua Peserta (Tabel)</span>
+                </a>
+            </div>
+        </div>
+
+        {{-- Header Halaman --}}
+        <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="font-display text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
+                            Antrean Verifikasi Pembayaran
+                        </h1>
+                        <span class="rounded-chip border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+                            {{ $queue->count() }} menunggu
+                        </span>
+                    </div>
+
+                    <p class="text-sm font-medium text-ink-700">
+                        {{ $event->title }}
+                    </p>
+
+                    <p class="text-xs text-ink-500">
+                        Memuat pendaftaran dengan status <strong>Menunggu Verifikasi</strong> dan <strong>Perlu Revisi</strong>, diurutkan dari yang paling awal mendaftar (FIFO).
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        @if ($queue->isEmpty())
+            {{-- State Kosong: Semua Selesai Diverifikasi (F-26) --}}
+            <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-12 text-center">
+                <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-mint-100 text-mint-700 shadow-sticker">
+                    <x-icon name="check" :size="32" />
+                </div>
+                <h2 class="mt-4 font-display text-2xl font-bold tracking-tight text-ink-900">
+                    Semua sudah diverifikasi!
+                </h2>
+                <p class="mx-auto mt-2 max-w-md text-sm text-ink-600">
+                    Tidak ada pendaftaran yang sedang menunggu peninjauan atau revisi bukti pembayaran untuk acara ini.
+                </p>
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <a
+                        href="{{ route('organizer.registrations.index', $event) }}"
+                        class="inline-flex min-h-11 items-center gap-2 rounded-control bg-ink-900 px-5 py-2.5 text-xs font-semibold text-white shadow-sticker transition hover:bg-ink-800 focus:outline-none focus:ring-2 focus:ring-ink-900 focus:ring-offset-2"
+                    >
+                        <x-icon name="users" :size="15" />
+                        <span>Lihat Tabel Peserta Lengkap</span>
+                    </a>
+                </div>
+            </div>
+        @else
+            {{-- Tampilan Dua Panel (F-26) --}}
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+
+                {{-- PANEL KIRI: Daftar Antrean --}}
+                <div class="space-y-3 lg:col-span-5 xl:col-span-4">
+                    {{-- Form Pencarian Antrean --}}
+                    <form method="GET" action="{{ route('organizer.verification.index', $event) }}" class="flex items-center gap-2">
+                        @if ($selected)
+                            <input type="hidden" name="selected" value="{{ $selected->id }}">
+                        @endif
+
+                        <div class="relative flex-1">
+                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink-400">
+                                <x-icon name="search" :size="15" />
+                            </span>
+                            <input
+                                type="search"
+                                name="q"
+                                value="{{ $search }}"
+                                placeholder="Cari nama atau NIM..."
+                                aria-label="Cari nama atau NIM dalam antrean"
+                                class="min-h-11 w-full rounded-control border-[1.5px] border-ink-300 bg-surface pl-9 pr-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-cobalt-500 focus:outline-none"
+                            >
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="inline-flex min-h-11 items-center justify-center rounded-control bg-ink-900 px-3.5 text-xs font-semibold text-white transition hover:bg-ink-800"
+                        >
+                            Cari
+                        </button>
+
+                        @if ($search !== '')
+                            <a
+                                href="{{ route('organizer.verification.index', $event) }}"
+                                class="inline-flex min-h-11 items-center justify-center rounded-control border border-ink-300 bg-surface px-2.5 text-xs font-medium text-ink-600 hover:bg-ink-100"
+                                title="Reset Pencarian"
+                            >
+                                <x-icon name="rotate-ccw" :size="13" />
+                            </a>
+                        @endif
+                    </form>
+
+                    {{-- Label Status Antrean --}}
+                    <div class="flex items-center justify-between text-xs text-ink-500 px-1">
+                        <span>Daftar Pendaftar ({{ $queue->count() }})</span>
+                        <span>Urut: Terlama</span>
+                    </div>
+
+                    {{-- Kontainer Kartu Antrean --}}
+                    <div class="max-h-[720px] space-y-2.5 overflow-y-auto pr-1">
+                        @foreach ($queue as $index => $item)
+                            @php
+                                $isSelected = $selected && $selected->id === $item->id;
+                                $hasDuplicate = isset($duplicateHashes[$item->payment_proof_hash]);
+                            @endphp
+
+                            <a
+                                href="{{ route('organizer.verification.index', ['event' => $event, 'selected' => $item->id, 'q' => $search ?: null]) }}"
+                                class="block rounded-card border-[1.5px] p-4 transition {{ $isSelected ? 'border-ink-900 bg-surface shadow-sticker ring-1 ring-ink-900' : 'border-ink-200 bg-surface hover:border-ink-300 hover:bg-ink-50/50' }}"
+                            >
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-xs font-bold text-ink-500">
+                                                #{{ $index + 1 }}
+                                            </span>
+                                            <p class="truncate text-sm font-bold text-ink-900">
+                                                {{ $item->user->name }}
+                                            </p>
+                                        </div>
+
+                                        <p class="font-mono text-xs text-ink-600">
+                                            {{ $item->user->nim ?: ($item->user->institution_name ?: 'Eksternal') }}
+                                        </p>
+                                    </div>
+
+                                    <div class="text-right">
+                                        <p class="font-mono text-xs font-bold text-ink-900">
+                                            {{ \App\Support\Rupiah::format($item->amount_due) }}
+                                        </p>
+                                        <p class="text-[11px] text-ink-400">
+                                            {{ $item->created_at->diffForHumans() }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-ink-100 pt-2">
+                                    <x-status-pill :status="$item->status" class="scale-90 origin-left" />
+
+                                    @if ($hasDuplicate)
+                                        <span class="inline-flex items-center gap-1 rounded-chip border border-danger-300 bg-danger-50 px-2 py-0.5 text-[10px] font-bold text-danger-700">
+                                            <x-icon name="triangle-alert" :size="11" />
+                                            <span>Hash Duplikat</span>
+                                        </span>
+                                    @endif
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- PANEL KANAN: Detail & Pratinjau Bukti --}}
+                <div class="space-y-5 lg:col-span-7 xl:col-span-8">
+                    @if ($selected)
+                        {{-- Bar Navigasi Item Berikutnya / Sebelumnya (F-26) --}}
+                        <div class="flex flex-wrap items-center justify-between gap-3 rounded-card border-[1.5px] border-ink-200 bg-surface px-4 py-3">
+                            <div class="text-xs font-semibold text-ink-700">
+                                Pendaftar ke-{{ $currentIndex + 1 }} dari {{ $queue->count() }} dalam antrean
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                @if ($prevItem)
+                                    <a
+                                        href="{{ route('organizer.verification.index', ['event' => $event, 'selected' => $prevItem->id, 'q' => $search ?: null]) }}"
+                                        class="inline-flex min-h-9 items-center gap-1 rounded-control border border-ink-300 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-800 transition hover:bg-ink-100"
+                                    >
+                                        <x-icon name="arrow-left" :size="13" />
+                                        <span>Sebelumnya</span>
+                                    </a>
+                                @else
+                                    <span class="inline-flex min-h-9 cursor-not-allowed items-center gap-1 rounded-control border border-ink-200 bg-paper px-3 py-1.5 text-xs font-semibold text-ink-400 opacity-60">
+                                        <x-icon name="arrow-left" :size="13" />
+                                        <span>Sebelumnya</span>
+                                    </span>
+                                @endif
+
+                                @if ($nextItem)
+                                    <a
+                                        href="{{ route('organizer.verification.index', ['event' => $event, 'selected' => $nextItem->id, 'q' => $search ?: null]) }}"
+                                        class="inline-flex min-h-9 items-center gap-1 rounded-control border border-ink-300 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-800 transition hover:bg-ink-100"
+                                    >
+                                        <span>Berikutnya</span>
+                                        <x-icon name="arrow-right" :size="13" />
+                                    </a>
+                                @else
+                                    <span class="inline-flex min-h-9 cursor-not-allowed items-center gap-1 rounded-control border border-ink-200 bg-paper px-3 py-1.5 text-xs font-semibold text-ink-400 opacity-60">
+                                        <span>Berikutnya</span>
+                                        <x-icon name="arrow-right" :size="13" />
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        {{-- Kotak Nominal Seharusnya (Besar + Salin) (F-26) --}}
+                        <div
+                            x-data="{
+                                copied: false,
+                                copyAmount() {
+                                    navigator.clipboard.writeText('{{ $selected->amount_due }}');
+                                    this.copied = true;
+                                    setTimeout(() => this.copied = false, 2500);
+                                }
+                            }"
+                            class="rounded-card border-[1.5px] border-ink-900 bg-surface p-5 shadow-sticker"
+                        >
+                            <div class="flex flex-wrap items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-ink-500">
+                                        Nominal Seharusnya (Cocokkan dengan Mutasi Bank/QRIS)
+                                    </p>
+                                    <div class="mt-1 flex items-baseline gap-3">
+                                        <p class="font-display text-3xl font-extrabold tracking-tight text-ink-900 sm:text-4xl tabular">
+                                            {{ \App\Support\Rupiah::format($selected->amount_due) }}
+                                        </p>
+                                        @if ($selected->unique_code)
+                                            <span class="rounded-chip border border-amber-300 bg-amber-100 px-2 py-0.5 font-mono text-xs font-bold text-amber-900">
+                                                Kode Unik: +{{ $selected->unique_code }}
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    @if ($selected->unique_code)
+                                        <p class="mt-1 text-xs text-ink-500">
+                                            Rincian: Harga tiket {{ \App\Support\Rupiah::format($selected->amount_due - $selected->unique_code) }} + Kode transfer unik {{ $selected->unique_code }}
+                                        </p>
+                                    @endif
+                                </div>
+
+                                <button
+                                    type="button"
+                                    x-on:click="copyAmount()"
+                                    class="inline-flex min-h-11 items-center gap-2 rounded-control bg-ink-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-ink-800 focus:outline-none focus:ring-2 focus:ring-ink-900 focus:ring-offset-2"
+                                >
+                                    <x-icon name="copy" :size="15" />
+                                    <span x-text="copied ? 'Nominal Berhasil Disalin!' : 'Salin Angka'">Salin Angka</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {{-- Peringatan Checksum / Hash Duplikat (BR-22, F-26) --}}
+                        @if ($duplicateProofRegistrations->isNotEmpty())
+                            <div class="rounded-card border-[1.5px] border-danger-500 bg-danger-50 p-4 text-sm text-danger-900">
+                                <div class="flex items-start gap-2.5">
+                                    <x-icon name="triangle-alert" :size="20" class="mt-0.5 shrink-0 text-danger-600" />
+                                    <div class="space-y-1.5">
+                                        <p class="font-bold text-danger-900">
+                                            Peringatan Berkas Duplikat Terdeteksi (BR-22)
+                                        </p>
+                                        <p class="text-xs leading-relaxed text-danger-800">
+                                            Berkas bukti pembayaran ini memiliki checksum (hash SHA-256) yang identik dengan <strong>{{ $duplicateProofRegistrations->count() }} pendaftaran lain</strong>. Waspadai potensi penggunaan ulang struk transfer yang sama!
+                                        </p>
+                                        <div class="mt-2 space-y-1 text-xs">
+                                            <p class="font-semibold text-danger-900">Pendaftaran lain dengan berkas serupa:</p>
+                                            <ul class="list-disc space-y-0.5 pl-4 text-danger-800">
+                                                @foreach ($duplicateProofRegistrations as $dup)
+                                                    <li>
+                                                        <strong>{{ $dup->user->name }}</strong> ({{ $dup->ticket_code }}) —
+                                                        Status: {{ $dup->status->label() }} —
+                                                        Acara: {{ $dup->event->title }}
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
+                        {{-- Riwayat Catatan Revisi Sebelumnya (F-26) --}}
+                        @if ($selected->review_note)
+                            <div class="rounded-card border-[1.5px] border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
+                                <div class="flex items-start gap-2">
+                                    <x-icon name="triangle-alert" :size="16" class="mt-0.5 shrink-0 text-amber-600" />
+                                    <div>
+                                        <p class="font-bold">Catatan Revisi Terakhir:</p>
+                                        <p class="mt-0.5 leading-relaxed text-amber-800">{{ $selected->review_note }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
+                        {{-- Pratinjau Berkas Bukti Pembayaran (Interactive Zoom & Rotate) (F-26) --}}
+                        <div
+                            x-data="{
+                                zoom: 1,
+                                rotate: 0,
+                                zoomIn() {
+                                    this.zoom = Math.min(+(this.zoom + 0.25).toFixed(2), 3);
+                                },
+                                zoomOut() {
+                                    this.zoom = Math.max(+(this.zoom - 0.25).toFixed(2), 0.5);
+                                },
+                                rotateRight() {
+                                    this.rotate = (this.rotate + 90) % 360;
+                                },
+                                reset() {
+                                    this.zoom = 1;
+                                    this.rotate = 0;
+                                }
+                            }"
+                            class="rounded-card border-[1.5px] border-ink-200 bg-surface p-4"
+                        >
+                            {{-- Toolbar Kontrol Gambar --}}
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <x-icon name="eye" :size="16" class="text-ink-600" />
+                                    <span class="text-xs font-bold text-ink-900">Pratinjau Bukti Transfer</span>
+                                    <span class="text-[11px] text-ink-500" x-text="`(${Math.round(zoom * 100)}%, ${rotate}°)`"></span>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <button
+                                        type="button"
+                                        x-on:click="zoomIn()"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-control border border-ink-300 bg-surface text-ink-700 transition hover:bg-ink-100"
+                                        title="Perbesar (+)"
+                                    >
+                                        <x-icon name="plus" :size="14" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        x-on:click="zoomOut()"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-control border border-ink-300 bg-surface text-ink-700 transition hover:bg-ink-100"
+                                        title="Perkecil (-)"
+                                    >
+                                        <x-icon name="minus" :size="14" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        x-on:click="rotateRight()"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-control border border-ink-300 bg-surface text-ink-700 transition hover:bg-ink-100"
+                                        title="Putar 90 Derajat"
+                                    >
+                                        <x-icon name="rotate-ccw" :size="14" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        x-on:click="reset()"
+                                        class="inline-flex h-8 items-center gap-1 rounded-control border border-ink-300 bg-surface px-2.5 text-xs font-medium text-ink-700 transition hover:bg-ink-100"
+                                        title="Kembalikan Posisi Asli"
+                                    >
+                                        <x-icon name="undo" :size="13" />
+                                        <span>Reset</span>
+                                    </button>
+
+                                    @if ($selected->payment_proof_path)
+                                        <a
+                                            href="{{ route('organizer.registrations.proof', $selected) }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="inline-flex h-8 items-center gap-1 rounded-control border border-ink-300 bg-surface px-2.5 text-xs font-semibold text-ink-800 transition hover:bg-ink-100"
+                                            title="Buka Gambar Asli di Tab Baru"
+                                        >
+                                            <x-icon name="external-link" :size="13" />
+                                            <span>Tab Baru</span>
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- Area Kanvas Gambar --}}
+                            <div class="relative mt-3 flex min-h-[380px] max-h-[540px] items-center justify-center overflow-hidden rounded-control bg-paper p-4">
+                                @if ($selected->payment_proof_path)
+                                    <img
+                                        src="{{ route('organizer.registrations.proof', $selected) }}"
+                                        alt="Bukti pembayaran {{ $selected->user->name }}"
+                                        :style="`transform: scale(${zoom}) rotate(${rotate}deg); transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1); image-orientation: from-image;`"
+                                        class="max-h-[500px] w-auto max-w-full rounded object-contain shadow-md select-none"
+                                    >
+                                @else
+                                    <div class="p-8 text-center text-xs text-ink-500">
+                                        <x-icon name="info" :size="24" class="mx-auto mb-2 text-ink-400" />
+                                        <p>Pendaftaran ini tidak memiliki berkas bukti bayar (acara gratis atau tanpa bukti).</p>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+
+                        {{-- Data Lengkap Peserta (Read-Only) --}}
+                        <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-5 space-y-3">
+                            <h2 class="font-display text-sm font-bold text-ink-900 border-b border-ink-100 pb-2">
+                                Data Peserta Pendaftar
+                            </h2>
+
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
+                                <div>
+                                    <span class="text-ink-500">Nama Lengkap:</span>
+                                    <p class="font-bold text-ink-900">{{ $selected->user->name }}</p>
+                                </div>
+                                <div>
+                                    <span class="text-ink-500">Email:</span>
+                                    <p class="font-medium text-ink-800">{{ $selected->user->email }}</p>
+                                </div>
+                                <div>
+                                    <span class="text-ink-500">NIM:</span>
+                                    <p class="font-mono font-bold text-ink-900">{{ $selected->user->nim ?? '-' }}</p>
+                                </div>
+                                <div>
+                                    <span class="text-ink-500">Program Studi / Asal:</span>
+                                    @if ($selected->user->isUmbStudent())
+                                        <p class="font-medium text-ink-800">
+                                            {{ $selected->user->studyProgram?->name ?? 'UMB' }} (Angkatan {{ $selected->user->cohort_year ?? '-' }})
+                                        </p>
+                                    @else
+                                        <p class="font-medium text-ink-800">
+                                            {{ $selected->user->institution_name ?: 'Peserta Eksternal' }}
+                                        </p>
+                                    @endif
+                                </div>
+                                <div>
+                                    <span class="text-ink-500">WhatsApp:</span>
+                                    @php
+                                        $waUrl = \App\Support\Phone::waUrl($selected->user->phone);
+                                    @endphp
+                                    @if ($waUrl)
+                                        <p>
+                                            <a
+                                                href="{{ $waUrl }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="inline-flex items-center gap-1 font-semibold text-mint-700 hover:text-mint-800 hover:underline"
+                                            >
+                                                <x-icon name="message-circle" :size="13" class="text-mint-600" />
+                                                <span>{{ $selected->user->phone }}</span>
+                                            </a>
+                                        </p>
+                                    @else
+                                        <p class="text-ink-400">-</p>
+                                    @endif
+                                </div>
+                                <div>
+                                    <span class="text-ink-500">Waktu Pendaftaran:</span>
+                                    <p class="font-medium text-ink-800">
+                                        {{ $selected->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Tombol Aksi Verifikasi (F-26, Step 9.3 & 9.4) --}}
+                        <div
+                            x-data="{
+                                showRevisionModal: false,
+                                showRejectModal: false,
+                                revisionReason: '',
+                                rejectReason: '',
+                                setTemplate(text) {
+                                    this.revisionReason = text;
+                                }
+                            }"
+                            class="rounded-card border-[1.5px] border-ink-200 bg-surface p-5 space-y-4"
+                        >
+                            <h2 class="font-display text-sm font-bold text-ink-900 border-b border-ink-100 pb-2">
+                                Aksi Verifikasi Panitia
+                            </h2>
+
+                            <div class="flex flex-wrap items-center gap-3">
+                                {{-- Tombol Setujui --}}
+                                @if (Route::has('organizer.registrations.approve'))
+                                    <form method="POST" action="{{ route('organizer.registrations.approve', $selected) }}">
+                                        @csrf
+                                        <button
+                                            type="submit"
+                                            class="inline-flex min-h-11 items-center gap-2 rounded-control bg-mint-600 px-5 py-2.5 text-xs font-bold text-white shadow-sticker transition hover:bg-mint-700 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2"
+                                        >
+                                            <x-icon name="check" :size="16" />
+                                            <span>Setujui Pembayaran</span>
+                                        </button>
+                                    </form>
+                                @else
+                                    <button
+                                        type="button"
+                                        disabled
+                                        class="inline-flex min-h-11 items-center gap-2 rounded-control bg-mint-600 px-5 py-2.5 text-xs font-bold text-white opacity-80"
+                                        title="Aksi eksekusi Setujui akan diaktifkan di Step 9.4"
+                                    >
+                                        <x-icon name="check" :size="16" />
+                                        <span>Setujui Pembayaran</span>
+                                    </button>
+                                @endif
+
+                                {{-- Tombol Minta Revisi --}}
+                                <button
+                                    type="button"
+                                    x-on:click="showRevisionModal = true"
+                                    class="inline-flex min-h-11 items-center gap-2 rounded-control border-[1.5px] border-amber-500 bg-amber-50 px-4 py-2 text-xs font-bold text-amber-900 transition hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                                >
+                                    <x-icon name="triangle-alert" :size="15" />
+                                    <span>Minta Revisi Bukti</span>
+                                </button>
+
+                                {{-- Tombol Tolak --}}
+                                <button
+                                    type="button"
+                                    x-on:click="showRejectModal = true"
+                                    class="inline-flex min-h-11 items-center gap-2 rounded-control border-[1.5px] border-danger-500 bg-danger-50 px-4 py-2 text-xs font-bold text-danger-900 transition hover:bg-danger-100 focus:outline-none focus:ring-2 focus:ring-danger-500 focus:ring-offset-2"
+                                >
+                                    <x-icon name="x" :size="15" />
+                                    <span>Tolak Pendaftaran</span>
+                                </button>
+                            </div>
+
+                            {{-- MODAL MINTA REVISI (F-26) --}}
+                            <div
+                                x-show="showRevisionModal"
+                                x-cloak
+                                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/60 backdrop-blur-xs"
+                                x-on:keydown.escape.window="showRevisionModal = false"
+                            >
+                                <div
+                                    x-on:click.outside="showRevisionModal = false"
+                                    class="w-full max-w-lg rounded-card border-[1.5px] border-ink-900 bg-surface p-6 shadow-sticker"
+                                >
+                                    <div class="flex items-start justify-between gap-4 border-b border-ink-100 pb-3">
+                                        <div class="flex items-center gap-2">
+                                            <x-icon name="triangle-alert" :size="18" class="text-amber-600" />
+                                            <h3 class="font-display text-base font-bold text-ink-900">
+                                                Minta Revisi Bukti Pembayaran
+                                            </h3>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            x-on:click="showRevisionModal = false"
+                                            class="rounded-control p-1 text-ink-500 hover:bg-ink-100"
+                                        >
+                                            <x-icon name="x" :size="16" />
+                                        </button>
+                                    </div>
+
+                                    <p class="mt-3 text-xs text-ink-600">
+                                        Peserta akan menerima email notifikasi dan dapat mengunggah ulang bukti pembayaran hingga batas maksimal 5 kali (E-38, F-23).
+                                    </p>
+
+                                    {{-- Template Alasan Cepat (F-26) --}}
+                                    <div class="mt-3">
+                                        <span class="text-[11px] font-semibold text-ink-500">Pilih Template Alasan Cepat:</span>
+                                        <div class="mt-1 flex flex-wrap gap-1.5">
+                                            <button
+                                                type="button"
+                                                x-on:click="setTemplate('Bukti transfer buram atau tidak terbaca.')"
+                                                class="rounded-chip border border-ink-300 bg-paper px-2.5 py-1 text-[11px] font-medium text-ink-800 transition hover:bg-ink-100"
+                                            >
+                                                Bukti buram
+                                            </button>
+                                            <button
+                                                type="button"
+                                                x-on:click="setTemplate('Nominal transfer tidak sesuai dengan jumlah tagihan.')"
+                                                class="rounded-chip border border-ink-300 bg-paper px-2.5 py-1 text-[11px] font-medium text-ink-800 transition hover:bg-ink-100"
+                                            >
+                                                Nominal tidak sesuai
+                                            </button>
+                                            <button
+                                                type="button"
+                                                x-on:click="setTemplate('Berkas yang diunggah bukan merupakan bukti transfer perbankan yang sah.')"
+                                                class="rounded-chip border border-ink-300 bg-paper px-2.5 py-1 text-[11px] font-medium text-ink-800 transition hover:bg-ink-100"
+                                            >
+                                                Bukan bukti transfer
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {{-- Form Pengiriman Revisi --}}
+                                    @if (Route::has('organizer.registrations.revise'))
+                                        <form method="POST" action="{{ route('organizer.registrations.revise', $selected) }}" class="mt-4 space-y-3">
+                                            @csrf
+                                            <div>
+                                                <label for="review_note_revise" class="block text-xs font-semibold text-ink-900">
+                                                    Alasan Revisi (Wajib, 10–500 karakter):
+                                                </label>
+                                                <textarea
+                                                    id="review_note_revise"
+                                                    name="review_note"
+                                                    x-model="revisionReason"
+                                                    rows="3"
+                                                    minlength="10"
+                                                    maxlength="500"
+                                                    required
+                                                    placeholder="Tuliskan catatan detail untuk peserta..."
+                                                    class="mt-1 w-full rounded-control border-[1.5px] border-ink-300 p-2.5 text-xs text-ink-900 focus:border-cobalt-500 focus:outline-none"
+                                                ></textarea>
+                                                <span class="text-[11px] text-ink-400" x-text="`${revisionReason.length}/500 karakter`"></span>
+                                            </div>
+
+                                            <div class="flex items-center justify-end gap-2 pt-2">
+                                                <button
+                                                    type="button"
+                                                    x-on:click="showRevisionModal = false"
+                                                    class="rounded-control border border-ink-300 px-3.5 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-100"
+                                                >
+                                                    Batal
+                                                </button>
+                                                <button
+                                                    type="submit"
+                                                    :disabled="revisionReason.length < 10"
+                                                    class="rounded-control bg-amber-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-amber-600 disabled:opacity-50"
+                                                >
+                                                    Kirim Permintaan Revisi
+                                                </button>
+                                            </div>
+                                        </form>
+                                    @else
+                                        <div class="mt-4 space-y-3">
+                                            <div>
+                                                <label for="review_note_preview" class="block text-xs font-semibold text-ink-900">
+                                                    Alasan Revisi (Wajib, 10–500 karakter):
+                                                </label>
+                                                <textarea
+                                                    id="review_note_preview"
+                                                    x-model="revisionReason"
+                                                    rows="3"
+                                                    placeholder="Tuliskan catatan detail untuk peserta..."
+                                                    class="mt-1 w-full rounded-control border-[1.5px] border-ink-300 p-2.5 text-xs text-ink-900 focus:border-cobalt-500 focus:outline-none"
+                                                ></textarea>
+                                            </div>
+                                            <div class="flex items-center justify-end gap-2 pt-2">
+                                                <button
+                                                    type="button"
+                                                    x-on:click="showRevisionModal = false"
+                                                    class="rounded-control border border-ink-300 px-3.5 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-100"
+                                                >
+                                                    Tutup
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    disabled
+                                                    class="rounded-control bg-amber-500 px-4 py-2 text-xs font-bold text-white opacity-80"
+                                                    title="Eksekusi backend aksi akan diaktifkan di Step 9.4"
+                                                >
+                                                    Kirim Permintaan Revisi
+                                                </button>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- MODAL TOLAK (F-26, BR-11: Konfirmasi Wajib Karena Final) --}}
+                            <div
+                                x-show="showRejectModal"
+                                x-cloak
+                                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/60 backdrop-blur-xs"
+                                x-on:keydown.escape.window="showRejectModal = false"
+                            >
+                                <div
+                                    x-on:click.outside="showRejectModal = false"
+                                    class="w-full max-w-lg rounded-card border-[1.5px] border-danger-600 bg-surface p-6 shadow-sticker"
+                                >
+                                    <div class="flex items-start justify-between gap-4 border-b border-ink-100 pb-3">
+                                        <div class="flex items-center gap-2">
+                                            <x-icon name="ban" :size="18" class="text-danger-600" />
+                                            <h3 class="font-display text-base font-bold text-danger-900">
+                                                Konfirmasi Penolakan Pendaftaran
+                                            </h3>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            x-on:click="showRejectModal = false"
+                                            class="rounded-control p-1 text-ink-500 hover:bg-ink-100"
+                                        >
+                                            <x-icon name="x" :size="16" />
+                                        </button>
+                                    </div>
+
+                                    <div class="mt-3 rounded-control border border-danger-300 bg-danger-50 p-3 text-xs text-danger-900">
+                                        <p class="font-bold">Perhatian Penting (BR-11):</p>
+                                        <p class="mt-0.5 leading-relaxed">
+                                            Status penolakan bersifat <strong>FINAL</strong> untuk acara ini. Peserta yang ditolak tidak dapat mendaftar ulang pada acara yang sama.
+                                        </p>
+                                    </div>
+
+                                    {{-- Form Penolakan --}}
+                                    @if (Route::has('organizer.registrations.reject'))
+                                        <form method="POST" action="{{ route('organizer.registrations.reject', $selected) }}" class="mt-4 space-y-3">
+                                            @csrf
+                                            <div>
+                                                <label for="review_note_reject" class="block text-xs font-semibold text-ink-900">
+                                                    Alasan Penolakan (Wajib):
+                                                </label>
+                                                <textarea
+                                                    id="review_note_reject"
+                                                    name="review_note"
+                                                    x-model="rejectReason"
+                                                    rows="3"
+                                                    required
+                                                    minlength="5"
+                                                    maxlength="500"
+                                                    placeholder="Jelaskan alasan penolakan secara jelas dan sopan..."
+                                                    class="mt-1 w-full rounded-control border-[1.5px] border-ink-300 p-2.5 text-xs text-ink-900 focus:border-danger-500 focus:outline-none"
+                                                ></textarea>
+                                            </div>
+
+                                            <div class="flex items-center justify-end gap-2 pt-2">
+                                                <button
+                                                    type="button"
+                                                    x-on:click="showRejectModal = false"
+                                                    class="rounded-control border border-ink-300 px-3.5 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-100"
+                                                >
+                                                    Batal
+                                                </button>
+                                                <button
+                                                    type="submit"
+                                                    :disabled="rejectReason.length < 5"
+                                                    class="rounded-control bg-danger-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-danger-700 disabled:opacity-50"
+                                                >
+                                                    Tolak Pendaftaran Secara Permanen
+                                                </button>
+                                            </div>
+                                        </form>
+                                    @else
+                                        <div class="mt-4 space-y-3">
+                                            <div>
+                                                <label for="review_note_reject_preview" class="block text-xs font-semibold text-ink-900">
+                                                    Alasan Penolakan (Wajib):
+                                                </label>
+                                                <textarea
+                                                    id="review_note_reject_preview"
+                                                    x-model="rejectReason"
+                                                    rows="3"
+                                                    placeholder="Jelaskan alasan penolakan secara jelas dan sopan..."
+                                                    class="mt-1 w-full rounded-control border-[1.5px] border-ink-300 p-2.5 text-xs text-ink-900 focus:border-danger-500 focus:outline-none"
+                                                ></textarea>
+                                            </div>
+                                            <div class="flex items-center justify-end gap-2 pt-2">
+                                                <button
+                                                    type="button"
+                                                    x-on:click="showRejectModal = false"
+                                                    class="rounded-control border border-ink-300 px-3.5 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-100"
+                                                >
+                                                    Batal
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    disabled
+                                                    class="rounded-control bg-danger-600 px-4 py-2 text-xs font-bold text-white opacity-80"
+                                                    title="Eksekusi backend aksi akan diaktifkan di Step 9.4"
+                                                >
+                                                    Tolak Pendaftaran Secara Permanen
+                                                </button>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                        </div>
+                    @else
+                        <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-8 text-center text-xs text-ink-500">
+                            Pilih salah satu pendaftar pada panel kiri untuk melihat detail bukti transfer.
+                        </div>
+                    @endif
+                </div>
+
+            </div>
+        @endif
+
+    </div>
+@endsection
+

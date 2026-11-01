@@ -145,4 +145,110 @@ class RegistrationController
 
         return $storage->response($registration->payment_proof_path);
     }
+
+    /**
+     * Tampilkan antrean verifikasi pembayaran dua panel (F-26, docs/05-FEATURE-SPECS-B.md).
+     *
+     * Menampilkan daftar pendaftar berstatus pending_verification dan needs_revision (terlama dulu)
+     * di panel kiri, serta pratinjau bukti bayar, nominal seharusnya, dan data peserta di panel kanan.
+     */
+    public function verification(Request $request, Event $event): View
+    {
+        Gate::authorize('viewRegistrants', $event);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        // Rute area /panitia hanya dapat diakses oleh admin atau superadmin
+        if (! in_array($user->role, [Role::Admin, Role::Superadmin], true)) {
+            abort(403, 'Hanya panitia atau superadmin yang dapat mengakses rute ini.');
+        }
+
+        $event->loadMissing('organization');
+
+        $search = trim((string) $request->input('q', ''));
+
+        // Ambil seluruh antrean verifikasi: pending_verification & needs_revision, terlama dulu (F-26)
+        $queueQuery = $event->registrations()
+            ->awaitingVerification()
+            ->with(['user.studyProgram.faculty', 'statusLogs.actor'])
+            ->orderBy('registrations.created_at', 'asc')
+            ->orderBy('registrations.id', 'asc');
+
+        if ($search !== '') {
+            $queueQuery->where(function (Builder $q) use ($search) {
+                $q->whereHas('user', function (Builder $userQuery) use ($search) {
+                    $userQuery->where(function (Builder $inner) use ($search) {
+                        $inner->where('name', 'like', "%{$search}%")
+                            ->orWhere('nim', 'like', "%{$search}%");
+                    });
+                })->orWhere('ticket_code', 'like', "%{$search}%");
+            });
+        }
+
+        $queue = $queueQuery->get();
+
+        // Deteksi checksum (hash) duplikat pada antrean secara massal (BR-22)
+        $proofHashes = $queue->pluck('payment_proof_hash')->filter()->unique()->all();
+        $duplicateHashes = [];
+
+        if (! empty($proofHashes)) {
+            $duplicateHashes = Registration::query()
+                ->whereIn('payment_proof_hash', $proofHashes)
+                ->groupBy('payment_proof_hash')
+                ->havingRaw('COUNT(*) > 1')
+                ->pluck('payment_proof_hash')
+                ->flip()
+                ->all();
+        }
+
+        // Tentukan pendaftaran yang sedang dipilih
+        $selectedId = $request->input('selected');
+        $selected = null;
+
+        if ($selectedId !== null) {
+            $selected = $queue->firstWhere('id', (int) $selectedId);
+        }
+
+        // Default ke item pertama di antrean bila tidak dispesifikasikan atau ID tidak ditemukan
+        if (! $selected && $queue->isNotEmpty()) {
+            $selected = $queue->first();
+        }
+
+        $currentIndex = 0;
+        $prevItem = null;
+        $nextItem = null;
+
+        if ($selected) {
+            $foundIndex = $queue->search(fn (Registration $item) => $item->id === $selected->id);
+            if ($foundIndex !== false) {
+                $currentIndex = (int) $foundIndex;
+                $prevItem = $queue->get($currentIndex - 1);
+                $nextItem = $queue->get($currentIndex + 1);
+            }
+        }
+
+        // Data pendaftaran lain yang memakai hash bukti yang sama (BR-22)
+        $duplicateProofRegistrations = collect();
+        if ($selected && $selected->payment_proof_hash) {
+            $duplicateProofRegistrations = Registration::query()
+                ->with(['user', 'event'])
+                ->where('payment_proof_hash', $selected->payment_proof_hash)
+                ->where('id', '!=', $selected->id)
+                ->get();
+        }
+
+        return view('panitia.verification.index', [
+            'event' => $event,
+            'organization' => $event->organization,
+            'queue' => $queue,
+            'selected' => $selected,
+            'currentIndex' => $currentIndex,
+            'prevItem' => $prevItem,
+            'nextItem' => $nextItem,
+            'search' => $search,
+            'duplicateHashes' => $duplicateHashes,
+            'duplicateProofRegistrations' => $duplicateProofRegistrations,
+        ]);
+    }
 }
