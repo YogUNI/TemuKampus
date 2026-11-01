@@ -118,6 +118,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/panitia/acara/{event}/peserta', [PanitiaRegistrationController::class, 'index'])->name('organizer.registrations.index');
     Route::get('/panitia/acara/{event}/verifikasi', [PanitiaRegistrationController::class, 'verification'])->name('organizer.verification.index');
     Route::get('/panitia/pendaftaran/{registration}/bukti', [PanitiaRegistrationController::class, 'proof'])->name('organizer.registrations.proof');
+    Route::post('/panitia/pendaftaran/{registration}/setujui', [PanitiaRegistrationController::class, 'approve'])->name('organizer.registrations.approve');
+    Route::post('/panitia/pendaftaran/{registration}/revisi', [PanitiaRegistrationController::class, 'revise'])->name('organizer.registrations.revise');
+    Route::post('/panitia/pendaftaran/{registration}/tolak', [PanitiaRegistrationController::class, 'reject'])->name('organizer.registrations.reject');
 
     /*
     | Rute Superadmin (F-08, F-29, docs/02-ARCHITECTURE.md §10.5).

@@ -481,6 +481,9 @@
                                 rejectReason: '',
                                 setTemplate(text) {
                                     this.revisionReason = text;
+                                },
+                                setRejectTemplate(text) {
+                                    this.rejectReason = text;
                                 }
                             }"
                             class="rounded-card border-[1.5px] border-ink-200 bg-surface p-5 space-y-4"
@@ -494,6 +497,9 @@
                                 @if (Route::has('organizer.registrations.approve'))
                                     <form method="POST" action="{{ route('organizer.registrations.approve', $selected) }}">
                                         @csrf
+                                        @if ($nextItem)
+                                            <input type="hidden" name="next_registration_id" value="{{ $nextItem->id }}">
+                                        @endif
                                         <button
                                             type="submit"
                                             class="inline-flex min-h-11 items-center gap-2 rounded-control bg-mint-600 px-5 py-2.5 text-xs font-bold text-white shadow-sticker transition hover:bg-mint-700 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2"
@@ -598,6 +604,9 @@
                                     @if (Route::has('organizer.registrations.revise'))
                                         <form method="POST" action="{{ route('organizer.registrations.revise', $selected) }}" class="mt-4 space-y-3">
                                             @csrf
+                                            @if ($nextItem)
+                                                <input type="hidden" name="next_registration_id" value="{{ $nextItem->id }}">
+                                            @endif
                                             <div>
                                                 <label for="review_note_revise" class="block text-xs font-semibold text-ink-900">
                                                     Alasan Revisi (Wajib, 10–500 karakter):
@@ -703,13 +712,44 @@
                                         </p>
                                     </div>
 
+                                    {{-- Template Alasan Cepat Penolakan (docs/07 §8) --}}
+                                    <div class="mt-3">
+                                        <span class="text-[11px] font-semibold text-ink-500">Pilih Template Alasan Penolakan:</span>
+                                        <div class="mt-1 flex flex-wrap gap-1.5">
+                                            <button
+                                                type="button"
+                                                x-on:click="setRejectTemplate('Tidak ada pembayaran yang masuk ke rekening atau QRIS resmi.')"
+                                                class="rounded-chip border border-ink-300 bg-paper px-2.5 py-1 text-[11px] font-medium text-ink-800 transition hover:bg-ink-100"
+                                            >
+                                                Tidak ada pembayaran
+                                            </button>
+                                            <button
+                                                type="button"
+                                                x-on:click="setRejectTemplate('Bukti transfer terindikasi palsu atau telah digunakan peserta lain.')"
+                                                class="rounded-chip border border-ink-300 bg-paper px-2.5 py-1 text-[11px] font-medium text-ink-800 transition hover:bg-ink-100"
+                                            >
+                                                Bukti terindikasi duplikat
+                                            </button>
+                                            <button
+                                                type="button"
+                                                x-on:click="setRejectTemplate('Pendaftar tidak memenuhi kriteria persyaratan peserta untuk acara ini.')"
+                                                class="rounded-chip border border-ink-300 bg-paper px-2.5 py-1 text-[11px] font-medium text-ink-800 transition hover:bg-ink-100"
+                                            >
+                                                Tidak memenuhi syarat
+                                            </button>
+                                        </div>
+                                    </div>
+
                                     {{-- Form Penolakan --}}
                                     @if (Route::has('organizer.registrations.reject'))
                                         <form method="POST" action="{{ route('organizer.registrations.reject', $selected) }}" class="mt-4 space-y-3">
                                             @csrf
+                                            @if ($nextItem)
+                                                <input type="hidden" name="next_registration_id" value="{{ $nextItem->id }}">
+                                            @endif
                                             <div>
                                                 <label for="review_note_reject" class="block text-xs font-semibold text-ink-900">
-                                                    Alasan Penolakan (Wajib):
+                                                    Alasan Penolakan (Wajib, 10–500 karakter):
                                                 </label>
                                                 <textarea
                                                     id="review_note_reject"
@@ -717,11 +757,12 @@
                                                     x-model="rejectReason"
                                                     rows="3"
                                                     required
-                                                    minlength="5"
+                                                    minlength="10"
                                                     maxlength="500"
                                                     placeholder="Jelaskan alasan penolakan secara jelas dan sopan..."
                                                     class="mt-1 w-full rounded-control border-[1.5px] border-ink-300 p-2.5 text-xs text-ink-900 focus:border-danger-500 focus:outline-none"
                                                 ></textarea>
+                                                <span class="text-[11px] text-ink-400" x-text="`${rejectReason.length}/500 karakter`"></span>
                                             </div>
 
                                             <div class="flex items-center justify-end gap-2 pt-2">
@@ -734,7 +775,7 @@
                                                 </button>
                                                 <button
                                                     type="submit"
-                                                    :disabled="rejectReason.length < 5"
+                                                    :disabled="rejectReason.length < 10"
                                                     class="rounded-control bg-danger-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-danger-700 disabled:opacity-50"
                                                 >
                                                     Tolak Pendaftaran Secara Permanen

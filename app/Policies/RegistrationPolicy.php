@@ -62,4 +62,26 @@ class RegistrationPolicy
             ->where('organizations.id', $registration->event->organization_id)
             ->exists();
     }
+
+    /**
+     * Panitia organisasi acara atau superadmin dapat memverifikasi pendaftaran (F-26, Step 9.4, ARCH §11).
+     */
+    public function verify(User $user, Registration $registration): bool
+    {
+        if (! $user->isActive()) {
+            return false;
+        }
+
+        if ($user->role === Role::Superadmin) {
+            return true;
+        }
+
+        if (! in_array($user->role, [Role::Admin, Role::Superadmin], true)) {
+            return false;
+        }
+
+        return $user->organizations()
+            ->where('organizations.id', $registration->event->organization_id)
+            ->exists();
+    }
 }

@@ -225,4 +225,24 @@ class RegistrationException extends RuntimeException
             'STORAGE_FAILED'
         );
     }
+
+    public static function invalidTransition(?string $message = null): self
+    {
+        return new self(
+            $message ?? 'Status pendaftaran ini sudah berubah. Muat ulang halaman.',
+            'INVALID_TRANSITION'
+        );
+    }
+
+    public static function alreadyProcessed(?string $name = null): self
+    {
+        $message = $name
+            ? "Sudah diproses oleh {$name}. Daftar diperbarui."
+            : 'Pendaftaran ini sudah diproses panitia lain. Daftar diperbarui.';
+
+        return new self(
+            $message,
+            'ALREADY_PROCESSED'
+        );
+    }
 }

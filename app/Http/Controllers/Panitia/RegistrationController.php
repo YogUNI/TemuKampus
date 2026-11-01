@@ -2,14 +2,21 @@
 
 namespace App\Http\Controllers\Panitia;
 
+use App\Actions\Registration\ApproveRegistration;
+use App\Actions\Registration\RejectRegistration;
+use App\Actions\Registration\RequestRevision;
 use App\Enums\RegistrationStatus;
 use App\Enums\Role;
+use App\Exceptions\RegistrationException;
+use App\Http\Requests\Panitia\RejectRegistrationRequest;
+use App\Http\Requests\Panitia\RequestRevisionRequest;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
 use App\Services\ProofStorage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -250,5 +257,128 @@ class RegistrationController
             'duplicateHashes' => $duplicateHashes,
             'duplicateProofRegistrations' => $duplicateProofRegistrations,
         ]);
+    }
+
+    /**
+     * Setujui pendaftaran peserta (Step 9.4, F-26, ARCH §7.5).
+     */
+    public function approve(
+        Request $request,
+        Registration $registration,
+        ApproveRegistration $action
+    ): RedirectResponse {
+        Gate::authorize('verify', $registration);
+
+        $registration->loadMissing('event');
+        $event = $registration->event;
+        $nextId = $request->input('next_registration_id');
+        $returnTo = $request->input('return_to');
+
+        try {
+            /** @var User $actor */
+            $actor = $request->user();
+            $action->handle($registration, $actor);
+        } catch (RegistrationException $e) {
+            return redirect()
+                ->route('organizer.verification.index', [$event, 'selected' => $registration->id])
+                ->with('error', $e->getMessage());
+        }
+
+        if ($returnTo === 'peserta') {
+            return redirect()
+                ->route('organizer.registrations.index', $event)
+                ->with('success', 'Disetujui.');
+        }
+
+        $redirectParams = ['event' => $event];
+        if ($nextId && Registration::query()->whereKey($nextId)->where('event_id', $event->id)->awaitingVerification()->exists()) {
+            $redirectParams['selected'] = $nextId;
+        }
+
+        return redirect()
+            ->route('organizer.verification.index', $redirectParams)
+            ->with('success', 'Disetujui.');
+    }
+
+    /**
+     * Minta revisi bukti transfer peserta (Step 9.4, F-26, ARCH §7.5).
+     */
+    public function revise(
+        RequestRevisionRequest $request,
+        Registration $registration,
+        RequestRevision $action
+    ): RedirectResponse {
+        Gate::authorize('verify', $registration);
+
+        $registration->loadMissing('event');
+        $event = $registration->event;
+        $nextId = $request->input('next_registration_id');
+        $returnTo = $request->input('return_to');
+
+        try {
+            /** @var User $actor */
+            $actor = $request->user();
+            $action->handle($registration, $actor, (string) $request->input('review_note'));
+        } catch (RegistrationException $e) {
+            return redirect()
+                ->route('organizer.verification.index', [$event, 'selected' => $registration->id])
+                ->with('error', $e->getMessage());
+        }
+
+        if ($returnTo === 'peserta') {
+            return redirect()
+                ->route('organizer.registrations.index', $event)
+                ->with('success', 'Revisi diminta.');
+        }
+
+        $redirectParams = ['event' => $event];
+        if ($nextId && Registration::query()->whereKey($nextId)->where('event_id', $event->id)->awaitingVerification()->exists()) {
+            $redirectParams['selected'] = $nextId;
+        }
+
+        return redirect()
+            ->route('organizer.verification.index', $redirectParams)
+            ->with('success', 'Revisi diminta.');
+    }
+
+    /**
+     * Tolak pendaftaran peserta (Step 9.4, F-26, ARCH §7.5, BR-11).
+     */
+    public function reject(
+        RejectRegistrationRequest $request,
+        Registration $registration,
+        RejectRegistration $action
+    ): RedirectResponse {
+        Gate::authorize('verify', $registration);
+
+        $registration->loadMissing('event');
+        $event = $registration->event;
+        $nextId = $request->input('next_registration_id');
+        $returnTo = $request->input('return_to');
+
+        try {
+            /** @var User $actor */
+            $actor = $request->user();
+            $action->handle($registration, $actor, (string) $request->input('review_note'));
+        } catch (RegistrationException $e) {
+            return redirect()
+                ->route('organizer.verification.index', [$event, 'selected' => $registration->id])
+                ->with('error', $e->getMessage());
+        }
+
+        if ($returnTo === 'peserta') {
+            return redirect()
+                ->route('organizer.registrations.index', $event)
+                ->with('success', 'Ditolak.');
+        }
+
+        $redirectParams = ['event' => $event];
+        if ($nextId && Registration::query()->whereKey($nextId)->where('event_id', $event->id)->awaitingVerification()->exists()) {
+            $redirectParams['selected'] = $nextId;
+        }
+
+        return redirect()
+            ->route('organizer.verification.index', $redirectParams)
+            ->with('success', 'Ditolak.');
     }
 }

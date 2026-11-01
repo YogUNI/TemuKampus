@@ -192,6 +192,22 @@
     </div>
 </div>
 
+@php
+    $flashes = collect([
+        'success' => session('success') ?? session('status'),
+        'error' => session('error'),
+        'info' => session('info'),
+    ])->filter(fn ($message) => filled($message));
+@endphp
+
+@if ($flashes->isNotEmpty())
+    <div class="pointer-events-none fixed inset-x-0 bottom-20 z-50 mx-auto flex w-full max-w-md flex-col gap-2 px-4 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:px-0">
+        @foreach ($flashes as $type => $message)
+            <x-toast :type="$type">{{ $message }}</x-toast>
+        @endforeach
+    </div>
+@endif
+
 @stack('scripts')
 </body>
 </html>
