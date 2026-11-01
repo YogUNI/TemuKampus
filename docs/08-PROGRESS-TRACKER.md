@@ -159,7 +159,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 10.3 | Pengguna: suspend, koreksi/rilis NIM | F-31 | Y | main | – |
 | [x] | 10.4 | Organisasi: suspend | – | Y | main | – |
 | [x] | 10.5 | Master data CRUD + aturan hapus | F-32 | Y | main | – |
-| [ ] | 10.6 | Log moderasi | F-33 | | | |
+| [x] | 10.6 | Log moderasi | F-33 | Y | main | – |
 | [ ] | 10.7 | Test moderasi (BR-15, 16) | – | | | |
 
 ## Fase 11 — Notifikasi & email

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\EventModerationController;
 use App\Http\Controllers\Admin\Master\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\Master\FacultyController as AdminFacultyController;
 use App\Http\Controllers\Admin\Master\StudyProgramController as AdminStudyProgramController;
+use App\Http\Controllers\Admin\ModerationLogController as AdminModerationLogController;
 use App\Http\Controllers\Admin\OrganizationController as AdminOrganizationController;
 use App\Http\Controllers\Admin\OrganizerApplicationController as AdminOrganizerApplicationController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -189,6 +190,12 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::put('/kategori/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
             Route::delete('/kategori/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
         });
+
+        /*
+        | Log Moderasi (F-33, sub-step 10.6).
+        */
+        Route::get('/log', [AdminModerationLogController::class, 'index'])->name('logs.index');
+        Route::get('/log/export', [AdminModerationLogController::class, 'export'])->name('logs.export');
     });
 });
 
