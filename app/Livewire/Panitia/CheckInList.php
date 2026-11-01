@@ -176,4 +176,3 @@ class CheckInList extends Component
         ]);
     }
 }
-
