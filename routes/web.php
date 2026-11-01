@@ -4,6 +4,7 @@ use App\Enums\RegistrationStatus;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EventModerationController;
 use App\Http\Controllers\Admin\OrganizerApplicationController as AdminOrganizerApplicationController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\OrganizerApplicationController;
 use App\Http\Controllers\Panitia\DashboardController as PanitiaDashboardController;
 use App\Http\Controllers\Panitia\EventController as PanitiaEventController;
@@ -145,6 +146,15 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/acara', [EventModerationController::class, 'index'])->name('events.index');
         Route::post('/acara/{event}/sembunyikan', [EventModerationController::class, 'hide'])->name('events.hide');
         Route::post('/acara/{event}/tampilkan', [EventModerationController::class, 'unhide'])->name('events.unhide');
+
+        /*
+        | Manajemen & Moderasi Pengguna (F-31, sub-step 10.3).
+        */
+        Route::get('/pengguna', [AdminUserController::class, 'index'])->name('users.index');
+        Route::post('/pengguna/{user}/suspend', [AdminUserController::class, 'suspend'])->name('users.suspend');
+        Route::post('/pengguna/{user}/aktifkan', [AdminUserController::class, 'unsuspend'])->name('users.unsuspend');
+        Route::post('/pengguna/{user}/koreksi-nim', [AdminUserController::class, 'correctNim'])->name('users.correct-nim');
+        Route::post('/pengguna/{user}/rilis-nim', [AdminUserController::class, 'releaseNim'])->name('users.release-nim');
     });
 });
 
