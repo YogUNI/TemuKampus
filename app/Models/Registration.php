@@ -165,6 +165,17 @@ class Registration extends Model
     */
 
     /**
+     * Pendaftaran terkonfirmasi sah (F-25, F-27).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function confirmed(Builder $query): void
+    {
+        $query->where('status', RegistrationStatus::Confirmed);
+    }
+
+    /**
      * Terkonfirmasi dan acaranya belum berakhir.
      *
      * @param  Builder<self>  $query

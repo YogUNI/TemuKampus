@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Panitia;
 
 use App\Actions\Registration\ApproveRegistration;
+use App\Actions\Registration\AttendanceSheet;
 use App\Actions\Registration\ExportRegistrationsCsv;
 use App\Actions\Registration\RejectRegistration;
 use App\Actions\Registration\RequestRevision;
@@ -19,6 +20,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -156,6 +158,19 @@ class RegistrationController
         Gate::authorize('exportSheet', $event);
 
         return $action->handle($event, $request->query());
+    }
+
+    /**
+     * Unduh atau pratinjau lembar daftar hadir acara dalam format PDF ramah cetak A4 (F-27, Step 9.7, ARCH §7.8, §10.4).
+     */
+    public function sheet(
+        Request $request,
+        Event $event,
+        AttendanceSheet $action
+    ): Response {
+        Gate::authorize('exportSheet', $event);
+
+        return $action->render($event, $request->query());
     }
 
     /**

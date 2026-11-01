@@ -168,6 +168,18 @@
                             </a>
                         </div>
                     </div>
+
+                    {{-- Tombol Cetak Daftar Hadir PDF (F-27, Step 9.7) --}}
+                    <a
+                        href="{{ route('organizer.registrations.sheet', $event) }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex min-h-11 items-center gap-1.5 rounded-control border-[1.5px] border-ink-300 bg-surface px-3.5 py-2 text-xs font-semibold text-ink-800 transition hover:bg-ink-100 focus:outline-none focus:ring-2 focus:ring-cobalt-500 focus:ring-offset-2"
+                        title="Buka / Cetak lembar daftar hadir peserta terkonfirmasi (format PDF A4)"
+                    >
+                        <x-icon name="printer" :size="15" />
+                        <span>Daftar Hadir (PDF)</span>
+                    </a>
                 </div>
             </div>
         </div>

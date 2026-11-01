@@ -147,7 +147,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 9.4 | Approve / Revisi / Tolak + log + email | Arch §7.5 | Y | main | – |
 | [x] | 9.5 | Petunjuk duplikat & nominal | BR-22 | Y | main | – |
 | [x] | 9.6 | Ekspor CSV aman | F-25 | Y | main | – |
-| [ ] | 9.7 | Daftar hadir PDF | F-27 | | | |
+| [x] | 9.7 | Daftar hadir PDF | F-27 | Y | main | – |
 | [ ] | 9.8 | (S) Check-in digital, bulk approve, Livewire queue | F-28 | | | |
 | [ ] | 9.9 | Test verifikasi & otorisasi lintas organisasi | – | | | |
 

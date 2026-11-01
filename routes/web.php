@@ -117,6 +117,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     */
     Route::get('/panitia/acara/{event}/peserta', [PanitiaRegistrationController::class, 'index'])->name('organizer.registrations.index');
     Route::get('/panitia/acara/{event}/peserta.csv', [PanitiaRegistrationController::class, 'csv'])->name('organizer.registrations.csv');
+    Route::get('/panitia/acara/{event}/daftar-hadir.pdf', [PanitiaRegistrationController::class, 'sheet'])->name('organizer.registrations.sheet');
     Route::get('/panitia/acara/{event}/verifikasi', [PanitiaRegistrationController::class, 'verification'])->name('organizer.verification.index');
     Route::get('/panitia/pendaftaran/{registration}/bukti', [PanitiaRegistrationController::class, 'proof'])->name('organizer.registrations.proof');
     Route::post('/panitia/pendaftaran/{registration}/setujui', [PanitiaRegistrationController::class, 'approve'])->name('organizer.registrations.approve');
