@@ -2,6 +2,7 @@
 
 use App\Enums\RegistrationStatus;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\EventModerationController;
 use App\Http\Controllers\Admin\OrganizerApplicationController as AdminOrganizerApplicationController;
 use App\Http\Controllers\OrganizerApplicationController;
 use App\Http\Controllers\Panitia\DashboardController as PanitiaDashboardController;
@@ -137,6 +138,13 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/pengajuan/{application}', [AdminOrganizerApplicationController::class, 'show'])->name('applications.show');
         Route::post('/pengajuan/{application}/setujui', [AdminOrganizerApplicationController::class, 'approve'])->name('applications.approve');
         Route::post('/pengajuan/{application}/tolak', [AdminOrganizerApplicationController::class, 'reject'])->name('applications.reject');
+
+        /*
+        | Moderasi Acara (F-30, sub-step 10.2).
+        */
+        Route::get('/acara', [EventModerationController::class, 'index'])->name('events.index');
+        Route::post('/acara/{event}/sembunyikan', [EventModerationController::class, 'hide'])->name('events.hide');
+        Route::post('/acara/{event}/tampilkan', [EventModerationController::class, 'unhide'])->name('events.unhide');
     });
 });
 

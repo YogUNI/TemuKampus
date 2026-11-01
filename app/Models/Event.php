@@ -34,6 +34,8 @@ use Illuminate\Support\Facades\Storage;
  * @property CarbonImmutable|Carbon|null $registration_close_at
  * @property CarbonImmutable|Carbon|null $published_at
  * @property CarbonImmutable|Carbon|null $hidden_at
+ * @property int|null $hidden_by
+ * @property string|null $hidden_reason
  * @property CarbonImmutable|Carbon|null $cancelled_at
  * @property int|null $cancelled_by
  * @property string|null $cancellation_reason
@@ -153,6 +155,14 @@ class Event extends Model
     public function canceller(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function hiddenBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'hidden_by');
     }
 
     /**
