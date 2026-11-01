@@ -2,13 +2,9 @@
 
 @php
     /*
-     * Kartu event (docs/04-DESIGN.md §7, FR-CAT-004): poster 4:5, badge di baris atas,
-     * judul maksimal 2 baris, organisasi, tanggal, format/lokasi. Seluruh kartu adalah tautan.
-     * Tanpa poster (data awal) dipakai komposisi geometris bertakik tiket —
-     * bukan kotak abu placeholder.
-     *
-     * Kuota & pendaftaran: hitung sisa kuota dari `registrations_count` (withCount
-     * registrasi aktif) dan status jendela pendaftaran (Dibuka / Ditutup / Selesai / Penuh / Sisa).
+     * Kartu event (docs/04-DESIGN.md §7, FR-CAT-004 & Arah Visual):
+     * Poster 4:5, badge semantik tebal di atas, judul bold 16px, organisasi muted,
+     * tanggal dan jam jelas. Seluruh kartu berbayang sticker hover 4px 4px 0 var(--ink).
      */
     $remaining = $event->quota === null ? null : max(0, $event->quota - $event->registrationsCount);
     $isFull = $remaining === 0;
@@ -35,42 +31,31 @@
 
     $userRegistration = $registration ?? ($event->currentUserRegistration ?? null);
 
-    $formatIcon = match ($event->format) {
-        \App\Enums\EventFormat::Offline => 'map-pin',
-        \App\Enums\EventFormat::Online => 'globe',
-        \App\Enums\EventFormat::Hybrid => 'users',
-    };
-
-    $locationLabel = match ($event->format) {
-        \App\Enums\EventFormat::Offline => $event->location_name ?: 'Kampus Meruya',
-        \App\Enums\EventFormat::Online => 'Online (Daring)',
-        \App\Enums\EventFormat::Hybrid => $event->location_name ? $event->location_name.' (Hybrid)' : 'Hybrid',
-    };
-
     $tones = [
         ['bg' => 'bg-cobalt-500', 'text' => 'text-white', 'mark' => 'text-white/15'],
         ['bg' => 'bg-ink-900', 'text' => 'text-white', 'mark' => 'text-white/15'],
-        ['bg' => 'bg-mint-100', 'text' => 'text-mint-700', 'mark' => 'text-mint-500/30'],
-        ['bg' => 'bg-signal-100', 'text' => 'text-ink-900', 'mark' => 'text-signal-500/40'],
+        ['bg' => 'bg-mint-700', 'text' => 'text-white', 'mark' => 'text-white/20'],
+        ['bg' => 'bg-cobalt-700', 'text' => 'text-white', 'mark' => 'text-white/15'],
     ];
     $tone = $tones[$event->id % count($tones)];
 
     $initials = $event->organization?->initials() ?? 'TK';
     $orgName = $event->organization?->name ?? '';
 
-    $cardClasses = 'group flex h-full flex-col overflow-hidden rounded-card border-[1.5px] border-ink-200 bg-surface '
+    $cardClasses = 'group flex h-full flex-col overflow-hidden rounded-[20px] border-[1.5px] border-ink-200 bg-white '
         .'transition-[transform,border-color,box-shadow] duration-200 ease-snap '
-        .'hover:-translate-y-0.5 hover:border-cobalt-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500 focus-visible:ring-offset-2 focus-visible:border-cobalt-500 '
+        .'hover:-translate-y-1 hover:border-ink-900 hover:shadow-[4px_4px_0_var(--color-ink-900)] '
+        .'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500 '
         .($featured ? 'shadow-sticker' : '');
 @endphp
 
 <a href="{{ url('/e/'.$event->slug) }}" {{ $attributes->merge(['class' => $cardClasses]) }}>
-    <div class="relative aspect-[4/5] w-full overflow-hidden {{ $tone['bg'] }}">
+    <div class="relative aspect-[4/5] w-full overflow-hidden {{ $tone['bg'] }} {{ $tone['text'] }}">
         @if ($event->poster_path)
             <img
                 src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($event->poster_path) }}"
                 alt="{{ $event->posterAlt() }}"
-                class="h-full w-full object-cover"
+                class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 loading="lazy"
             >
         @else
@@ -98,7 +83,7 @@
         @endif
     </div>
 
-    <div class="flex flex-1 flex-col gap-2 p-4">
+    <div class="flex flex-1 flex-col p-3.5 pb-4">
         <div class="flex flex-wrap items-center gap-1.5">
             @if ($event->is_paid)
                 <x-badge tone="ink">{{ \App\Support\Rupiah::format($event->price) }}</x-badge>
@@ -110,28 +95,25 @@
                 <x-badge tone="cobalt">SKP {{ $event->skp_points }}</x-badge>
             @endif
 
+            @if ($isUrgentQuota)
+                <x-badge tone="signal">Sisa {{ $remaining }}</x-badge>
+            @endif
+
             @if ($event->audience === \App\Enums\Audience::Restricted)
                 <x-badge tone="outline">Khusus</x-badge>
             @endif
         </div>
 
-        <h3 class="line-clamp-2 font-display text-base font-semibold leading-snug text-ink-900">
+        <h3 class="mt-2.5 line-clamp-2 font-sans text-sm sm:text-[16px] font-bold leading-snug text-ink-900 transition-colors group-hover:text-cobalt-600">
             {{ $event->title }}
         </h3>
 
         @if ($orgName !== '')
-            <p class="line-clamp-1 text-sm text-ink-600">{{ $orgName }}</p>
+            <p class="mt-0.5 line-clamp-1 text-xs sm:text-sm text-ink-500 font-normal">{{ $orgName }}</p>
         @endif
 
-        <div class="mt-auto flex flex-col gap-1 pt-2 text-sm text-ink-500">
-            <span class="flex items-center gap-1.5">
-                <x-icon name="calendar" :size="16" />
-                {{ $event->start_at?->translatedFormat('D, j M Y') }}
-            </span>
-            <span class="flex items-center gap-1.5">
-                <x-icon :name="$formatIcon" :size="16" />
-                {{ $locationLabel }}
-            </span>
+        <div class="mt-auto pt-2.5 text-xs sm:text-sm font-semibold text-ink-900">
+            {{ $event->start_at?->translatedFormat('D, j M, H.i') }} WIB
         </div>
     </div>
 </a>
