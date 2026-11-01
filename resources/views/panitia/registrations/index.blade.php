@@ -80,16 +80,94 @@
                     </div>
                 </div>
 
-                {{-- Tombol Ekspor (F-25) --}}
-                <div class="flex items-center gap-2">
-                    <a
-                        href="{{ url('/panitia/acara/'.$event->id.'/peserta.csv') }}"
-                        class="inline-flex min-h-11 items-center gap-1.5 rounded-control border-[1.5px] border-ink-300 bg-surface px-3.5 py-2 text-xs font-semibold text-ink-800 transition hover:bg-ink-100 focus:outline-none focus:ring-2 focus:ring-cobalt-500 focus:ring-offset-2"
-                        title="Unduh data peserta terkonfirmasi dalam format CSV"
-                    >
-                        <x-icon name="download" :size="15" />
-                        <span>Ekspor CSV</span>
-                    </a>
+                {{-- Tombol Ekspor (F-25, Step 9.6) --}}
+                <div class="flex items-center gap-2" x-data="{ openExportMenu: false }">
+                    <div class="relative inline-flex">
+                        <a
+                            href="{{ route('organizer.registrations.csv', array_merge(['event' => $event], request()->query())) }}"
+                            class="inline-flex min-h-11 items-center gap-1.5 rounded-l-control border-[1.5px] border-r-0 border-ink-300 bg-surface px-3.5 py-2 text-xs font-semibold text-ink-800 transition hover:bg-ink-100 focus:outline-none focus:ring-2 focus:ring-cobalt-500 focus:ring-offset-2"
+                            title="Unduh data peserta dalam format CSV aman (UTF-8 BOM, chunked, anti-formula injection)"
+                        >
+                            <x-icon name="download" :size="15" />
+                            <span>Ekspor CSV</span>
+                            @if (request('status') && request('status') !== 'all' && request('status') !== 'semua')
+                                <span class="rounded bg-ink-100 px-1.5 py-0.5 text-[10px] text-ink-600">
+                                    {{ ucfirst((string) request('status')) }}
+                                </span>
+                            @else
+                                <span class="rounded bg-mint-50 px-1.5 py-0.5 text-[10px] font-bold text-mint-700">
+                                    {{ request('status') === 'semua' || request('status') === 'all' ? 'Semua Status' : 'Terkonfirmasi' }}
+                                </span>
+                            @endif
+                        </a>
+
+                        <button
+                            type="button"
+                            @click="openExportMenu = !openExportMenu"
+                            @keydown.escape.window="openExportMenu = false"
+                            class="inline-flex min-h-11 items-center justify-center rounded-r-control border-[1.5px] border-ink-300 bg-surface px-2.5 py-2 text-ink-700 transition hover:bg-ink-100 focus:outline-none focus:ring-2 focus:ring-cobalt-500 focus:ring-offset-2"
+                            title="Pilihan ekspor CSV lainnya"
+                            aria-haspopup="true"
+                            :aria-expanded="openExportMenu.toString()"
+                        >
+                            <x-icon name="chevron-down" :size="14" />
+                            <span class="sr-only">Pilihan ekspor CSV lainnya</span>
+                        </button>
+
+                        {{-- Dropdown Menu Pilihan Ekspor --}}
+                        <div
+                            x-show="openExportMenu"
+                            x-cloak
+                            @click.outside="openExportMenu = false"
+                            x-transition:enter="transition ease-out duration-100"
+                            x-transition:enter-start="transform opacity-0 scale-95"
+                            x-transition:enter-end="transform opacity-100 scale-100"
+                            x-transition:leave="transition ease-in duration-75"
+                            x-transition:leave-start="transform opacity-100 scale-100"
+                            x-transition:leave-end="transform opacity-0 scale-95"
+                            class="absolute right-0 top-full z-20 mt-1.5 w-64 rounded-control border-[1.5px] border-ink-200 bg-surface p-1.5 shadow-float"
+                        >
+                            <div class="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-400">
+                                Opsi Ekspor CSV (F-25)
+                            </div>
+
+                            <a
+                                href="{{ route('organizer.registrations.csv', ['event' => $event, 'status' => 'confirmed']) }}"
+                                class="flex items-center justify-between rounded-control px-2.5 py-2 text-xs font-medium text-ink-800 transition hover:bg-ink-100"
+                            >
+                                <span class="flex items-center gap-2">
+                                    <x-icon name="check" :size="14" class="text-mint-600" />
+                                    <span>Hanya Terkonfirmasi (Default)</span>
+                                </span>
+                                <span class="rounded bg-mint-50 px-1.5 py-0.5 text-[10px] font-semibold text-mint-700">
+                                    {{ $counts['confirmed'] }}
+                                </span>
+                            </a>
+
+                            <a
+                                href="{{ route('organizer.registrations.csv', array_merge(['event' => $event], request()->query())) }}"
+                                class="flex items-center justify-between rounded-control px-2.5 py-2 text-xs font-medium text-ink-800 transition hover:bg-ink-100"
+                            >
+                                <span class="flex items-center gap-2">
+                                    <x-icon name="filter" :size="14" class="text-cobalt-600" />
+                                    <span>Sesuai Filter Saat Ini</span>
+                                </span>
+                            </a>
+
+                            <a
+                                href="{{ route('organizer.registrations.csv', ['event' => $event, 'status' => 'semua']) }}"
+                                class="flex items-center justify-between rounded-control px-2.5 py-2 text-xs font-medium text-ink-800 transition hover:bg-ink-100"
+                            >
+                                <span class="flex items-center gap-2">
+                                    <x-icon name="users" :size="14" class="text-ink-600" />
+                                    <span>Semua Status Pendaftaran</span>
+                                </span>
+                                <span class="rounded bg-ink-100 px-1.5 py-0.5 text-[10px] font-semibold text-ink-700">
+                                    {{ $counts['all'] }}
+                                </span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

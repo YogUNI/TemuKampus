@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Panitia;
 
 use App\Actions\Registration\ApproveRegistration;
+use App\Actions\Registration\ExportRegistrationsCsv;
 use App\Actions\Registration\RejectRegistration;
 use App\Actions\Registration\RequestRevision;
 use App\Enums\RegistrationStatus;
@@ -139,6 +140,22 @@ class RegistrationController
             'sort' => $sort,
             'duplicateHashes' => $duplicateHashes,
         ]);
+    }
+
+    /**
+     * Ekspor data peserta acara ke format CSV streaming aman (F-25, Step 9.6, ARCH §10.4).
+     *
+     * Streaming dengan chunk(500), BOM UTF-8 untuk Excel, proteksi Formula Injection (CWE-1236),
+     * serta filter status (default: confirmed, ?status=semua untuk semua).
+     */
+    public function csv(
+        Request $request,
+        Event $event,
+        ExportRegistrationsCsv $action
+    ): StreamedResponse {
+        Gate::authorize('exportSheet', $event);
+
+        return $action->handle($event, $request->query());
     }
 
     /**
