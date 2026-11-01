@@ -228,6 +228,25 @@ class Registration extends Model
     }
 
     /**
+     * Peserta yang sudah check-in kehadiran (F-28).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function checkedIn(Builder $query): void
+    {
+        $query->whereNotNull('checked_in_at');
+    }
+
+    /**
+     * Periksa apakah peserta sudah melakukan check-in kehadiran.
+     */
+    public function isCheckedIn(): bool
+    {
+        return $this->checked_in_at !== null;
+    }
+
+    /**
      * Tentukan apakah pendaftaran ini dapat dibatalkan oleh peserta (BR-12, F-22).
      *
      * Syarat:

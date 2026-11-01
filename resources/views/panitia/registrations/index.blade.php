@@ -22,6 +22,15 @@
 
             <div class="flex items-center gap-2">
                 <a
+                    href="{{ route('organizer.registrations.checkin-list', $event) }}"
+                    class="inline-flex min-h-11 items-center gap-1.5 rounded-control bg-mint-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sticker transition hover:bg-mint-800 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2"
+                    title="Buka Meja Check-in Kehadiran Digital (F-28)"
+                >
+                    <x-icon name="clipboard-check" :size="15" />
+                    <span>Meja Check-in</span>
+                </a>
+
+                <a
                     href="{{ route('organizer.events.preview', $event) }}"
                     class="inline-flex min-h-11 items-center gap-1.5 rounded-control border-[1.5px] border-ink-300 bg-surface px-3.5 py-2 text-xs font-semibold text-ink-800 transition hover:bg-ink-100 focus:outline-none focus:ring-2 focus:ring-cobalt-500 focus:ring-offset-2"
                 >
@@ -179,6 +188,16 @@
                     >
                         <x-icon name="printer" :size="15" />
                         <span>Daftar Hadir (PDF)</span>
+                    </a>
+
+                    {{-- Tombol Meja Check-in Digital (F-28, Step 9.8) --}}
+                    <a
+                        href="{{ route('organizer.registrations.checkin-list', $event) }}"
+                        class="inline-flex min-h-11 items-center gap-1.5 rounded-control bg-mint-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sticker transition hover:bg-mint-800 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2"
+                        title="Buka Meja Check-in Kehadiran Digital Peserta (F-28)"
+                    >
+                        <x-icon name="clipboard-check" :size="15" />
+                        <span>Meja Check-in</span>
                     </a>
                 </div>
             </div>
@@ -417,6 +436,14 @@
                         <x-td label="Status">
                             <div class="space-y-1">
                                 <x-status-pill :status="$registration->status" />
+                                @if ($registration->isCheckedIn())
+                                    <div>
+                                        <span class="inline-flex items-center gap-1 rounded border border-mint-300 bg-mint-50 px-1.5 py-0.5 text-[10px] font-bold text-mint-800" title="Check-in pada {{ $registration->checked_in_at?->timezone('Asia/Jakarta')->format('H:i') }} WIB">
+                                            <x-icon name="check-check" :size="11" class="text-mint-700" />
+                                            <span>Hadir</span>
+                                        </span>
+                                    </div>
+                                @endif
                                 @if ($registration->payment_proof_hash && isset($duplicateHashes[$registration->payment_proof_hash]))
                                     <div>
                                         <span class="inline-flex items-center gap-1 rounded border border-danger-300 bg-danger-50 px-1.5 py-0.5 text-[10px] font-bold text-danger-700" title="Checksum berkas bukti terdeteksi duplikat dengan pendaftaran lain (BR-22)">

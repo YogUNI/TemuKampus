@@ -245,4 +245,30 @@ class RegistrationException extends RuntimeException
             'ALREADY_PROCESSED'
         );
     }
+
+    public static function notConfirmedForCheckIn(): self
+    {
+        return new self(
+            'Hanya pendaftaran dengan status Terkonfirmasi yang dapat melakukan check-in.',
+            'NOT_CONFIRMED_FOR_CHECKIN'
+        );
+    }
+
+    public static function alreadyCheckedIn(string $time, ?string $actorName = null): self
+    {
+        $by = $actorName ? " oleh {$actorName}" : '';
+
+        return new self(
+            "Peserta sudah check-in pada pukul {$time} WIB{$by}.",
+            'ALREADY_CHECKED_IN'
+        );
+    }
+
+    public static function notCheckedIn(): self
+    {
+        return new self(
+            'Pendaftaran ini belum melakukan check-in.',
+            'NOT_CHECKED_IN'
+        );
+    }
 }

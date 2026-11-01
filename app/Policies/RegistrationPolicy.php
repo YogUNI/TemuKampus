@@ -84,4 +84,12 @@ class RegistrationPolicy
             ->where('organizations.id', $registration->event->organization_id)
             ->exists();
     }
+
+    /**
+     * Panitia organisasi acara atau superadmin dapat melakukan check-in peserta (F-28, Step 9.8, ARCH §11).
+     */
+    public function checkin(User $user, Registration $registration): bool
+    {
+        return $this->verify($user, $registration);
+    }
 }

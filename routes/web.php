@@ -119,10 +119,14 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/panitia/acara/{event}/peserta.csv', [PanitiaRegistrationController::class, 'csv'])->name('organizer.registrations.csv');
     Route::get('/panitia/acara/{event}/daftar-hadir.pdf', [PanitiaRegistrationController::class, 'sheet'])->name('organizer.registrations.sheet');
     Route::get('/panitia/acara/{event}/verifikasi', [PanitiaRegistrationController::class, 'verification'])->name('organizer.verification.index');
+    Route::post('/panitia/acara/{event}/verifikasi/bulk-setujui', [PanitiaRegistrationController::class, 'bulkApprove'])->name('organizer.verification.bulk-approve');
+    Route::get('/panitia/acara/{event}/check-in', [PanitiaRegistrationController::class, 'checkInList'])->name('organizer.registrations.checkin-list');
     Route::get('/panitia/pendaftaran/{registration}/bukti', [PanitiaRegistrationController::class, 'proof'])->name('organizer.registrations.proof');
     Route::post('/panitia/pendaftaran/{registration}/setujui', [PanitiaRegistrationController::class, 'approve'])->name('organizer.registrations.approve');
     Route::post('/panitia/pendaftaran/{registration}/revisi', [PanitiaRegistrationController::class, 'revise'])->name('organizer.registrations.revise');
     Route::post('/panitia/pendaftaran/{registration}/tolak', [PanitiaRegistrationController::class, 'reject'])->name('organizer.registrations.reject');
+    Route::post('/panitia/pendaftaran/{registration}/hadir', [PanitiaRegistrationController::class, 'checkin'])->name('organizer.registrations.checkin');
+    Route::post('/panitia/pendaftaran/{registration}/batal-hadir', [PanitiaRegistrationController::class, 'uncheckin'])->name('organizer.registrations.uncheckin');
 
     /*
     | Rute Superadmin (F-08, F-29, docs/02-ARCHITECTURE.md §10.5).

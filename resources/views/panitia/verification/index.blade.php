@@ -4,7 +4,79 @@
 @section('context', $organization->name)
 
 @section('content')
-    <div class="mx-auto w-full max-w-[1400px] space-y-6">
+    <div
+        class="mx-auto w-full max-w-[1400px] space-y-6"
+        x-data="{
+            showRevisionModal: false,
+            showRejectModal: false,
+            showShortcutsModal: false,
+            showBulkApproveModal: false,
+            selectedBulkIds: [],
+            revisionReason: '',
+            rejectReason: '',
+            testMutationInput: '',
+            copiedTotal: false,
+            copiedBase: false,
+            copiedAccount: false,
+            copiedHash: false,
+            allPendingIds: {{ json_encode($queue->where('status', \App\Enums\RegistrationStatus::PendingVerification)->pluck('id')->values()->all()) }},
+            toggleSelectAll() {
+                if (this.selectedBulkIds.length === this.allPendingIds.length) {
+                    this.selectedBulkIds = [];
+                } else {
+                    this.selectedBulkIds = [...this.allPendingIds];
+                }
+            },
+            setTemplate(text) {
+                this.revisionReason = text;
+            },
+            setRejectTemplate(text) {
+                this.rejectReason = text;
+            },
+            openRejectWithReason(reason) {
+                this.rejectReason = reason;
+                this.showRejectModal = true;
+            },
+            copy(text, key) {
+                navigator.clipboard.writeText(text);
+                this[key] = true;
+                setTimeout(() => this[key] = false, 2500);
+            },
+            get mutationMatch() {
+                if (!this.testMutationInput) return null;
+                const cleaned = this.testMutationInput.replace(/[^0-9]/g, '');
+                const num = parseInt(cleaned, 10);
+                if (isNaN(num)) return null;
+                if (num === {{ $selected ? $selected->amount_due : 0 }}) return 'exact';
+                if (num === {{ $selected && $selected->event ? $selected->event->price : 0 }}) return 'base';
+                return 'mismatch';
+            }
+        }"
+        @keydown.window="
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes($event.target.tagName)) return;
+            if ($event.key === 'a' || $event.key === 'A') {
+                $event.preventDefault();
+                document.getElementById('btn-approve')?.click();
+            } else if ($event.key === 'r' || $event.key === 'R') {
+                $event.preventDefault();
+                showRevisionModal = true;
+            } else if ($event.key === 'x' || $event.key === 'X') {
+                $event.preventDefault();
+                showRejectModal = true;
+            } else if ($event.key === 'j' || $event.key === 'J') {
+                $event.preventDefault();
+                const nextBtn = document.getElementById('btn-nav-next');
+                if (nextBtn) window.location.href = nextBtn.getAttribute('href');
+            } else if ($event.key === 'k' || $event.key === 'K') {
+                $event.preventDefault();
+                const prevBtn = document.getElementById('btn-nav-prev');
+                if (prevBtn) window.location.href = prevBtn.getAttribute('href');
+            } else if ($event.key === '?') {
+                $event.preventDefault();
+                showShortcutsModal = !showShortcutsModal;
+            }
+        "
+    >
 
         {{-- Navigasi & Breadcrumb --}}
         <div class="flex flex-wrap items-center justify-between gap-4">
@@ -25,6 +97,26 @@
             </nav>
 
             <div class="flex items-center gap-2">
+                <button
+                    type="button"
+                    x-on:click="showShortcutsModal = true"
+                    class="inline-flex min-h-11 items-center gap-1.5 rounded-control border-[1.5px] border-ink-300 bg-surface px-3 py-2 text-xs font-semibold text-ink-800 transition hover:bg-ink-100 focus:outline-none focus:ring-2 focus:ring-cobalt-500 focus:ring-offset-2"
+                    title="Panduan Pintasan Keyboard (?)"
+                >
+                    <x-icon name="keyboard" :size="15" />
+                    <span class="hidden sm:inline">Pintasan</span>
+                    <kbd class="rounded border border-ink-300 bg-paper px-1.5 py-0.5 text-[10px] font-mono text-ink-600">?</kbd>
+                </button>
+
+                <a
+                    href="{{ route('organizer.registrations.checkin-list', $event) }}"
+                    class="inline-flex min-h-11 items-center gap-1.5 rounded-control bg-mint-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sticker transition hover:bg-mint-800 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2"
+                    title="Buka Meja Check-in Kehadiran Digital (F-28)"
+                >
+                    <x-icon name="clipboard-check" :size="15" />
+                    <span>Meja Check-in</span>
+                </a>
+
                 <a
                     href="{{ route('organizer.registrations.index', $event) }}"
                     class="inline-flex min-h-11 items-center gap-1.5 rounded-control border-[1.5px] border-ink-300 bg-surface px-3.5 py-2 text-xs font-semibold text-ink-800 transition hover:bg-ink-100 focus:outline-none focus:ring-2 focus:ring-cobalt-500 focus:ring-offset-2"
@@ -82,7 +174,7 @@
                 </div>
             </div>
         @else
-            {{-- Tampilan Dua Panel (F-26) --}}
+            {{-- Tampilan Dua Panel (F-26, Step 9.8 Pintasan Keyboard & Bulk Approve) --}}
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
 
                 {{-- PANEL KIRI: Daftar Antrean --}}
@@ -125,6 +217,32 @@
                         @endif
                     </form>
 
+                    {{-- Bar Pilihan Persetujuan Massal (F-26 v1.5) --}}
+                    @if ($queue->where('status', \App\Enums\RegistrationStatus::PendingVerification)->isNotEmpty())
+                        <div class="flex items-center justify-between rounded-control border border-ink-200 bg-surface px-3 py-2 text-xs">
+                            <label class="flex items-center gap-2 font-medium text-ink-700 cursor-pointer select-none">
+                                <input
+                                    type="checkbox"
+                                    :checked="allPendingIds.length > 0 && selectedBulkIds.length === allPendingIds.length"
+                                    x-on:change="toggleSelectAll"
+                                    class="h-4 w-4 rounded border-ink-300 text-mint-600 focus:ring-mint-500"
+                                >
+                                <span>Pilih Semua Pending (<span x-text="allPendingIds.length"></span>)</span>
+                            </label>
+
+                            <button
+                                type="button"
+                                x-show="selectedBulkIds.length > 0"
+                                x-cloak
+                                x-on:click="showBulkApproveModal = true"
+                                class="inline-flex items-center gap-1.5 rounded-control bg-mint-700 px-2.5 py-1 text-xs font-bold text-white shadow-sticker transition hover:bg-mint-800"
+                            >
+                                <x-icon name="check-check" :size="13" />
+                                <span>Setujui (<span x-text="selectedBulkIds.length"></span>)</span>
+                            </button>
+                        </div>
+                    @endif
+
                     {{-- Label Status Antrean --}}
                     <div class="flex items-center justify-between text-xs text-ink-500 px-1">
                         <span>Daftar Pendaftar ({{ $queue->count() }})</span>
@@ -137,92 +255,79 @@
                             @php
                                 $isSelected = $selected && $selected->id === $item->id;
                                 $hasDuplicate = isset($duplicateHashes[$item->payment_proof_hash]);
+                                $isPending = $item->status === \App\Enums\RegistrationStatus::PendingVerification;
                             @endphp
 
-                            <a
-                                href="{{ route('organizer.verification.index', ['event' => $event, 'selected' => $item->id, 'q' => $search ?: null]) }}"
-                                class="block rounded-card border-[1.5px] p-4 transition {{ $isSelected ? 'border-ink-900 bg-surface shadow-sticker ring-1 ring-ink-900' : 'border-ink-200 bg-surface hover:border-ink-300 hover:bg-ink-50/50' }}"
+                            <div
+                                class="relative rounded-card border-[1.5px] p-4 transition {{ $isSelected ? 'border-ink-900 bg-surface shadow-sticker ring-1 ring-ink-900' : 'border-ink-200 bg-surface hover:border-ink-300 hover:bg-ink-50/50' }}"
                             >
-                                <div class="flex items-start justify-between gap-2">
-                                    <div class="min-w-0 flex-1">
-                                        <div class="flex items-center gap-1.5">
-                                            <span class="text-xs font-bold text-ink-500">
-                                                #{{ $index + 1 }}
-                                            </span>
-                                            <p class="truncate text-sm font-bold text-ink-900">
-                                                {{ $item->user->name }}
-                                            </p>
+                                <div class="flex items-start gap-2.5">
+                                    {{-- Checkbox Persetujuan Massal (hanya untuk status pending_verification) --}}
+                                    @if ($isPending)
+                                        <div class="pt-0.5">
+                                            <input
+                                                type="checkbox"
+                                                value="{{ $item->id }}"
+                                                x-model.number="selectedBulkIds"
+                                                aria-label="Pilih pendaftar {{ $item->user->name }} untuk disetujui massal"
+                                                class="h-4 w-4 rounded border-ink-300 text-mint-600 focus:ring-mint-500 cursor-pointer"
+                                            >
+                                        </div>
+                                    @else
+                                        <div class="pt-0.5" title="Hanya status menunggu verifikasi yang dapat disetujui massal">
+                                            <span class="inline-block h-4 w-4 rounded border border-ink-200 bg-ink-100 opacity-40 cursor-not-allowed"></span>
+                                        </div>
+                                    @endif
+
+                                    <a
+                                        href="{{ route('organizer.verification.index', ['event' => $event, 'selected' => $item->id, 'q' => $search ?: null]) }}"
+                                        class="block min-w-0 flex-1 focus:outline-none"
+                                    >
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div class="min-w-0 flex-1">
+                                                <div class="flex items-center gap-1.5">
+                                                    <span class="text-xs font-bold text-ink-500">
+                                                        #{{ $index + 1 }}
+                                                    </span>
+                                                    <p class="truncate text-sm font-bold text-ink-900">
+                                                        {{ $item->user->name }}
+                                                    </p>
+                                                </div>
+
+                                                <p class="font-mono text-xs text-ink-600">
+                                                    {{ $item->user->nim ?: ($item->user->institution_name ?: 'Eksternal') }}
+                                                </p>
+                                            </div>
+
+                                            <div class="text-right">
+                                                <p class="font-mono text-xs font-bold text-ink-900">
+                                                    {{ \App\Support\Rupiah::format($item->amount_due) }}
+                                                </p>
+                                                <p class="text-[11px] text-ink-400">
+                                                    {{ $item->created_at->diffForHumans() }}
+                                                </p>
+                                            </div>
                                         </div>
 
-                                        <p class="font-mono text-xs text-ink-600">
-                                            {{ $item->user->nim ?: ($item->user->institution_name ?: 'Eksternal') }}
-                                        </p>
-                                    </div>
+                                        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-ink-100 pt-2">
+                                            <x-status-pill :status="$item->status" class="scale-90 origin-left" />
 
-                                    <div class="text-right">
-                                        <p class="font-mono text-xs font-bold text-ink-900">
-                                            {{ \App\Support\Rupiah::format($item->amount_due) }}
-                                        </p>
-                                        <p class="text-[11px] text-ink-400">
-                                            {{ $item->created_at->diffForHumans() }}
-                                        </p>
-                                    </div>
+                                            @if ($hasDuplicate)
+                                                <span class="inline-flex items-center gap-1 rounded-chip border border-danger-300 bg-danger-50 px-2 py-0.5 text-[10px] font-bold text-danger-700">
+                                                    <x-icon name="triangle-alert" :size="11" />
+                                                    <span>Hash Duplikat</span>
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </a>
                                 </div>
-
-                                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-ink-100 pt-2">
-                                    <x-status-pill :status="$item->status" class="scale-90 origin-left" />
-
-                                    @if ($hasDuplicate)
-                                        <span class="inline-flex items-center gap-1 rounded-chip border border-danger-300 bg-danger-50 px-2 py-0.5 text-[10px] font-bold text-danger-700">
-                                            <x-icon name="triangle-alert" :size="11" />
-                                            <span>Hash Duplikat</span>
-                                        </span>
-                                    @endif
-                                </div>
-                            </a>
+                            </div>
                         @endforeach
                     </div>
                 </div>
 
                 {{-- PANEL KANAN: Detail & Pratinjau Bukti --}}
-                <div
-                    x-data="{
-                        showRevisionModal: false,
-                        showRejectModal: false,
-                        revisionReason: '',
-                        rejectReason: '',
-                        testMutationInput: '',
-                        copiedTotal: false,
-                        copiedBase: false,
-                        copiedAccount: false,
-                        copiedHash: false,
-                        setTemplate(text) {
-                            this.revisionReason = text;
-                        },
-                        setRejectTemplate(text) {
-                            this.rejectReason = text;
-                        },
-                        openRejectWithReason(reason) {
-                            this.rejectReason = reason;
-                            this.showRejectModal = true;
-                        },
-                        copy(text, key) {
-                            navigator.clipboard.writeText(text);
-                            this[key] = true;
-                            setTimeout(() => this[key] = false, 2500);
-                        },
-                        get mutationMatch() {
-                            if (!this.testMutationInput) return null;
-                            const cleaned = this.testMutationInput.replace(/[^0-9]/g, '');
-                            const num = parseInt(cleaned, 10);
-                            if (isNaN(num)) return null;
-                            if (num === {{ $selected ? $selected->amount_due : 0 }}) return 'exact';
-                            if (num === {{ $selected ? $selected->event->price : 0 }}) return 'base';
-                            return 'mismatch';
-                        }
-                    }"
-                    class="space-y-5 lg:col-span-7 xl:col-span-8"
-                >
+                <div class="space-y-5 lg:col-span-7 xl:col-span-8">
                     @if ($selected)
                         {{-- Bar Navigasi Item Berikutnya / Sebelumnya (F-26) --}}
                         <div class="flex flex-wrap items-center justify-between gap-3 rounded-card border-[1.5px] border-ink-200 bg-surface px-4 py-3">
@@ -233,11 +338,13 @@
                             <div class="flex items-center gap-2">
                                 @if ($prevItem)
                                     <a
+                                        id="btn-nav-prev"
                                         href="{{ route('organizer.verification.index', ['event' => $event, 'selected' => $prevItem->id, 'q' => $search ?: null]) }}"
                                         class="inline-flex min-h-9 items-center gap-1 rounded-control border border-ink-300 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-800 transition hover:bg-ink-100"
                                     >
                                         <x-icon name="arrow-left" :size="13" />
                                         <span>Sebelumnya</span>
+                                        <kbd class="hidden sm:inline-block rounded border border-ink-300 bg-paper px-1 py-0.2 text-[10px] font-mono text-ink-600">K</kbd>
                                     </a>
                                 @else
                                     <span class="inline-flex min-h-9 cursor-not-allowed items-center gap-1 rounded-control border border-ink-200 bg-paper px-3 py-1.5 text-xs font-semibold text-ink-400 opacity-60">
@@ -248,10 +355,12 @@
 
                                 @if ($nextItem)
                                     <a
+                                        id="btn-nav-next"
                                         href="{{ route('organizer.verification.index', ['event' => $event, 'selected' => $nextItem->id, 'q' => $search ?: null]) }}"
                                         class="inline-flex min-h-9 items-center gap-1 rounded-control border border-ink-300 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-800 transition hover:bg-ink-100"
                                     >
                                         <span>Berikutnya</span>
+                                        <kbd class="hidden sm:inline-block rounded border border-ink-300 bg-paper px-1 py-0.2 text-[10px] font-mono text-ink-600">J</kbd>
                                         <x-icon name="arrow-right" :size="13" />
                                     </a>
                                 @else
@@ -685,15 +794,18 @@
                                             <input type="hidden" name="next_registration_id" value="{{ $nextItem->id }}">
                                         @endif
                                         <button
+                                            id="btn-approve"
                                             type="submit"
                                             class="inline-flex min-h-11 items-center gap-2 rounded-control bg-mint-600 px-5 py-2.5 text-xs font-bold text-white shadow-sticker transition hover:bg-mint-700 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2"
                                         >
                                             <x-icon name="check" :size="16" />
                                             <span>Setujui Pembayaran</span>
+                                            <kbd class="hidden sm:inline-block rounded border border-mint-400 bg-mint-700/70 px-1.5 py-0.5 text-[10px] font-mono text-white shadow-xs">A</kbd>
                                         </button>
                                     </form>
                                 @else
                                     <button
+                                        id="btn-approve"
                                         type="button"
                                         disabled
                                         class="inline-flex min-h-11 items-center gap-2 rounded-control bg-mint-600 px-5 py-2.5 text-xs font-bold text-white opacity-80"
@@ -701,6 +813,7 @@
                                     >
                                         <x-icon name="check" :size="16" />
                                         <span>Setujui Pembayaran</span>
+                                        <kbd class="hidden sm:inline-block rounded border border-mint-400 bg-mint-700/70 px-1.5 py-0.5 text-[10px] font-mono text-white shadow-xs">A</kbd>
                                     </button>
                                 @endif
 
@@ -712,6 +825,7 @@
                                 >
                                     <x-icon name="triangle-alert" :size="15" />
                                     <span>Minta Revisi Bukti</span>
+                                    <kbd class="hidden sm:inline-block rounded border border-amber-400 bg-amber-100 px-1.5 py-0.5 text-[10px] font-mono text-amber-900 shadow-xs">R</kbd>
                                 </button>
 
                                 {{-- Tombol Tolak --}}
@@ -722,6 +836,7 @@
                                 >
                                     <x-icon name="x" :size="15" />
                                     <span>Tolak Pendaftaran</span>
+                                    <kbd class="hidden sm:inline-block rounded border border-danger-400 bg-danger-100 px-1.5 py-0.5 text-[10px] font-mono text-danger-900 shadow-xs">X</kbd>
                                 </button>
                             </div>
 
@@ -1012,6 +1127,144 @@
 
             </div>
         @endif
+
+        {{-- MODAL BULK APPROVE (F-26 v1.5) --}}
+        <div
+            x-show="showBulkApproveModal"
+            x-cloak
+            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/60 backdrop-blur-xs"
+            x-on:keydown.escape.window="showBulkApproveModal = false"
+        >
+            <div
+                x-on:click.outside="showBulkApproveModal = false"
+                class="w-full max-w-lg rounded-card border-[1.5px] border-mint-600 bg-surface p-6 shadow-sticker"
+            >
+                <div class="flex items-start justify-between gap-4 border-b border-ink-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <x-icon name="check-check" :size="20" class="text-mint-600" />
+                        <h3 class="font-display text-base font-bold text-ink-900">
+                            Setujui <span x-text="selectedBulkIds.length"></span> Pendaftaran Sekaligus?
+                        </h3>
+                    </div>
+                    <button
+                        type="button"
+                        x-on:click="showBulkApproveModal = false"
+                        class="rounded-control p-1 text-ink-500 hover:bg-ink-100"
+                    >
+                        <x-icon name="x" :size="16" />
+                    </button>
+                </div>
+
+                <div class="mt-3 rounded-control border border-mint-200 bg-mint-50 p-3 text-xs text-mint-900">
+                    <p class="font-semibold">Konfirmasi Persetujuan Massal (F-26 v1.5):</p>
+                    <p class="mt-1 leading-relaxed text-mint-800">
+                        Anda akan menyetujui <strong x-text="selectedBulkIds.length"></strong> pendaftaran yang berstatus <em>Menunggu Verifikasi</em>. Tiket peserta akan langsung diterbitkan dan email notifikasi konfirmasi pendaftaran akan dikirimkan kepada masing-masing peserta.
+                    </p>
+                </div>
+
+                <p class="mt-3 text-xs text-ink-600">
+                    Pastikan Anda telah memeriksa mutasi rekening bank atau rekonsiliasi QRIS untuk memastikan seluruh dana pendaftar terpilih telah masuk.
+                </p>
+
+                <form method="POST" action="{{ route('organizer.verification.bulk-approve', $event) }}" class="mt-5 space-y-4">
+                    @csrf
+                    <template x-for="id in selectedBulkIds" :key="id">
+                        <input type="hidden" name="registration_ids[]" :value="id">
+                    </template>
+
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-ink-100">
+                        <button
+                            type="button"
+                            x-on:click="showBulkApproveModal = false"
+                            class="rounded-control border border-ink-300 px-3.5 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-100"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            class="inline-flex items-center gap-1.5 rounded-control bg-mint-600 px-4 py-2 text-xs font-bold text-white shadow-sticker transition hover:bg-mint-700 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2"
+                        >
+                            <x-icon name="check-check" :size="15" />
+                            <span>Ya, Setujui Semua Terpilih</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- MODAL PINTASAN KEYBOARD (F-26 v1.5) --}}
+        <div
+            x-show="showShortcutsModal"
+            x-cloak
+            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/60 backdrop-blur-xs"
+            x-on:keydown.escape.window="showShortcutsModal = false"
+        >
+            <div
+                x-on:click.outside="showShortcutsModal = false"
+                class="w-full max-w-md rounded-card border-[1.5px] border-ink-900 bg-surface p-6 shadow-sticker"
+            >
+                <div class="flex items-start justify-between gap-4 border-b border-ink-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <x-icon name="keyboard" :size="18" class="text-cobalt-600" />
+                        <h3 class="font-display text-base font-bold text-ink-900">
+                            Pintasan Keyboard Verifikasi
+                        </h3>
+                    </div>
+                    <button
+                        type="button"
+                        x-on:click="showShortcutsModal = false"
+                        class="rounded-control p-1 text-ink-500 hover:bg-ink-100"
+                    >
+                        <x-icon name="x" :size="16" />
+                    </button>
+                </div>
+
+                <p class="mt-3 text-xs text-ink-600">
+                    Gunakan tombol keyboard untuk memverifikasi pendaftaran secara lebih cepat tanpa perlu memindahkan kursor mouse:
+                </p>
+
+                <div class="mt-4 divide-y divide-ink-100 text-xs">
+                    <div class="flex items-center justify-between py-2">
+                        <span class="text-ink-700">Setujui pembayaran</span>
+                        <kbd class="rounded border border-ink-300 bg-paper px-2 py-0.5 font-mono font-bold text-ink-900">A</kbd>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <span class="text-ink-700">Minta revisi bukti pembayaran</span>
+                        <kbd class="rounded border border-ink-300 bg-paper px-2 py-0.5 font-mono font-bold text-ink-900">R</kbd>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <span class="text-ink-700">Tolak pendaftaran permanen</span>
+                        <kbd class="rounded border border-ink-300 bg-paper px-2 py-0.5 font-mono font-bold text-ink-900">X</kbd>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <span class="text-ink-700">Pindah ke pendaftar berikutnya</span>
+                        <kbd class="rounded border border-ink-300 bg-paper px-2 py-0.5 font-mono font-bold text-ink-900">J</kbd>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <span class="text-ink-700">Pindah ke pendaftar sebelumnya</span>
+                        <kbd class="rounded border border-ink-300 bg-paper px-2 py-0.5 font-mono font-bold text-ink-900">K</kbd>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <span class="text-ink-700">Buka / tutup panduan pintasan</span>
+                        <kbd class="rounded border border-ink-300 bg-paper px-2 py-0.5 font-mono font-bold text-ink-900">?</kbd>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <span class="text-ink-700">Tutup modal aktif</span>
+                        <kbd class="rounded border border-ink-300 bg-paper px-2 py-0.5 font-mono font-bold text-ink-900">Esc</kbd>
+                    </div>
+                </div>
+
+                <div class="mt-5 pt-3 border-t border-ink-100 flex justify-end">
+                    <button
+                        type="button"
+                        x-on:click="showShortcutsModal = false"
+                        class="rounded-control bg-ink-900 px-4 py-2 text-xs font-semibold text-white hover:bg-ink-800"
+                    >
+                        Mengerti
+                    </button>
+                </div>
+            </div>
+        </div>
 
     </div>
 @endsection

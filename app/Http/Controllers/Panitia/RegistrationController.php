@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Panitia;
 
 use App\Actions\Registration\ApproveRegistration;
 use App\Actions\Registration\AttendanceSheet;
+use App\Actions\Registration\BulkApproveRegistrations;
+use App\Actions\Registration\CancelCheckIn;
+use App\Actions\Registration\CheckInParticipant;
 use App\Actions\Registration\ExportRegistrationsCsv;
 use App\Actions\Registration\RejectRegistration;
 use App\Actions\Registration\RequestRevision;
@@ -428,5 +431,99 @@ class RegistrationController
         return redirect()
             ->route('organizer.verification.index', $redirectParams)
             ->with('success', 'Ditolak.');
+    }
+
+    /**
+     * Tampilkan halaman meja check-in kehadiran digital acara (F-28, Step 9.8).
+     */
+    public function checkInList(Request $request, Event $event): View
+    {
+        Gate::authorize('viewRegistrants', $event);
+
+        $event->loadMissing(['organization']);
+
+        return view('panitia.registrations.checkin', [
+            'event' => $event,
+            'organization' => $event->organization,
+        ]);
+    }
+
+    /**
+     * Catat kehadiran (check-in) peserta (F-28, ARCH §10.4).
+     */
+    public function checkin(
+        Request $request,
+        Registration $registration,
+        CheckInParticipant $action
+    ): RedirectResponse {
+        Gate::authorize('checkin', $registration);
+
+        /** @var User $actor */
+        $actor = $request->user();
+
+        try {
+            $updated = $action->handle($registration, $actor);
+            $time = $updated->checked_in_at ? $updated->checked_in_at->timezone('Asia/Jakarta')->format('H:i') : '';
+
+            return back()->with('success', "Peserta {$updated->user->name} berhasil check-in pada pukul {$time} WIB.");
+        } catch (RegistrationException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Batalkan status kehadiran (uncheck-in) peserta (F-28).
+     */
+    public function uncheckin(
+        Request $request,
+        Registration $registration,
+        CancelCheckIn $action
+    ): RedirectResponse {
+        Gate::authorize('checkin', $registration);
+
+        /** @var User $actor */
+        $actor = $request->user();
+
+        try {
+            $action->handle($registration, $actor);
+
+            return back()->with('success', "Check-in untuk peserta {$registration->user->name} berhasil dibatalkan.");
+        } catch (RegistrationException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Setujui pendaftaran verifikasi secara massal (F-26 v1.5, Step 9.8).
+     */
+    public function bulkApprove(
+        Request $request,
+        Event $event,
+        BulkApproveRegistrations $action
+    ): RedirectResponse {
+        Gate::authorize('viewRegistrants', $event);
+
+        $selectedIds = (array) $request->input('registration_ids', []);
+
+        if (empty($selectedIds)) {
+            return redirect()
+                ->route('organizer.verification.index', $event)
+                ->with('error', 'Pilih minimal satu pendaftaran untuk disetujui sekaligus.');
+        }
+
+        /** @var User $actor */
+        $actor = $request->user();
+
+        $result = $action->handle($event, $selectedIds, $actor);
+
+        $msg = sprintf(
+            '%d pendaftaran berhasil disetujui sekaligus.%s',
+            $result['approved_count'],
+            $result['skipped_count'] > 0 ? " ({$result['skipped_count']} dilewati karena status bukan pending)" : ''
+        );
+
+        return redirect()
+            ->route('organizer.verification.index', $event)
+            ->with('success', $msg);
     }
 }

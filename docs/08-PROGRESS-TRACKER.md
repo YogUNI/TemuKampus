@@ -148,7 +148,7 @@ Legenda prioritas: **M** MVP · **S** v1.5 · **C** v2. Titik **UTS** ditandai �
 | [x] | 9.5 | Petunjuk duplikat & nominal | BR-22 | Y | main | – |
 | [x] | 9.6 | Ekspor CSV aman | F-25 | Y | main | – |
 | [x] | 9.7 | Daftar hadir PDF | F-27 | Y | main | – |
-| [ ] | 9.8 | (S) Check-in digital, bulk approve, Livewire queue | F-28 | | | |
+| [x] | 9.8 | (S) Check-in digital, bulk approve, Livewire queue | F-28 | Y | main | – |
 | [ ] | 9.9 | Test verifikasi & otorisasi lintas organisasi | – | | | |
 
 ## Fase 10 — Superadmin & moderasi
