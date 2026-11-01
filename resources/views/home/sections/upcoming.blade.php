@@ -1,10 +1,8 @@
-<section class="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8 pb-14" aria-labelledby="judul-segera">
-    <div class="flex items-baseline justify-between mb-4">
-        <h2 id="judul-segera" class="font-display text-2xl sm:text-[30px] font-extrabold tracking-[-0.02em] text-ink-900">
-            Segera berlangsung
-        </h2>
-        <a href="{{ url('/acara') }}" class="font-sans text-sm sm:text-[15px] font-semibold text-cobalt-500 underline hover:text-cobalt-600">
-            Lihat semua acara
+<section class="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8" aria-labelledby="judul-segera">
+    <div class="flex items-end justify-between gap-4">
+        <h2 id="judul-segera" class="font-display text-xl font-semibold tracking-tight">Segera berlangsung</h2>
+        <a href="{{ url('/acara') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-cobalt-600 hover:text-cobalt-700">
+            Lihat semua
         </a>
     </div>
 
@@ -28,7 +26,7 @@
             </x-empty-state>
         </div>
     @else
-        <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($events as $event)
                 <li>
                     <x-event-card :event="$event" />

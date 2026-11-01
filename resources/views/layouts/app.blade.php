@@ -28,38 +28,31 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body class="flex min-h-dvh flex-col bg-paper font-sans text-ink-900 antialiased pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+<body class="flex min-h-dvh flex-col bg-paper font-sans text-ink-900 antialiased {{ $user ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0' : '' }}">
 
 <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-ink-900 focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-white">Lewati ke konten</a>
 
-<header class="sticky top-0 z-40 border-b-[1.5px] border-ink-200 bg-white/95 backdrop-blur-sm">
-    <div class="mx-auto flex h-[72px] w-full max-w-[1200px] items-center gap-4 px-4 sm:px-6 lg:px-8">
+<header class="sticky top-0 z-40 border-b border-ink-200/80 bg-paper/95 backdrop-blur-sm">
+    <div class="mx-auto flex h-16 w-full max-w-[1200px] items-center gap-2 px-4 sm:px-6 lg:px-8">
 
-        {{-- Logo Brand TemuKampus (Arah Visual: Tiket miring dengan titik signal) --}}
-        <a href="{{ url('/') }}" class="group flex min-h-11 items-center gap-2.5 py-1 pr-2" aria-label="TemuKampus — ke beranda">
-            <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" class="-rotate-6 shrink-0 transition-transform group-hover:rotate-0">
-                <rect x="2" y="7" width="28" height="18" rx="5" fill="#2447F5"></rect>
-                <circle cx="2" cy="16" r="3" fill="#F4F6FB"></circle>
-                <circle cx="30" cy="16" r="3" fill="#F4F6FB"></circle>
-                <path d="M16 10.5c-2.2 0-4 1.7-4 3.9 0 3 4 6.6 4 6.6s4-3.6 4-6.6c0-2.2-1.8-3.9-4-3.9z" fill="#fff"></path>
-                <circle cx="16" cy="14.5" r="1.6" fill="#FF7A2F"></circle>
-            </svg>
-            <div class="font-display text-xl font-extrabold tracking-[-0.03em] text-ink-900">Temu<span class="font-medium text-ink-700">Kampus</span></div>
+        <a href="{{ url('/') }}" class="flex min-h-11 items-center gap-2 rounded-control py-1 pr-2" aria-label="TemuKampus — ke beranda">
+            <span class="flex h-9 w-9 items-center justify-center rounded-[10px] bg-cobalt-500 text-white shadow-sticker">
+                <x-icon name="ticket" :size="20" />
+            </span>
+            <span class="font-display text-lg font-semibold tracking-tight">TemuKampus</span>
         </a>
 
-        {{-- Navigasi Desktop --}}
-        <nav class="ml-6 hidden items-center gap-7 md:flex" aria-label="Navigasi utama">
-            <a href="{{ url('/acara') }}" class="text-[15px] font-semibold transition-colors {{ $onCatalog ? 'text-cobalt-500' : 'text-ink-900 hover:text-cobalt-500' }}">Acara</a>
+        <nav class="ml-3 hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
+            <x-nav-link href="{{ url('/acara') }}" :active="$onCatalog">Acara</x-nav-link>
             @auth
-                <a href="{{ url('/tiket') }}" class="text-[15px] font-semibold transition-colors {{ $onTickets ? 'text-cobalt-500' : 'text-ink-900 hover:text-cobalt-500' }}">Tiket saya</a>
+                <x-nav-link href="{{ url('/tiket') }}" :active="$onTickets">Tiket saya</x-nav-link>
             @endauth
             @if ($isAdmin)
-                <a href="{{ url($isSuperadmin ? '/admin' : '/panitia') }}" class="text-[15px] font-semibold transition-colors {{ request()->is('panitia', 'panitia/*', 'admin', 'admin/*') ? 'text-cobalt-500' : 'text-ink-900 hover:text-cobalt-500' }}">Panel</a>
+                <x-nav-link href="{{ url($isSuperadmin ? '/admin' : '/panitia') }}" :active="request()->is('panitia', 'panitia/*', 'admin', 'admin/*')">Panel</x-nav-link>
             @endif
         </nav>
 
-        {{-- Baris Kanan: Form Cari & Masuk/Akun --}}
-        <div class="ml-auto flex items-center gap-2 sm:gap-3">
+        <div class="ml-auto flex items-center gap-1 sm:gap-2">
             <form method="get" action="{{ url('/acara') }}" role="search" class="hidden sm:block">
                 <label for="cari-header" class="sr-only">Cari acara</label>
                 <div class="relative">
@@ -71,19 +64,19 @@
                         name="q"
                         type="search"
                         value="{{ request('q') }}"
-                        placeholder="Cari acara atau topik"
-                        class="h-11 w-44 rounded-control border-[1.5px] border-ink-200 bg-surface pl-10 pr-3 text-sm text-ink-900 placeholder:text-ink-400 focus:border-cobalt-500 focus:outline-none lg:w-60"
+                        placeholder="Cari acara atau organisasi"
+                        class="h-11 w-44 rounded-control border-[1.5px] border-ink-200 bg-surface pl-10 pr-3 text-sm text-ink-900 placeholder:text-ink-400 focus:border-cobalt-500 focus:outline-none lg:w-64"
                     >
                 </div>
             </form>
 
+            <a href="{{ url('/acara') }}" class="inline-flex h-11 w-11 items-center justify-center rounded-control text-ink-700 hover:bg-ink-100 sm:hidden" aria-label="Cari acara">
+                <x-icon name="search" />
+            </a>
+
             @guest
-                <a href="{{ url('/login') }}" class="inline-flex h-11 items-center justify-center rounded-control border-[1.5px] border-ink-900 bg-white px-4.5 text-sm font-semibold text-ink-900 hover:bg-ink-100 transition-colors">
-                    Masuk
-                </a>
-                <a href="{{ url('/register') }}" class="inline-flex h-11 items-center justify-center rounded-control bg-cobalt-500 px-4.5 text-sm font-bold text-white shadow-sticker hover:bg-cobalt-600 transition-transform active:scale-95">
-                    Daftar
-                </a>
+                <x-button href="{{ url('/login') }}" variant="ghost" size="sm">Masuk</x-button>
+                <x-button href="{{ url('/register') }}" variant="primary" size="sm" class="hidden sm:inline-flex">Daftar</x-button>
             @else
                 <div class="relative" x-data="{ open: false }" x-on:keydown.escape.window="open = false" x-on:click.outside="open = false">
                     <button
@@ -96,7 +89,7 @@
                         <span class="flex h-8 w-8 items-center justify-center rounded-full bg-ink-900 text-xs font-semibold uppercase text-white">
                             {{ mb_substr($user->name, 0, 2) }}
                         </span>
-                        <span class="hidden max-w-[9rem] truncate sm:inline font-sans font-semibold">{{ $user->name }}</span>
+                        <span class="hidden max-w-[9rem] truncate sm:inline">{{ $user->name }}</span>
                         <x-icon name="chevron-down" :size="16" class="text-ink-500" />
                     </button>
 
@@ -197,27 +190,16 @@
     </div>
 </footer>
 
-{{-- Navigasi Mobile Bawah (Arah Visual: Beranda, Cari, Tiket, Akun) --}}
-<nav class="fixed inset-x-0 bottom-0 z-40 h-[72px] border-t-[1.5px] border-ink-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden shadow-[0_-4px_16px_rgba(18,22,43,0.06)]" aria-label="Navigasi cepat">
-    <div class="mx-auto grid h-full max-w-md grid-cols-4">
-        <a href="{{ url('/') }}" class="flex flex-col items-center justify-center gap-1 text-xs font-semibold {{ request()->is('/') ? 'text-cobalt-500' : 'text-ink-500 hover:text-ink-900' }}">
-            <x-icon name="home" :size="20" />
-            <span>Beranda</span>
-        </a>
-        <a href="{{ url('/acara') }}" class="flex flex-col items-center justify-center gap-1 text-xs font-semibold {{ $onCatalog ? 'text-cobalt-500' : 'text-ink-500 hover:text-ink-900' }}">
-            <x-icon name="search" :size="20" />
-            <span>Cari</span>
-        </a>
-        <a href="{{ url('/tiket') }}" class="flex flex-col items-center justify-center gap-1 text-xs font-semibold {{ $onTickets ? 'text-cobalt-500' : 'text-ink-500 hover:text-ink-900' }}">
-            <x-icon name="ticket" :size="20" />
-            <span>Tiket</span>
-        </a>
-        <a href="{{ url($user ? '/profil' : '/login') }}" class="flex flex-col items-center justify-center gap-1 text-xs font-semibold {{ request()->is('profil', 'profil/*', 'login', 'register') ? 'text-cobalt-500' : 'text-ink-500 hover:text-ink-900' }}">
-            <x-icon name="user" :size="20" />
-            <span>Akun</span>
-        </a>
-    </div>
-</nav>
+@auth
+    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-ink-200 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden" aria-label="Navigasi cepat">
+        <div class="mx-auto grid max-w-md grid-cols-4">
+            <x-tab-link href="{{ url('/') }}" icon="home" :active="request()->is('/')">Beranda</x-tab-link>
+            <x-tab-link href="{{ url('/acara') }}" icon="search" :active="$onCatalog">Cari</x-tab-link>
+            <x-tab-link href="{{ url('/tiket') }}" icon="ticket" :active="$onTickets">Tiket</x-tab-link>
+            <x-tab-link href="{{ url('/profil') }}" icon="user" :active="request()->is('profil', 'profil/*')">Akun</x-tab-link>
+        </div>
+    </nav>
+@endauth
 
 @php
     $flashes = collect([

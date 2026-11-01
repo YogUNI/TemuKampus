@@ -6,16 +6,16 @@
      * text: it always uses Ink on top.
      */
     $tones = [
-        'mint' => 'border-[1.5px] border-mint-700 bg-white text-mint-700',
+        'mint' => 'border border-mint-500 bg-surface text-mint-700',
         'ink' => 'bg-ink-900 text-white',
         'cobalt' => 'bg-cobalt-500 text-white',
-        'signal' => 'bg-signal-500 text-ink-900 font-bold',
-        'danger' => 'border-[1.5px] border-danger-600 bg-danger-100 text-danger-700',
-        'outline' => 'border-[1.5px] border-ink-900 bg-white text-ink-900',
-        'neutral' => 'border-[1.5px] border-ink-400 bg-white text-ink-600',
+        'signal' => 'bg-signal-500 text-ink-900',
+        'danger' => 'bg-danger-100 text-danger-600',
+        'outline' => 'border border-ink-900 bg-surface text-ink-900',
+        'neutral' => 'border border-ink-500 bg-surface text-ink-500',
     ];
 
-    $classes = 'inline-flex h-6 items-center gap-1.5 rounded-badge px-2 text-xs font-bold leading-none tracking-tight '
+    $classes = 'inline-flex items-center gap-1.5 rounded-badge px-2 py-0.5 text-sm font-medium '
         .($tones[$tone] ?? $tones['neutral']);
 @endphp
 

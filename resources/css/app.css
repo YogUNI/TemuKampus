@@ -123,14 +123,6 @@
         filter: drop-shadow(5px 5px 0 var(--color-signal-500));
     }
 
-    .ticket {
-        --ny: 50%;
-        background: radial-gradient(circle at 0 var(--ny, 50%), transparent 11px, #ffffff 11.5px) left / 51% 100% no-repeat,
-                    radial-gradient(circle at 100% var(--ny, 50%), transparent 11px, #ffffff 11.5px) right / 51% 100% no-repeat;
-        filter: drop-shadow(4px 4px 0 var(--color-ink-900));
-        border-radius: 24px;
-    }
-
     /*
      * Di mobile sobekan tiket horizontal (bukan vertikal), jadi takik samping
      * justru terlihat salah tempat: matikan mask di bawah 640 px.

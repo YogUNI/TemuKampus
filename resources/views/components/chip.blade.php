@@ -2,13 +2,13 @@
 
 @php
     /*
-     * Chip filter presisi arah visual:
-     * Tinggi 40px, border 1.5px ink-900, teks tebal 14px.
+     * Chip filter (docs/04-DESIGN.md §7). Sebagai tautan filter memakai
+     * aria-current; sebagai tombol toggle memakai aria-pressed.
      */
-    $classes = 'inline-flex h-10 items-center justify-center rounded-full border-[1.5px] border-ink-900 px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-150 '
+    $classes = 'inline-flex min-h-11 items-center gap-1.5 rounded-chip border-[1.5px] px-3.5 text-sm font-medium transition-colors duration-150 '
         .($active
-            ? 'bg-ink-900 text-white'
-            : 'bg-white text-ink-900 hover:bg-ink-100');
+            ? 'border-ink-900 bg-ink-900 text-white'
+            : 'border-ink-200 bg-surface text-ink-700 hover:border-ink-400');
 @endphp
 
 @if ($href)

@@ -1,49 +1,36 @@
 @php
     /*
-     * Poster hero fan cards (Arah visual & docs/04-DESIGN.md §6.1):
-     * 3 kartu bertumpuk miring (rotasi -6deg, 0deg, 6deg) dengan bayangan tegas 6px 6px 0 var(--ink).
-     * Masing-masing kartu memiliki komposisi geometris tebal dan judul acara.
+     * Poster hero (docs/04-DESIGN.md §6.1): tiga poster bertumpuk miring, masuk
+     * bertahap sekali per kunjungan. Selama panitia belum mengunggah poster,
+     * dipakai komposisi geometris dari inisial organisasi.
      */
-    $geometricStyles = [
-        [
-            'bg' => 'bg-cobalt-500',
-            'textColor' => 'text-white',
-            'shapes' => '<div class="absolute -right-7 -top-7 h-32 w-32 rounded-full bg-signal-500"></div><div class="absolute left-3.5 top-4.5 h-11 w-11 rounded-xl border-[3px] border-white"></div>',
-        ],
-        [
-            'bg' => 'bg-ink-900',
-            'textColor' => 'text-white',
-            'shapes' => '<div class="absolute -left-5 top-7 h-48 w-48 rounded-full border-[26px] border-signal-500"></div>',
-        ],
-        [
-            'bg' => 'bg-white',
-            'textColor' => 'text-ink-900',
-            'shapes' => '<div class="absolute inset-x-0 top-0 h-[46%] bg-signal-500"></div><div class="absolute right-4 top-5 h-16 w-16 rounded-full bg-ink-900"></div>',
-        ],
+    $posterTones = [
+        ['bg' => 'bg-cobalt-500', 'text' => 'text-white', 'mark' => 'text-white/15'],
+        ['bg' => 'bg-ink-900', 'text' => 'text-white', 'mark' => 'text-white/15'],
+        ['bg' => 'bg-mint-100', 'text' => 'text-mint-700', 'mark' => 'text-mint-500/30'],
     ];
-
-    $fanSlots = [
-        ['left' => '0px', 'top' => '50px', 'rotate' => '-rotate-6', 'z' => 'z-10'],
-        ['left' => '150px', 'top' => '0px', 'rotate' => 'rotate-0', 'z' => 'z-20'],
-        ['left' => '300px', 'top' => '70px', 'rotate' => 'rotate-6', 'z' => 'z-10'],
+    $posterSlots = [
+        ['tilt' => -6, 'left' => '0rem', 'top' => '2.75rem', 'z' => 'z-10'],
+        ['tilt' => 2, 'left' => '5.5rem', 'top' => '0rem', 'z' => 'z-20'],
+        ['tilt' => 8, 'left' => '11rem', 'top' => '3.25rem', 'z' => 'z-10'],
     ];
 @endphp
 
 @if ($events->isNotEmpty())
-    <div class="fan relative hidden h-[430px] w-[540px] lg:block shrink-0" role="group" aria-label="Poster acara terdekat">
+    <div class="relative hidden h-[20rem] lg:block" role="group" aria-label="Poster acara terdekat">
         @foreach ($events as $index => $event)
             @php
-                $slot = $fanSlots[$index] ?? $fanSlots[0];
-                $geo = $geometricStyles[$index % count($geometricStyles)];
+                $slot = $posterSlots[$index] ?? $posterSlots[0];
+                $tone = $posterTones[$index % count($posterTones)];
             @endphp
 
             <a
                 href="{{ url('/e/'.$event->slug) }}"
-                class="hero-poster {{ $slot['z'] }} {{ $slot['rotate'] }} absolute w-[230px] overflow-hidden rounded-[20px] border-[1.5px] border-ink-900 bg-white shadow-[6px_6px_0_var(--color-ink-900)] transition-all duration-300 ease-snap hover:rotate-0 hover:scale-105 hover:z-30 block"
-                style="left: {{ $slot['left'] }}; top: {{ $slot['top'] }};"
+                class="hero-poster {{ $slot['z'] }} absolute w-44 overflow-hidden rounded-card border-[1.5px] border-ink-900 bg-surface"
+                style="--tilt: {{ $slot['tilt'] }}deg; left: {{ $slot['left'] }}; top: {{ $slot['top'] }};"
                 aria-label="Lihat acara {{ $event->title }}"
             >
-                <div class="relative aspect-[4/5] w-full overflow-hidden {{ $geo['bg'] }} {{ $geo['textColor'] }}">
+                <span class="relative flex aspect-[4/5] items-center justify-center overflow-hidden {{ $tone['bg'] }}">
                     @if ($event->poster_path)
                         <img
                             src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($event->poster_path) }}"
@@ -52,35 +39,36 @@
                             loading="lazy"
                         >
                     @else
-                        {!! $geo['shapes'] !!}
-                        <span class="absolute inset-0 flex items-center justify-center font-display text-5xl font-bold tracking-tight opacity-90">
+                        <span class="pointer-events-none absolute -right-6 -top-6 {{ $tone['mark'] }}" aria-hidden="true">
+                            <x-icon name="ticket" stroke="1" :size="92" class="rotate-12" />
+                        </span>
+                        <span class="font-display text-4xl font-bold tracking-tight {{ $tone['text'] }}">
                             {{ $event->organization->initials() }}
                         </span>
-                        <b class="absolute bottom-3 left-3 right-3 font-display text-[18px] font-extrabold leading-none tracking-[-0.02em] line-clamp-1">
-                            {{ $event->title }}
-                        </b>
                     @endif
-                </div>
+                </span>
 
-                <div class="p-3 bg-white">
-                    <p class="line-clamp-1 font-sans text-xs font-semibold text-ink-900">{{ $event->title }}</p>
-                    <p class="mt-0.5 text-[11px] text-ink-500">{{ $event->start_at?->translatedFormat('D, j M, H.i') }} WIB</p>
-                </div>
+                <span class="block px-2.5 py-2">
+                    <span class="line-clamp-2 text-xs font-medium leading-snug text-ink-900">{{ $event->title }}</span>
+                    <span class="mt-1 block text-[11px] text-ink-500">
+                        {{ $event->start_at?->translatedFormat('j M') }}
+                    </span>
+                </span>
             </a>
         @endforeach
     </div>
 @else
     {{-- Empty state hero bila nol event (F-15 & docs/04-DESIGN.md §6.1) --}}
-    <div class="relative hidden h-[430px] w-[540px] lg:flex lg:items-center lg:justify-center" aria-label="Belum ada acara">
-        <div class="w-full max-w-sm rounded-[20px] border-[1.5px] border-dashed border-ink-300 bg-white p-8 text-center shadow-[4px_4px_0_var(--color-ink-200)]">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-cobalt-50 text-cobalt-600">
-                <x-icon name="calendar" :size="28" />
+    <div class="relative hidden h-[20rem] lg:flex lg:items-center lg:justify-center" aria-label="Belum ada acara">
+        <div class="w-full max-w-xs rounded-card border-[1.5px] border-dashed border-ink-300 bg-surface/70 p-6 text-center shadow-sm">
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-control bg-cobalt-50 text-cobalt-600">
+                <x-icon name="calendar" :size="24" />
             </div>
-            <h3 class="mt-4 font-display text-lg font-bold text-ink-900">Belum ada acara</h3>
-            <p class="mt-1.5 text-sm leading-relaxed text-ink-500">
+            <h3 class="mt-3 font-display text-base font-semibold text-ink-900">Belum ada acara</h3>
+            <p class="mt-1 text-xs leading-relaxed text-ink-500">
                 Punya acara kampus? Ajukan organisasimu agar bisa menerbitkan acara di TemuKampus.
             </p>
-            <div class="mt-5">
+            <div class="mt-4">
                 @auth
                     <x-button href="{{ url('/ajukan-penyelenggara') }}" variant="secondary" size="sm">
                         Ajukan jadi penyelenggara
