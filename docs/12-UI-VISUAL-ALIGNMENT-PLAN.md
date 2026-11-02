@@ -159,7 +159,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
   - Card checklist persyaratan password.
 - **Verifikasi**: Soft-verifikasi parser NIM bekerja tanpa reload halaman, akun baru tersimpan dengan benar.
 
-#### [ ] Step V2.3 — Lupa Password & Reset Password
+#### [x] Step V2.3 — Lupa Password & Reset Password
 - **Target File**: `resources/views/auth/forgot-password.blade.php` & `resources/views/auth/reset-password.blade.php`
 - **Referensi Visual**: `scratch/visual_screens/Lupa password.html`
 - **Penyelarasan Visual**:
@@ -168,7 +168,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
   - Halaman input kata sandi baru dengan konfirmasi dan visual tombol simpan.
 - **Verifikasi**: Token reset password berfungsi dengan validasi masa kedaluwarsa.
 
-#### [ ] Step V2.4 — Verifikasi Email & Konfirmasi Sukses
+#### [x] Step V2.4 — Verifikasi Email & Konfirmasi Sukses
 - **Target File**: `resources/views/auth/verify-email.blade.php`, `resources/views/auth/email-verified.blade.php`
 - **Referensi Visual**: `scratch/visual_screens/Verifikasi email.html` & `Email terkonfirmasi.html`
 - **Penyelarasan Visual**:
@@ -177,8 +177,14 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
   - Tombol "Kirim Ulang Email Verifikasi" dengan state countdown throttling.
   - Halaman konfirmasi sukses dengan badge centang hijau mint dan tombol "Lanjut ke Beranda".
 - **Verifikasi**: Middleware `verified` meredirect dengan tepat.
+- **Catatan implementasi (V2.4)**: alih-alih tautan murni, verifikasi memakai **kode 6 angka**
+  (hash bcrypt di `users.verification_code_*`, berlaku 60 menit, terkunci setelah 5 percobaan
+  salah, throttle 10/menit periksa & 6/menit kirim ulang). Email registrasi kini benar-benar
+  terkirim (sebelumnya tidak) dan memuat kode **dan** tautan cadangan. Sukses meredirect ke
+  `/?verified=1` (banner mint di `layouts/app`). Halaman `email-verified.blade.php` terpisah
+  tidak dibuat — banner sukses di beranda menggantikannya.
 
-#### [ ] Step V2.5 — Profil Saya & Pengaturan Akun
+#### [x] Step V2.5 — Profil Saya & Pengaturan Akun
 - **Target File**: `resources/views/profile/edit.blade.php`
 - **Referensi Visual**: `scratch/visual_screens/Profil saya.html`
 - **Penyelarasan Visual**:
@@ -434,9 +440,9 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
 | **B1** | **V1.7** | Halaman Profil Organisasi Publik | `organizations/show.blade.php` | [x] Selesai |
 | **B2** | **V2.1** | Halaman Masuk (Login) Split Screen | `auth/login.blade.php` | [x] Selesai |
 | **B2** | **V2.2** | Registrasi & Auto Parser NIM 11 Digit | `auth/register.blade.php` | [x] Selesai |
-| **B2** | **V2.3** | Lupa Password & Reset Password | `auth/forgot-password.blade.php` | [ ] Menunggu |
-| **B2** | **V2.4** | Verifikasi Email & Konfirmasi Sukses | `auth/verify-email.blade.php` | [ ] Menunggu |
-| **B2** | **V2.5** | Profil Saya & Status Keanggotaan | `profile/edit.blade.php` | [ ] Menunggu |
+| **B2** | **V2.3** | Lupa Password & Reset Password | `auth/forgot-password.blade.php` | [x] Selesai — `20adf10`/`2a1c0fd` |
+| **B2** | **V2.4** | Verifikasi Email & Konfirmasi Sukses | `auth/verify-email.blade.php` | [x] Selesai — kode 6 angka + tautan cadangan |
+| **B2** | **V2.5** | Profil Saya & Status Keanggotaan | `profile/show.blade.php` | [x] Selesai — kartu identitas + ringkasan akun |
 | **B3** | **V3.1** | Dashboard Penyelenggara & Metrik | `organizer/dashboard.blade.php` | [ ] Menunggu |
 | **B3** | **V3.2** | Manajemen Acara Saya (Tabel Panitia) | `organizer/events/index.blade.php` | [ ] Menunggu |
 | **B3** | **V3.3** | Wizard Buat Acara 1: Info & Poster | `organizer/events/create.blade.php` | [ ] Menunggu |

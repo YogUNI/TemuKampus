@@ -55,4 +55,17 @@ return [
         'title' => 'Penghapusan akun',
         'delete_hint' => 'Ingin akunmu dihapus? Hubungi admin melalui halaman Bantuan.',
     ],
+
+    'account' => [
+        'title' => 'Ringkasan akun',
+        'type' => 'Jenis akun',
+        'registered_since' => 'Anggota sejak',
+        'email_status' => 'Status email',
+        'email_verified' => 'Email terverifikasi',
+        'email_unverified' => 'Email belum diverifikasi',
+        'email_unverified_cta' => 'Verifikasi sekarang',
+        'panel_link' => 'Buka panel panitia',
+        'apply_hint' => 'Punya organisasi kampus? Ajukan diri sebagai penyelenggara untuk menerbitkan event.',
+        'apply_link' => 'Ajukan organisasi',
+    ],
 ];

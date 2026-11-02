@@ -30,7 +30,7 @@ describe('Sub-step 4.4 Email verification flow and route protection', function (
         $response->assertOk()
             ->assertSee('Verifikasi emailmu')
             ->assertSee($user->email)
-            ->assertSee('Kirim ulang email verifikasi');
+            ->assertSee('Kirim ulang kode');
     });
 
     it('redirects already verified users from verify email notice to home', function () {

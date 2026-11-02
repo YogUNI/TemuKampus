@@ -86,7 +86,7 @@ Header: logo TemuKampus. Tombol utama Cobalt. Footer: "Email ini dikirim karena 
 
 | # | Pemicu | Penerima | Subjek | Isi inti | Tombol |
 |---|---|---|---|---|---|
-| M1 | Registrasi | User | "Verifikasi emailmu di TemuKampus" | "Halo :nama, satu langkah lagi. Verifikasi emailmu supaya bisa mendaftar event. Tautan berlaku 60 menit." | Verifikasi email |
+| M1 | Registrasi | User | "Kode verifikasi email TemuKampus" | "Halo :nama, masukkan **kode 6 angka** ini di halaman verifikasi (berlaku 60 menit, sekali pakai) — tautan verifikasi tetap disertakan sebagai cadangan." | Klik tautan verifikasi (cadangan) |
 | M2 | Lupa password | User | "Atur ulang password TemuKampus" | "Kami menerima permintaan atur ulang password. Abaikan email ini kalau bukan kamu." | Atur ulang password |
 | M3 | Pendaftaran terkirim (berbayar) | Peserta | "Pendaftaran :event diterima" | Ringkasan event, nominal tepat, status "Menunggu verifikasi", "Biasanya diverifikasi dalam 1×24 jam". | Lihat tiket |
 | M4 | Terkonfirmasi (gratis/disetujui) | Peserta | "Kamu terdaftar di :event" | Tanggal, lokasi, kode tiket, **link grup WA/URL meeting** (satu-satunya email yang memuatnya), tombol kalender. | Lihat tiket |

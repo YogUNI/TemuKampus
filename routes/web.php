@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\ModerationLogController as AdminModerationLogCont
 use App\Http\Controllers\Admin\OrganizationController as AdminOrganizationController;
 use App\Http\Controllers\Admin\OrganizerApplicationController as AdminOrganizerApplicationController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\OrganizerApplicationController;
 use App\Http\Controllers\Panitia\DashboardController as PanitiaDashboardController;
 use App\Http\Controllers\Panitia\EventController as PanitiaEventController;
@@ -109,6 +110,18 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+
+    /*
+    | Verifikasi email via kode 6 angka (V2.4). Periksa kode dibatasi 10 kali
+    | per menit, kirim ulang 6 kali per menit — pembatasan percobaan kode
+    | yang lebih ketat (5 salah = kunci) ditangani di EmailVerificationCodes.
+    */
+    Route::post('/email/verification-code', [EmailVerificationController::class, 'verify'])
+        ->middleware('throttle:10,1')
+        ->name('verification.code.verify');
+    Route::post('/email/verification-code/resend', [EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:6,1')
+        ->name('verification.code.resend');
 
     Route::get('/tiket', [TicketController::class, 'index'])->name('tickets.index');
     Route::get('/tiket/{code}', [TicketController::class, 'show'])->name('tickets.show');

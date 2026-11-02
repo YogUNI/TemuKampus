@@ -14,4 +14,9 @@ enum AccountType: string
             self::External => 'Peserta luar UMB',
         };
     }
+
+    public function isUmb(): bool
+    {
+        return $this === self::Umb;
+    }
 }

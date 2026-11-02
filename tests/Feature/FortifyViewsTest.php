@@ -101,10 +101,10 @@ describe('Sub-step 4.2 Fortify views', function () {
         $response->assertOk()
             ->assertSee('Verifikasi emailmu')
             ->assertSee('unverified.student@mercubuana.ac.id')
-            ->assertSee('Kami telah mengirimkan tautan verifikasi')
-            ->assertSee('Kirim ulang email verifikasi')
+            ->assertSee('Masukkan kode 6 angka')
+            ->assertSee('Kirim ulang kode')
             ->assertSee('Keluar atau ganti akun')
-            ->assertSee('action="http://temukampus.test/email/verification-notification"', false)
+            ->assertSee('action="http://temukampus.test/email/verification-code/resend"', false)
             ->assertSee('action="http://temukampus.test/logout"', false);
 
         expect($response->getContent())->not->toContain('·');

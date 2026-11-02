@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Enums\OrganizationStatus;
 use App\Enums\Role;
+use App\Listeners\SendEmailVerificationCode;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -48,6 +50,10 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureRateLimiting();
         $this->registerGates();
+
+        // Registrasi baru → email berisi kode verifikasi 6 angka + tautan
+        // cadangan (V2.4). Listener memastikan setiap akun punya kode aktif.
+        Event::listen(Registered::class, SendEmailVerificationCode::class);
 
         /*
          * Livewire memuat skripnya di akhir <body> sebagai skrip klasik, sedangkan

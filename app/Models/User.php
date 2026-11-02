@@ -35,6 +35,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $terms_accepted_at
  * @property Carbon|null $suspended_at
  * @property string|null $suspended_reason
+ * @property string|null $verification_code_hash
+ * @property Carbon|null $verification_code_expires_at
+ * @property int $verification_attempts
  */
 #[Fillable([
     'name',
@@ -71,6 +74,9 @@ class User extends Authenticatable implements MustVerifyEmail
         'suspended_at' => null,
         'suspended_reason' => null,
         'terms_accepted_at' => null,
+        'verification_code_hash' => null,
+        'verification_code_expires_at' => null,
+        'verification_attempts' => 0,
     ];
 
     /**
@@ -90,6 +96,8 @@ class User extends Authenticatable implements MustVerifyEmail
             'terms_accepted_at' => 'datetime',
             'suspended_at' => 'datetime',
             'cohort_year' => 'integer',
+            'verification_code_expires_at' => 'datetime',
+            'verification_attempts' => 'integer',
         ];
     }
 
