@@ -1,466 +1,338 @@
 @extends('layouts.app')
 
-@section('title', __('registration.form.title') . ' — ' . $event->title)
+@section('title', __('registration.form.title').' — '.$event->title)
 
 @section('content')
-<div class="mx-auto w-full max-w-[760px] px-4 py-6 sm:px-6 sm:py-10 lg:px-8 space-y-6 sm:space-y-8 pb-32 sm:pb-12">
-    {{-- Navigasi Kembali --}}
-    <div>
-        <a href="{{ route('events.show', $event->slug) }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-cobalt-600 hover:text-cobalt-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500 rounded">
-            <x-icon name="arrow-left" :size="16" />
-            <span>{{ __('registration.form.back_to_event') }}</span>
-        </a>
-    </div>
+    @php
+        $ro = 'flex h-[52px] items-center rounded-[12px] border-[1.5px] border-ink-200 bg-paper px-4 text-base font-medium text-ink-700';
+        $fieldLabel = 'block text-sm font-semibold text-ink-700';
+        $card = 'rounded-card border-[1.5px] border-ink-200 bg-surface p-5 sm:p-6';
+        $cardTitle = 'font-display text-[20px] font-extrabold tracking-[-0.02em] text-ink-900';
+        $hint = 'mt-2 text-[13px] leading-relaxed text-ink-500';
+    @endphp
 
-    {{-- Judul Halaman --}}
-    <div>
-        <h1 class="font-display text-2xl sm:text-3xl font-bold text-ink-900 tracking-tight">
+    <div class="mx-auto w-full max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+
+        {{-- Kepala halaman --}}
+        <a href="{{ route('events.show', $event->slug) }}" class="text-sm text-ink-500 hover:text-cobalt-600">
+            {{ $event->title }}
+        </a>
+        <h1 class="mb-6 mt-1.5 font-display text-[32px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[40px]">
             {{ __('registration.form.title') }}
         </h1>
-        <p class="mt-1.5 text-sm sm:text-base text-ink-600">
-            {{ __('registration.form.subtitle') }}
-        </p>
-    </div>
 
-    {{-- Alert Notifikasi / Warning --}}
-    @if (session('warning'))
-        <div class="rounded-card border border-warning-200 bg-warning-50 p-4 text-warning-800 flex items-start gap-3">
-            <x-icon name="alert-circle" :size="20" class="mt-0.5 text-warning-600 flex-shrink-0" />
-            <div class="text-sm leading-relaxed">{{ session('warning') }}</div>
-        </div>
-    @endif
-
-    @if ($errors->has('registration'))
-        <div class="rounded-card border border-danger-200 bg-danger-50 p-4 text-danger-800 flex items-start gap-3">
-            <x-icon name="alert-circle" :size="20" class="mt-0.5 text-danger-600 flex-shrink-0" />
-            <div class="text-sm leading-relaxed">{{ $errors->first('registration') }}</div>
-        </div>
-    @endif
-
-    {{-- Form Pendaftaran --}}
-    <form
-        action="{{ route('registrations.store', $event->slug) }}"
-        method="POST"
-        enctype="multipart/form-data"
-        x-data="registrationForm()"
-        @submit="handleSubmit($event)"
-        class="space-y-6 sm:space-y-8"
-    >
-        @csrf
-
-        {{-- 1. Ringkasan Acara --}}
-        <x-card padded="true">
-            <div class="flex items-start gap-4 sm:gap-5">
-                {{-- Poster Thumbnail --}}
-                <div class="w-16 sm:w-20 aspect-[4/5] rounded-lg overflow-hidden bg-ink-100 border border-ink-200 flex-shrink-0">
-                    <img
-                        src="{{ $event->posterUrl() ?? $event->posterFallbackUrl() }}"
-                        alt="{{ $event->posterAlt() }}"
-                        class="w-full h-full object-cover"
-                        loading="lazy"
-                    />
-                </div>
-
-                <div class="flex-1 min-w-0">
-                    {{-- Penyelenggara --}}
-                    <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-ink-600">
-                        @if ($event->organization->logo_path)
-                            <img src="{{ Storage::url($event->organization->logo_path) }}" alt="{{ $event->organization->name }}" class="w-4 h-4 rounded object-cover" />
-                        @endif
-                        <span class="truncate">{{ $event->organization->name }}</span>
-                    </div>
-
-                    {{-- Judul Acara --}}
-                    <h2 class="mt-1 font-display text-base sm:text-lg font-semibold text-ink-900 leading-snug line-clamp-2">
-                        {{ $event->title }}
-                    </h2>
-
-                    {{-- Tanggal & Waktu --}}
-                    <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-ink-600">
-                        <span class="inline-flex items-center gap-1.5">
-                            <x-icon name="calendar" :size="14" class="text-ink-400" />
-                            <span>{{ $event->start_at->translatedFormat('l, d F Y') }}</span>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5">
-                            <x-icon name="clock" :size="14" class="text-ink-400" />
-                            <span>{{ $event->start_at->format('H:i') }} WIB</span>
-                        </span>
-                    </div>
-
-                    {{-- Lokasi / Format --}}
-                    <div class="mt-1.5 flex items-center gap-1.5 text-xs sm:text-sm text-ink-600">
-                        <x-icon name="{{ $event->format->value === 'online' ? 'globe' : 'map-pin' }}" :size="14" class="text-ink-400" />
-                        <span class="truncate">{{ $event->format->value === 'online' ? 'Online (Tautan pertemuan dibagikan di tiket)' : ($event->location_name ?? 'Kampus Meruya') }}</span>
-                    </div>
-
-                    {{-- Badges --}}
-                    <div class="mt-3 flex flex-wrap items-center gap-2">
-                        @if ($event->category)
-                            <span class="inline-flex items-center rounded-full bg-ink-100 px-2.5 py-0.5 text-xs font-medium text-ink-700">
-                                {{ $event->category->name }}
-                            </span>
-                        @endif
-                        @if ($event->skp_points > 0)
-                            <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 border border-emerald-200">
-                                {{ $event->skp_points }} SKP
-                            </span>
-                        @endif
-                        <span class="inline-flex items-center rounded-full {{ $event->is_paid ? 'bg-signal-50 text-signal-700 border border-signal-200' : 'bg-cobalt-50 text-cobalt-700 border border-cobalt-200' }} px-2.5 py-0.5 text-xs font-semibold">
-                            {{ $event->is_paid ? App\Support\Rupiah::format($event->price) : 'Gratis' }}
-                        </span>
-                    </div>
-                </div>
+        {{-- Peringatan & galat --}}
+        @if (session('warning'))
+            <div class="mb-5 flex items-start gap-3 rounded-[12px] border-[1.5px] border-amber-700 bg-amber-100 p-4 text-sm text-amber-700">
+                <x-icon name="triangle-alert" :size="18" class="mt-0.5 shrink-0" />
+                <p class="leading-relaxed">{{ session('warning') }}</p>
             </div>
-        </x-card>
+        @endif
 
-        {{-- 2. Data Peserta (Read-only) --}}
-        <x-card padded="true">
-            <div class="flex items-center justify-between gap-4">
+        @if ($errors->has('registration'))
+            <div class="mb-5 flex items-start gap-3 rounded-[12px] border-[1.5px] border-danger-500 bg-danger-100 p-4 text-sm text-danger-700">
+                <x-icon name="triangle-alert" :size="18" class="mt-0.5 shrink-0" />
+                <p class="leading-relaxed">{{ $errors->first('registration') }}</p>
+            </div>
+        @endif
+
+        @if ($errors->any() && ! $errors->has('registration'))
+            <div class="mb-5 flex items-start gap-3 rounded-[12px] border-[1.5px] border-danger-500 bg-danger-100 p-4 text-sm text-danger-700">
+                <x-icon name="triangle-alert" :size="18" class="mt-0.5 shrink-0" />
                 <div>
-                    <h2 class="font-display text-lg font-semibold text-ink-900">
-                        {{ __('registration.form.participant_data') }}
-                    </h2>
-                    <p class="mt-0.5 text-xs sm:text-sm text-ink-600">
-                        {{ __('registration.form.participant_data_help') }}
-                    </p>
+                    <p class="font-semibold">{{ __('auth.error_summary') }}</p>
+                    <p class="mt-0.5">{{ $errors->first() }}</p>
                 </div>
-                <a href="{{ route('profile.show') }}" target="_blank" class="inline-flex min-h-9 items-center gap-1 text-xs sm:text-sm font-medium text-cobalt-600 hover:text-cobalt-700 hover:underline">
-                    <span>{{ __('registration.form.edit_profile') }}</span>
-                    <x-icon name="external-link" :size="13" />
-                </a>
             </div>
+        @endif
 
-            <div class="mt-4 pt-4 border-t border-ink-100 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                {{-- Nama --}}
-                <div class="rounded-lg bg-canvas/60 p-3 border border-ink-100">
-                    <span class="text-xs font-medium text-ink-500 uppercase tracking-wider block">{{ __('registration.form.name') }}</span>
-                    <span class="font-semibold text-ink-900 mt-0.5 block truncate">{{ $user->name }}</span>
-                </div>
+        <form
+            action="{{ route('registrations.store', $event->slug) }}"
+            method="POST"
+            enctype="multipart/form-data"
+            x-data="registrationForm()"
+            x-on:submit="handleSubmit($event)"
+            class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-8"
+        >
+            @csrf
 
-                {{-- Email --}}
-                <div class="rounded-lg bg-canvas/60 p-3 border border-ink-100">
-                    <span class="text-xs font-medium text-ink-500 uppercase tracking-wider block">{{ __('registration.form.email') }}</span>
-                    <span class="font-semibold text-ink-900 mt-0.5 block truncate">{{ $user->email }}</span>
-                </div>
+            {{-- Kolom kiri: data, pembayaran, bukti bayar --}}
+            <div class="grid gap-5">
 
-                {{-- Nomor WhatsApp --}}
-                <div class="rounded-lg bg-canvas/60 p-3 border border-ink-100">
-                    <span class="text-xs font-medium text-ink-500 uppercase tracking-wider block">{{ __('registration.form.phone') }}</span>
-                    <span class="font-mono font-semibold text-ink-900 mt-0.5 block">{{ $user->phone ?? '–' }}</span>
-                </div>
-
-                {{-- NIM / Status --}}
-                <div class="rounded-lg bg-canvas/60 p-3 border border-ink-100">
-                    <span class="text-xs font-medium text-ink-500 uppercase tracking-wider block">{{ $user->isUmbStudent() ? __('registration.form.nim') : 'Tipe Akun' }}</span>
-                    <span class="font-mono font-semibold text-ink-900 mt-0.5 block">
-                        {{ $user->isUmbStudent() ? ($user->nim ?? '–') : __('registration.form.external_account') }}
-                    </span>
-                </div>
-
-                @if ($user->isUmbStudent())
-                    {{-- Program Studi & Angkatan --}}
-                    <div class="rounded-lg bg-canvas/60 p-3 border border-ink-100">
-                        <span class="text-xs font-medium text-ink-500 uppercase tracking-wider block">{{ __('registration.form.study_program') }}</span>
-                        <span class="font-semibold text-ink-900 mt-0.5 block">
-                            {{ $user->studyProgram?->name ?? '–' }}
-                            @if ($user->cohort_year)
-                                <span class="text-ink-600 font-normal">({{ __('registration.form.cohort') }} {{ $user->cohort_year }})</span>
-                            @endif
-                        </span>
+                {{-- 1. Datamu --}}
+                <section class="{{ $card }}" aria-labelledby="judul-datamu">
+                    <div class="flex items-start justify-between gap-4">
+                        <h2 id="judul-datamu" class="{{ $cardTitle }}">{{ __('registration.form.participant_data') }}</h2>
+                        <a
+                            href="{{ route('profile.show') }}"
+                            target="_blank"
+                            class="inline-flex min-h-9 items-center gap-1 text-[13px] font-semibold text-cobalt-600 hover:text-cobalt-700"
+                        >
+                            {{ __('registration.form.edit_profile') }}
+                            <x-icon name="external-link" :size="13" />
+                        </a>
                     </div>
 
-                    {{-- Fakultas --}}
-                    <div class="rounded-lg bg-canvas/60 p-3 border border-ink-100">
-                        <span class="text-xs font-medium text-ink-500 uppercase tracking-wider block">{{ __('registration.form.faculty') }}</span>
-                        <span class="font-semibold text-ink-900 mt-0.5 block">
-                            {{ $user->studyProgram?->faculty?->name ?? '–' }}
-                        </span>
-                    </div>
-                @endif
-            </div>
-        </x-card>
-
-        {{-- 3. Bagian Pembayaran (Hanya Event Berbayar) --}}
-        @if ($event->is_paid)
-            <x-card padded="true" class="space-y-5">
-                <div>
-                    <h2 class="font-display text-lg font-semibold text-ink-900">
-                        {{ __('registration.form.payment_instruction') }}
-                    </h2>
-                    <p class="mt-0.5 text-xs sm:text-sm text-ink-600">
-                        {{ __('registration.form.transfer_exact', ['amount' => App\Support\Rupiah::format($amountDue)]) }}
-                    </p>
-                </div>
-
-                {{-- Highlight Nominal Tepat --}}
-                <div class="rounded-card border-2 border-dashed border-signal-500/40 bg-signal-50/40 p-4 sm:p-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="mt-3.5 grid gap-3.5 sm:grid-cols-2">
                         <div>
-                            <span class="text-xs font-bold text-signal-700 uppercase tracking-wider block">
-                                {{ __('registration.form.total_amount') }}
-                            </span>
-                            <div class="mt-1 font-mono text-2xl sm:text-3xl font-bold text-ink-900 tracking-tight">
-                                {{ App\Support\Rupiah::format($amountDue) }}
+                            <span class="{{ $fieldLabel }}">{{ __('registration.form.name') }}</span>
+                            <div class="mt-1.5 {{ $ro }} truncate">{{ $user->name }}</div>
+                        </div>
+
+                        <div>
+                            <span class="{{ $fieldLabel }}">{{ $user->isUmbStudent() ? __('registration.form.nim') : 'Tipe akun' }}</span>
+                            <div class="mt-1.5 {{ $ro }} truncate">
+                                {{ $user->isUmbStudent() ? ($user->nim ?? '–') : __('registration.form.external_account') }}
                             </div>
                         </div>
 
-                        {{-- Tombol Salin Nominal --}}
-                        <div class="flex-shrink-0">
-                            <x-button
-                                type="button"
-                                variant="secondary"
-                                size="sm"
-                                @click="copyText('{{ $amountDue }}', 'amount')"
-                                class="w-full sm:w-auto"
-                            >
-                                <span x-show="!copiedAmount" class="inline-flex items-center gap-1.5">
-                                    <x-icon name="copy" :size="15" />
-                                    <span>{{ __('registration.form.copy') }} Nominal</span>
-                                </span>
-                                <span x-show="copiedAmount" x-cloak class="inline-flex items-center gap-1.5 text-emerald-600">
-                                    <x-icon name="check" :size="15" />
-                                    <span>{{ __('registration.form.copied') }}</span>
-                                </span>
-                            </x-button>
-                        </div>
-                    </div>
-
-                    {{-- Rincian Harga Tiket & Kode Unik --}}
-                    <div class="mt-3 pt-3 border-t border-signal-200/50 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-600">
-                        <span>{{ __('registration.form.base_price') }}: <strong>{{ App\Support\Rupiah::format($event->price) }}</strong></span>
-                        @if ($event->use_unique_code && $uniqueCode > 0)
-                            <span>{{ __('registration.form.unique_code') }}: <strong class="text-signal-700">+{{ $uniqueCode }}</strong></span>
-                        @endif
-                    </div>
-
-                    @if ($event->use_unique_code && $uniqueCode > 0)
-                        <p class="mt-2 text-xs text-ink-500">
-                            {{ __('registration.form.unique_code_help', ['code' => $uniqueCode]) }}
-                        </p>
-                    @endif
-                </div>
-
-                {{-- Rekening Pembayaran --}}
-                <div class="rounded-lg bg-canvas/70 p-4 border border-ink-200 space-y-3">
-                    <span class="text-xs font-semibold text-ink-500 uppercase tracking-wider block">Rekening Tujuan Transfer</span>
-
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="space-y-1">
-                            <div class="flex items-center gap-2">
-                                <span class="rounded bg-ink-200 px-2 py-0.5 text-xs font-bold text-ink-800 uppercase">
-                                    {{ $event->payment_bank_name ?? 'Bank' }}
-                                </span>
-                                <span class="font-mono text-base sm:text-lg font-bold text-ink-900 tracking-wider">
-                                    {{ $event->payment_account_number }}
-                                </span>
-                            </div>
-                            <div class="text-xs sm:text-sm text-ink-600">
-                                {{ __('registration.form.account_name') }}: <strong class="text-ink-900">{{ $event->payment_account_name }}</strong>
-                            </div>
-                        </div>
-
-                        {{-- Tombol Salin No Rekening --}}
-                        <div class="flex-shrink-0">
-                            <x-button
-                                type="button"
-                                variant="secondary"
-                                size="sm"
-                                @click="copyText('{{ $event->payment_account_number }}', 'account')"
-                                class="w-full sm:w-auto"
-                            >
-                                <span x-show="!copiedAccount" class="inline-flex items-center gap-1.5">
-                                    <x-icon name="copy" :size="15" />
-                                    <span>{{ __('registration.form.copy') }} Rekening</span>
-                                </span>
-                                <span x-show="copiedAccount" x-cloak class="inline-flex items-center gap-1.5 text-emerald-600">
-                                    <x-icon name="check" :size="15" />
-                                    <span>{{ __('registration.form.copied') }}</span>
-                                </span>
-                            </x-button>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- QRIS (Bila ada) --}}
-                @if ($event->payment_qris_path)
-                    <div class="rounded-lg bg-canvas/70 p-4 border border-ink-200 flex flex-col sm:flex-row items-center gap-4">
-                        <div class="w-40 h-40 bg-white p-2 rounded-lg border border-ink-200 shadow-sm flex items-center justify-center flex-shrink-0">
-                            <img
-                                src="{{ Storage::url($event->payment_qris_path) }}"
-                                alt="QRIS {{ $event->title }}"
-                                class="w-full h-full object-contain"
-                            />
-                        </div>
-                        <div class="text-center sm:text-left">
-                            <h3 class="font-display font-semibold text-sm sm:text-base text-ink-900">
-                                {{ __('registration.form.qris_scan') }}
-                            </h3>
-                            <p class="mt-1 text-xs text-ink-600 leading-relaxed">
-                                {{ __('registration.form.qris_help') }}
-                            </p>
-                        </div>
-                    </div>
-                @endif
-            </x-card>
-
-            {{-- 4. Unggah Bukti Bayar (Dropzone) --}}
-            <x-card padded="true" class="space-y-4">
-                <div>
-                    <h2 class="font-display text-lg font-semibold text-ink-900">
-                        {{ __('registration.form.proof_title') }} <span class="text-danger-500">*</span>
-                    </h2>
-                    <p class="mt-0.5 text-xs sm:text-sm text-ink-600">
-                        {{ __('registration.form.proof_help') }}
-                    </p>
-                </div>
-
-                {{-- Dropzone Area --}}
-                <div class="space-y-2">
-                    {{-- State: Belum ada file --}}
-                    <div
-                        x-show="!previewUrl"
-                        @dragover.prevent="dragover = true"
-                        @dragleave.prevent="dragover = false"
-                        @drop.prevent="handleDrop($event)"
-                        @click="$refs.fileInput.click()"
-                        :class="dragover ? 'border-cobalt-500 bg-cobalt-50/50' : 'border-ink-300 hover:border-cobalt-400 bg-canvas/60 hover:bg-canvas'"
-                        class="rounded-xl border-2 border-dashed p-6 sm:p-8 text-center cursor-pointer transition-colors duration-150 ease-snap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500"
-                        tabindex="0"
-                        @keydown.enter.prevent="$refs.fileInput.click()"
-                        @keydown.space.prevent="$refs.fileInput.click()"
-                    >
-                        <div class="mx-auto w-12 h-12 rounded-full bg-cobalt-50 text-cobalt-600 flex items-center justify-center">
-                            <x-icon name="upload" :size="22" />
-                        </div>
-                        <p class="mt-3 text-sm font-medium text-ink-900">
-                            {{ __('registration.form.dropzone_prompt') }}
-                        </p>
-                        <p class="mt-1 text-xs text-ink-500">
-                            JPG, PNG, atau WebP — Maks. 4 MB (Min. 300×300 px)
-                        </p>
-                    </div>
-
-                    {{-- State: Sudah memilih file (Pratinjau) --}}
-                    <div x-show="previewUrl" x-cloak class="rounded-xl border border-ink-200 bg-surface p-4">
-                        <div class="flex items-center gap-4">
-                            {{-- Image Thumbnail Preview --}}
-                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-ink-100 border border-ink-200 flex-shrink-0">
-                                <img :src="previewUrl" alt="Pratinjau Bukti" class="w-full h-full object-cover" />
-                            </div>
-
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-semibold text-ink-900 truncate" x-text="fileName"></p>
-                                <p class="text-xs text-ink-500 mt-0.5" x-text="fileSize"></p>
-                                <div class="mt-2 flex items-center gap-3">
-                                    <button
-                                        type="button"
-                                        @click="$refs.fileInput.click()"
-                                        class="text-xs font-medium text-cobalt-600 hover:text-cobalt-700 hover:underline"
-                                    >
-                                        {{ __('registration.form.dropzone_change') }}
-                                    </button>
-                                    <span class="text-ink-300">/</span>
-                                    <button
-                                        type="button"
-                                        @click="removeFile()"
-                                        class="text-xs font-medium text-danger-600 hover:text-danger-700 hover:underline"
-                                    >
-                                        {{ __('registration.form.dropzone_remove') }}
-                                    </button>
+                        @if ($user->isUmbStudent())
+                            <div>
+                                <span class="{{ $fieldLabel }}">{{ __('registration.form.study_program') }}</span>
+                                <div class="mt-1.5 {{ $ro }} truncate">
+                                    {{ $user->studyProgram?->name ?? '–' }}@if ($user->cohort_year), {{ $user->cohort_year }}@endif
                                 </div>
                             </div>
+                        @endif
+
+                        <div>
+                            <span class="{{ $fieldLabel }}">{{ __('registration.form.phone') }}</span>
+                            <div class="mt-1.5 {{ $ro }} truncate">{{ $user->phone ?? '–' }}</div>
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <span class="{{ $fieldLabel }}">{{ __('registration.form.email') }}</span>
+                            <div class="mt-1.5 {{ $ro }} truncate">{{ $user->email }}</div>
                         </div>
                     </div>
 
-                    {{-- Hidden file input --}}
-                    <input
-                        type="file"
-                        x-ref="fileInput"
-                        name="payment_proof"
-                        id="payment_proof"
-                        accept="image/jpeg,image/png,image/webp"
-                        class="sr-only"
-                        @change="handleFiles($event.target.files)"
-                    />
+                    <p class="{{ $hint }}">{{ __('registration.form.participant_data_help') }}</p>
+                </section>
 
-                    {{-- Client-side Error Message --}}
-                    <div x-show="fileError" x-cloak class="text-xs sm:text-sm text-danger-600 flex items-center gap-1.5 mt-1.5">
-                        <x-icon name="alert-circle" :size="15" class="flex-shrink-0" />
-                        <span x-text="fileError"></span>
+                {{-- 2. Pembayaran (hanya acara berbayar) --}}
+                @if ($event->is_paid)
+                    <section class="{{ $card }}" aria-labelledby="judul-pembayaran">
+                        <h2 id="judul-pembayaran" class="{{ $cardTitle }}">{{ __('registration.form.payment_instruction') }}</h2>
+
+                        <div class="mt-3.5 grid gap-5 sm:grid-cols-[minmax(0,1fr)_200px]">
+                            <div>
+                                <p class="text-sm text-ink-500">Total transfer tepat sebesar</p>
+                                <p class="mt-1 font-display text-[38px] font-extrabold leading-[1.1] tracking-[-0.02em] tabular sm:text-[46px]">
+                                    {{ \App\Support\Rupiah::format($amountDue) }}
+                                </p>
+
+                                @if ($event->use_unique_code && $uniqueCode > 0)
+                                    <p class="mt-1 text-[13px] leading-relaxed text-ink-500">
+                                        {{ __('registration.form.unique_code_help', ['code' => $uniqueCode]) }}
+                                    </p>
+                                @endif
+
+                                {{-- Rekening tujuan + salin --}}
+                                <div class="mt-3.5 flex items-center gap-2 rounded-[12px] border-[1.5px] border-ink-200 bg-paper px-4 py-2.5">
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-[15px] font-semibold text-ink-900">
+                                            {{ $event->payment_bank_name ?: __('registration.form.bank') }}
+                                            {{ $event->payment_account_number ?: '—' }}
+                                        </p>
+                                    </div>
+
+                                    @if ($event->payment_account_number)
+                                        <button
+                                            type="button"
+                                            x-on:click="copyText('{{ $event->payment_account_number }}', 'account')"
+                                            class="shrink-0 text-sm font-semibold text-cobalt-600 hover:text-cobalt-700"
+                                        >
+                                            <span x-show="!copiedAccount">{{ __('registration.form.copy') }}</span>
+                                            <span x-show="copiedAccount" x-cloak>{{ __('registration.form.copied') }}</span>
+                                        </button>
+                                    @endif
+                                </div>
+
+                                @if ($event->payment_account_name)
+                                    <p class="{{ $hint }}">a.n. {{ $event->payment_account_name }}</p>
+                                @endif
+
+                                <button
+                                    type="button"
+                                    x-on:click="copyText('{{ $amountDue }}', 'amount')"
+                                    class="mt-2 inline-flex min-h-9 items-center gap-1.5 text-[13px] font-semibold text-cobalt-600 hover:text-cobalt-700"
+                                >
+                                    <x-icon name="copy" :size="14" />
+                                    <span x-show="!copiedAmount">{{ __('registration.form.copy') }} nominal</span>
+                                    <span x-show="copiedAmount" x-cloak>{{ __('registration.form.copied') }}</span>
+                                </button>
+                            </div>
+
+                            {{-- QRIS --}}
+                            @if ($event->payment_qris_path)
+                                <div class="flex flex-col items-center gap-2 rounded-[14px] border-[1.5px] border-ink-200 bg-surface p-3">
+                                    <img
+                                        src="{{ \Illuminate\Support\Facades\Storage::url($event->payment_qris_path) }}"
+                                        alt="QRIS {{ $event->title }}"
+                                        class="h-[168px] w-[168px] object-contain"
+                                    >
+                                    <p class="text-center text-xs leading-relaxed text-ink-500">{{ __('registration.form.qris_help') }}</p>
+                                </div>
+                            @else
+                                <div class="flex flex-col items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-ink-200 bg-paper p-3 text-center">
+                                    <x-icon name="qr-code" :size="28" class="text-ink-400" />
+                                    <p class="text-xs leading-relaxed text-ink-500">{{ __('registration.form.qris_scan') }}</p>
+                                </div>
+                            @endif
+                        </div>
+                    </section>
+                @endif
+
+                {{-- 3. Bukti bayar (hanya acara berbayar) --}}
+                @if ($event->is_paid)
+                <section class="{{ $card }}" aria-labelledby="judul-bukti">
+                    <h2 id="judul-bukti" class="{{ $cardTitle }}">
+                        {{ __('registration.form.proof_title') }} <span class="text-danger-600">*</span>
+                    </h2>
+
+                    <div class="mt-3.5">
+                        <input
+                            type="file"
+                            name="payment_proof"
+                            accept="image/jpeg,image/png,image/webp"
+                            x-ref="fileInput"
+                            x-on:change="handleFiles($event.target.files)"
+                            class="sr-only"
+                            @if (! $event->is_paid) @endif
+                        >
+
+                        {{-- Dropzone kosong --}}
+                        <div
+                            x-show="!previewUrl"
+                            x-on:dragover.prevent="dragover = true"
+                            x-on:dragleave.prevent="dragover = false"
+                            x-on:drop.prevent="handleDrop($event)"
+                            x-on:click="$refs.fileInput.click()"
+                            x-bind:class="dragover ? 'border-cobalt-500 bg-cobalt-50' : 'border-ink-900 bg-paper hover:bg-ink-50'"
+                            class="cursor-pointer rounded-[16px] border-2 border-dashed px-6 py-7 text-center transition-colors duration-150"
+                            tabindex="0"
+                            role="button"
+                            x-on:keydown.enter.prevent="$refs.fileInput.click()"
+                            x-on:keydown.space.prevent="$refs.fileInput.click()"
+                        >
+                            <p class="text-[15px] font-bold text-ink-900">{{ __('registration.form.dropzone_prompt') }}</p>
+                            <p class="mt-1 text-[13px] text-ink-500">JPG, PNG, atau WebP, maksimal 4 MB.</p>
+                        </div>
+
+                        {{-- Pratinjau berkas --}}
+                        <div x-show="previewUrl" x-cloak class="flex items-center gap-4 rounded-[16px] border-[1.5px] border-ink-200 bg-surface p-4">
+                            <div class="h-16 w-16 shrink-0 overflow-hidden rounded-[10px] border-[1.5px] border-ink-200 bg-ink-100">
+                                <img :src="previewUrl" alt="Pratinjau bukti bayar" class="h-full w-full object-cover">
+                            </div>
+
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-sm font-semibold text-ink-900" x-text="fileName"></p>
+                                <p class="text-xs text-ink-500" x-text="fileSize"></p>
+                            </div>
+
+                            <button
+                                type="button"
+                                x-on:click="removeFile()"
+                                class="shrink-0 rounded-[10px] border-[1.5px] border-ink-200 px-3 py-1.5 text-xs font-semibold text-ink-700 hover:border-ink-900"
+                            >
+                                {{ __('registration.form.dropzone_remove') }}
+                            </button>
+                        </div>
+
+                        <p x-show="fileError" x-cloak class="mt-2 flex items-center gap-1.5 text-sm text-danger-600">
+                            <x-icon name="triangle-alert" :size="15" />
+                            <span x-text="fileError"></span>
+                        </p>
+
+                        @error('payment_proof')
+                            <p class="mt-2 flex items-center gap-1.5 text-sm text-danger-600">
+                                <x-icon name="triangle-alert" :size="15" /> {{ $message }}
+                            </p>
+                        @enderror
+
+                        <p class="{{ $hint }}">{{ __('registration.form.proof_help') }}</p>
                     </div>
+                </section>
+                @endif
 
-                    {{-- Server-side Error Message --}}
-                    @error('payment_proof')
-                        <p class="text-xs sm:text-sm text-danger-600 flex items-center gap-1.5 mt-1.5">
-                            <x-icon name="alert-circle" :size="15" class="flex-shrink-0" />
-                            <span>{{ $message }}</span>
+                {{-- 4. Persetujuan --}}
+                <div class="px-1">
+                    <x-checkbox name="consent" id="consent" value="1" required :checked="(bool) old('consent')">
+                        <span class="text-[15px] leading-relaxed">
+                            {{ __('registration.form.consent_label', ['org' => $event->organization->name]) }}
+                        </span>
+                    </x-checkbox>
+
+                    @error('consent')
+                        <p class="mt-2 flex items-center gap-1.5 text-sm text-danger-600">
+                            <x-icon name="triangle-alert" :size="15" /> {{ $message }}
                         </p>
                     @enderror
                 </div>
-            </x-card>
-        @endif
+            </div>
 
-        {{-- 5. Persetujuan Data & Aksi Submit --}}
-        <x-card padded="true" class="space-y-4">
-            <div class="space-y-2">
-                <label class="flex items-start gap-3 cursor-pointer group select-none">
-                    <input
-                        type="checkbox"
-                        name="consent"
-                        id="consent"
-                        value="1"
-                        required
-                        class="mt-1 h-5 w-5 rounded border-ink-300 text-cobalt-600 focus:ring-cobalt-500 cursor-pointer"
-                        {{ old('consent') ? 'checked' : '' }}
-                    />
-                    <span class="text-xs sm:text-sm text-ink-700 leading-relaxed group-hover:text-ink-900 transition-colors">
-                        Saya menyetujui data profil saya (nama, NIM, program studi, email, dan nomor WhatsApp) dibagikan kepada panitia <strong>{{ $event->organization->name }}</strong> untuk keperluan pelaksanaan acara ini.
-                        <a href="{{ Route::has('legal.privacy') ? route('legal.privacy') : url('/bantuan') }}" target="_blank" class="text-cobalt-600 hover:text-cobalt-700 underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cobalt-500 rounded">
-                            {{ __('registration.form.privacy_policy') }}
-                        </a>
-                    </span>
-                </label>
+            {{-- Kolom kanan: ringkasan tiket + kirim --}}
+            <aside class="grid gap-4 lg:sticky lg:top-24">
+                <div class="ticket-shape shadow-ticket rounded-ticket border-[1.5px] border-ink-900 bg-surface p-6">
+                    {{-- Poster mini --}}
+                    <div class="relative flex h-[130px] items-end overflow-hidden rounded-[14px] {{ $event->poster_path ? '' : 'bg-cobalt-500' }}">
+                        @if ($event->poster_path)
+                            <img src="{{ $event->posterUrl() }}" alt="{{ $event->posterAlt() }}" class="h-full w-full object-cover">
+                        @else
+                            <span class="pointer-events-none absolute -right-8 -top-8 h-[110px] w-[110px] rounded-full bg-signal-500" aria-hidden="true"></span>
+                            <span class="pointer-events-none absolute left-3.5 top-4 h-10 w-10 rounded-[10px] border-[3px] border-white" aria-hidden="true"></span>
+                            <span class="absolute inset-x-3.5 bottom-3 line-clamp-2 font-display text-[20px] font-extrabold leading-none tracking-[-0.02em] text-white">
+                                {{ $event->title }}
+                            </span>
+                        @endif
+                    </div>
 
-                @error('consent')
-                    <p class="text-xs sm:text-sm text-danger-600 flex items-center gap-1.5">
-                        <x-icon name="alert-circle" :size="15" class="flex-shrink-0" />
-                        <span>{{ $message }}</span>
+                    <p class="mt-3.5 text-[17px] font-bold leading-snug text-ink-900">{{ $event->title }}</p>
+                    <p class="text-sm text-ink-500">
+                        {{ $event->start_at?->translatedFormat('D, j M Y, H.i') }} WIB
                     </p>
-                @enderror
-            </div>
 
-            {{-- Tombol Submit (Sticky di mobile) --}}
-            <div class="fixed bottom-0 left-0 right-0 p-4 bg-surface/95 backdrop-blur-md border-t border-ink-200 shadow-float z-30 sm:static sm:p-0 sm:bg-transparent sm:border-0 sm:shadow-none sm:pt-2">
-                <div class="mx-auto max-w-[760px]">
-                    <button
-                        type="submit"
-                        :disabled="submitting"
-                        :aria-busy="submitting ? 'true' : 'false'"
-                        class="w-full inline-flex items-center justify-center gap-2 rounded-control font-medium transition-[transform,box-shadow,background-color,color] duration-150 ease-snap min-h-12 px-6 text-base bg-cobalt-500 text-white shadow-sticker hover:bg-cobalt-600 active:translate-x-0.5 active:translate-y-0.5 active:shadow-sticker-press disabled:pointer-events-none disabled:opacity-60"
-                    >
-                        <template x-if="!submitting">
-                            <span class="inline-flex items-center gap-2">
-                                <x-icon name="{{ $event->is_paid ? 'send' : 'ticket' }}" :size="18" />
-                                <span>{{ $event->is_paid ? __('registration.form.submit_paid') : __('registration.form.submit_free') }}</span>
+                    <div class="mt-4 border-t-2 border-dashed border-ink-200 pt-4 text-[15px]">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-ink-500">Harga</span>
+                            <span class="font-bold text-ink-900">{{ $event->is_paid ? \App\Support\Rupiah::format($event->price) : 'Gratis' }}</span>
+                        </div>
+
+                        @if ($event->is_paid && $event->use_unique_code && $uniqueCode > 0)
+                            <div class="mt-1.5 flex items-center justify-between gap-3">
+                                <span class="text-ink-500">Kode unik</span>
+                                <span class="font-bold text-ink-900">Rp {{ number_format($uniqueCode, 0, ',', '.') }}</span>
+                            </div>
+                        @endif
+
+                        <div class="mt-2.5 flex items-center justify-between gap-3 border-t-[1.5px] border-ink-200 pt-2.5">
+                            <span class="font-display text-[20px] font-extrabold tracking-[-0.02em] text-ink-900">Total</span>
+                            <span class="font-display text-[22px] font-extrabold tracking-[-0.02em] text-ink-900 tabular">
+                                {{ $event->is_paid ? \App\Support\Rupiah::format($amountDue) : 'Gratis' }}
                             </span>
-                        </template>
-                        <template x-if="submitting">
-                            <span class="inline-flex items-center gap-2">
-                                <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
-                                <span>{{ __('registration.form.submitting') }}</span>
-                            </span>
-                        </template>
-                    </button>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </x-card>
-    </form>
-</div>
 
-<script>
+                <x-button
+                    type="submit"
+                    weight="bold"
+                    class="h-[52px] w-full rounded-[12px] text-base"
+                    x-bind:disabled="submitting"
+                    x-bind:aria-busy="submitting.toString()"
+                >
+                    <span x-show="!submitting">{{ $event->is_paid ? __('registration.form.submit_paid') : __('registration.form.submit_free') }}</span>
+                    <span x-show="submitting" x-cloak>{{ __('registration.form.submitting') }}</span>
+                </x-button>
+
+                <p class="text-center text-xs leading-relaxed text-ink-500">
+                    {{ __('registration.form.idempotency_info') }}
+                </p>
+            </aside>
+        </form>
+    </div>
+
+    <script>
 function registrationForm() {
     return {
         submitting: false,

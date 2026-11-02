@@ -90,7 +90,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
   - Mobile layout: Poster atas, ringkasan jelas, floating CTA bar di bawah layar dengan harga dan tombol aksi.
 - **Verifikasi**: 11 state CTA panel (termasuk status kuota habis, eligibility, dll) tampil sesuai skenario.
 
-#### [ ] Step V1.4 — Formulir Pendaftaran Acara (Registration Form)
+#### [x] Step V1.4 — Formulir Pendaftaran Acara (Registration Form)
 - **Target File**: `resources/views/events/register.blade.php`
 - **Referensi Visual**: `scratch/visual_screens/Form pendaftaran.html` & `Registrasi mobile.html`
 - **Penyelarasan Visual**:
@@ -424,7 +424,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
 | **B1** | **V1.1** | Beranda (Home) Desktop & Mobile | `home.blade.php` + sections | [x] Selesai |
 | **B1** | **V1.2** | Katalog Acara & Filter Drawer | `events/index.blade.php` | [x] Selesai |
 | **B1** | **V1.3** | Detail Acara & Panel Sticky Tiket | `events/show.blade.php` | [x] Selesai |
-| **B1** | **V1.4** | Formulir Pendaftaran & Upload Bukti | `events/register.blade.php` | [ ] Menunggu |
+| **B1** | **V1.4** | Formulir Pendaftaran & Upload Bukti | `events/register.blade.php` | [x] Selesai |
 | **B1** | **V1.5** | Tiket Saya (Daftar Tiket) | `tickets/index.blade.php` | [ ] Menunggu |
 | **B1** | **V1.6** | Detail Tiket Fisik & Stepper Hadir | `tickets/show.blade.php` | [ ] Menunggu |
 | **B1** | **V1.7** | Halaman Profil Organisasi Publik | `organizations/show.blade.php` | [ ] Menunggu |
