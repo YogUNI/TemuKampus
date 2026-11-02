@@ -22,7 +22,16 @@ return [
     'revision' => 'Panitia minta bukti baru: :note',
     'revision_badge' => ':count perlu revisi',
     'revision_note' => 'Panitia minta bukti baru untuk pendaftaranmu.',
+    'revision_alert' => ':count tiket menunggu kamu kirim ulang bukti bayarnya.',
+    'revision_alert_link' => 'Lihat yang perlu revisi',
     'count_label' => ':count tiket',
+
+    // Label aksi pada kartu tiket di daftar (F-21).
+    'action_open' => 'Buka tiket',
+    'action_status' => 'Cek status',
+    'action_fix' => 'Perbaiki Bukti',
+    'action_view' => 'Lihat detail',
+    'stamp_past' => 'Selesai',
 
     'empty' => [
         'akan-datang' => [

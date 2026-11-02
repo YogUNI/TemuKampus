@@ -101,7 +101,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
   - Tombol submit berbayang sticker shadow `4px 4px 0 var(--ink)`.
 - **Verifikasi**: Validasi upload bukti maksimal 4MB (JPG/PNG/PDF), pencegahan dobel submit.
 
-#### [ ] Step V1.5 — Tiket Saya (My Tickets Listing)
+#### [x] Step V1.5 — Tiket Saya (My Tickets Listing)
 - **Target File**: `resources/views/tickets/index.blade.php`
 - **Referensi Visual**: `scratch/visual_screens/Tiket.html` & `Tiket saya mobile.html`
 - **Penyelarasan Visual**:
@@ -425,7 +425,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
 | **B1** | **V1.2** | Katalog Acara & Filter Drawer | `events/index.blade.php` | [x] Selesai |
 | **B1** | **V1.3** | Detail Acara & Panel Sticky Tiket | `events/show.blade.php` | [x] Selesai |
 | **B1** | **V1.4** | Formulir Pendaftaran & Upload Bukti | `events/register.blade.php` | [x] Selesai |
-| **B1** | **V1.5** | Tiket Saya (Daftar Tiket) | `tickets/index.blade.php` | [ ] Menunggu |
+| **B1** | **V1.5** | Tiket Saya (Daftar Tiket) | `tickets/index.blade.php` | [x] Selesai |
 | **B1** | **V1.6** | Detail Tiket Fisik & Stepper Hadir | `tickets/show.blade.php` | [ ] Menunggu |
 | **B1** | **V1.7** | Halaman Profil Organisasi Publik | `organizations/show.blade.php` | [ ] Menunggu |
 | **B2** | **V2.1** | Halaman Masuk (Login) Split Screen | `auth/login.blade.php` | [x] Selesai |

@@ -124,6 +124,30 @@
     }
 
     /*
+     * Kartu tiket di daftar "Tiket saya": saat kursor/fokus di atasnya kartu
+     * terangkat 2 px dan memunculkan bayangan stiker. Pakai filter, bukan
+     * box-shadow, supaya bayangan mengikuti siluet takik hasil mask.
+     */
+    .ticket-lift {
+        transition: filter 150ms ease, transform 150ms ease;
+    }
+
+    .ticket-lift:hover,
+    .ticket-lift:focus-within {
+        filter: drop-shadow(4px 4px 0 var(--color-ink-900));
+        transform: translateY(-2px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ticket-lift,
+        .ticket-lift:hover,
+        .ticket-lift:focus-within {
+            transition: none;
+            transform: none;
+        }
+    }
+
+    /*
      * Di mobile sobekan tiket horizontal (bukan vertikal), jadi takik samping
      * justru terlihat salah tempat: matikan mask di bawah 640 px.
      */
