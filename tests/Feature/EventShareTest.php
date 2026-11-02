@@ -149,7 +149,7 @@ it('renders whatsapp share link with properly formatted and url-encoded text', f
         ->assertOk()
         ->assertSee('https://wa.me/?text='.$expectedEncoded, false)
         ->assertSee('Bagikan ke WhatsApp')
-        ->assertSee('Salin link')
+        ->assertSee('Salin tautan')
         ->assertSee(route('events.calendar', $event->slug), false);
 });
 
