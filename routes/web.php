@@ -20,6 +20,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\OrganizationController as PublicOrganizationController;
+use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\TicketController;
 use App\Models\Event;
@@ -42,6 +43,16 @@ Route::get('/e/{event:slug}/kalender.ics', [EventController::class, 'calendar'])
 
 Route::get('/o/{organization:slug}', [PublicOrganizationController::class, 'show'])->name('organizations.show');
 Route::get('/organisasi', [PublicOrganizationController::class, 'index'])->name('organizations.directory');
+
+/*
+| Halaman informasi publik (docs/12 V6.1 & V6.2). Semua tautan di footer
+| mengarah ke sini, jadi tidak ada lagi tautan mati di kaki halaman.
+*/
+Route::get('/bantuan', [PageController::class, 'help'])->name('pages.help');
+Route::get('/privasi', [PageController::class, 'privacy'])->name('pages.privacy');
+Route::get('/syarat', [PageController::class, 'terms'])->name('pages.terms');
+Route::get('/tentang', [PageController::class, 'about'])->name('pages.about');
+Route::get('/panduan-penyelenggara', [PageController::class, 'organizerGuide'])->name('pages.organizer-guide');
 
 /*
 | Rute peserta yang memerlukan autentikasi, status aktif, dan email terverifikasi (docs/02-ARCHITECTURE.md §10.3).

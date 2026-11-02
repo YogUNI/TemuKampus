@@ -18,6 +18,14 @@ return [
     */
     'brand_color' => '#2447f5',
 
+    /*
+    | Alamat bantuan yang tampil di halaman Bantuan, Privasi, dan Ketentuan.
+    | Jangan hard-code di view supaya bisa diganti tanpa deploy ulang kode.
+    */
+    'support_email' => env('SUPPORT_EMAIL', 'halo@temukampus.test'),
+
+    'support_reply_days' => 2,
+
     'proof_retention_days' => (int) env('PROOF_RETENTION_DAYS', 90),
 
     'max_proof_kb' => 4096,

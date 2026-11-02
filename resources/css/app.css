@@ -799,6 +799,114 @@
         transform: none;
     }
 
+    /* ---------- Tipografi halaman dokumen (privasi, ketentuan, panduan) ---------- */
+    /*
+     * Satu sumber gaya untuk artikel panjang: jarak antarbagian konsisten,
+     * tautan dan tabel memakai token warna, judul bab diberi scroll-margin
+     * supaya anchor berhenti di bawah navbar, bukan tertutup kapsul.
+     */
+    .doc-prose {
+        color: var(--color-ink-700);
+        font-size: 16px;
+        line-height: 1.75;
+    }
+
+    .doc-prose > * + * {
+        margin-top: 1rem;
+    }
+
+    .doc-prose h2 {
+        margin-top: 2.5rem;
+        scroll-margin-top: 6.5rem;
+        font-family: var(--font-display);
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        color: var(--color-ink-900);
+    }
+
+    .doc-prose h3 {
+        margin-top: 1.75rem;
+        font-family: var(--font-display);
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        color: var(--color-ink-900);
+    }
+
+    .doc-prose ul,
+    .doc-prose ol {
+        display: grid;
+        gap: 0.5rem;
+        padding-left: 1.2rem;
+    }
+
+    .doc-prose ul {
+        list-style: disc;
+    }
+
+    .doc-prose ol {
+        list-style: decimal;
+    }
+
+    .doc-prose li::marker {
+        color: var(--color-cobalt-500);
+        font-weight: 700;
+    }
+
+    .doc-prose strong {
+        font-weight: 700;
+        color: var(--color-ink-900);
+    }
+
+    .doc-prose a {
+        color: var(--color-cobalt-600);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .doc-prose a:hover {
+        color: var(--color-cobalt-700);
+    }
+
+    .doc-prose table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+    }
+
+    .doc-prose thead th {
+        padding: 0.625rem 0.75rem;
+        text-align: left;
+        font-weight: 700;
+        color: var(--color-ink-900);
+        border-bottom: 1.5px solid var(--color-ink-900);
+    }
+
+    .doc-prose tbody td,
+    .doc-prose tbody th {
+        padding: 0.625rem 0.75rem;
+        text-align: left;
+        font-weight: 500;
+        color: var(--color-ink-700);
+        border-bottom: 1px solid var(--color-ink-200);
+    }
+
+    .doc-prose tbody th {
+        font-weight: 600;
+        color: var(--color-ink-900);
+    }
+
+    .doc-prose blockquote {
+        border-left: 3px solid var(--color-signal-500);
+        background: var(--color-signal-100);
+        padding: 0.75rem 1rem;
+        border-radius: 0 10px 10px 0;
+        font-size: 15px;
+        color: var(--color-ink-800);
+    }
+
     /* ---------- Pembatas bertakik antar-section ---------- */
     .perforation {
         height: 2px;

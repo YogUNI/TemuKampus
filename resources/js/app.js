@@ -10,6 +10,39 @@
 document.addEventListener('alpine:init', () => {
     const Alpine = window.Alpine;
 
+    /*
+     * Daftar isi halaman dokumen: sorot bab yang sedang dibaca.
+     * IntersectionObserver dipakai supaya tidak ada listener scroll per piksel.
+     */
+    Alpine.data('docToc', (ids) => ({
+        active: Array.isArray(ids) && ids.length > 0 ? ids[0] : null,
+
+        init() {
+            const sections = (ids ?? [])
+                .map((id) => document.getElementById(id))
+                .filter((element) => element !== null);
+
+            if (sections.length === 0 || !('IntersectionObserver' in window)) {
+                return;
+            }
+
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    const visible = entries
+                        .filter((entry) => entry.isIntersecting)
+                        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+                    if (visible.length > 0) {
+                        this.active = visible[0].target.id;
+                    }
+                },
+                { rootMargin: '-96px 0px -62% 0px', threshold: 0 },
+            );
+
+            sections.forEach((section) => observer.observe(section));
+        },
+    }));
+
     Alpine.data('modal', () => ({
         open: false,
         trigger: null,

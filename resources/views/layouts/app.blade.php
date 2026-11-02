@@ -201,10 +201,11 @@
         </div>
 
         <nav class="flex flex-wrap gap-x-8 gap-y-3 text-sm text-ink-600" aria-label="Tautan kaki halaman">
-            <a href="{{ url('/tentang') }}" class="inline-flex min-h-11 items-center px-1 hover:text-cobalt-600">Tentang</a>
-            <a href="{{ url('/panduan-penyelenggara') }}" class="inline-flex min-h-11 items-center px-1 hover:text-cobalt-600">Panduan panitia</a>
-            <a href="{{ url('/privasi') }}" class="inline-flex min-h-11 items-center px-1 hover:text-cobalt-600">Privasi</a>
-            <a href="{{ url('/syarat') }}" class="inline-flex min-h-11 items-center px-1 hover:text-cobalt-600">Syarat penggunaan</a>
+            <a href="{{ route('pages.about') }}" class="inline-flex min-h-11 items-center px-1 hover:text-cobalt-600">Tentang</a>
+            <a href="{{ route('pages.organizer-guide') }}" class="inline-flex min-h-11 items-center px-1 hover:text-cobalt-600">Panduan panitia</a>
+            <a href="{{ route('pages.help') }}" class="inline-flex min-h-11 items-center px-1 hover:text-cobalt-600">Bantuan</a>
+            <a href="{{ route('pages.privacy') }}" class="inline-flex min-h-11 items-center px-1 hover:text-cobalt-600">Privasi</a>
+            <a href="{{ route('pages.terms') }}" class="inline-flex min-h-11 items-center px-1 hover:text-cobalt-600">Syarat penggunaan</a>
         </nav>
     </div>
 

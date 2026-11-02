@@ -361,7 +361,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
 
 ### BATCH 6: Halaman Informasi & Error (Static & Support)
 
-#### [ ] Step V6.1 — Pusat Bantuan & FAQ (Help Center)
+#### [x] Step V6.1 — Pusat Bantuan & FAQ (Help Center)
 - **Target File**: `resources/views/pages/help.blade.php`
 - **Referensi Visual**: `scratch/visual_screens/Bantuan.html`
 - **Penyelarasan Visual**:
@@ -371,7 +371,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
   - Kotak kontak narahubung bantuan teknis TemuKampus.
 - **Verifikasi**: Interaksi accordion membuka/menutup mulus di mobile & desktop.
 
-#### [ ] Step V6.2 — Kebijakan Privasi & Ketentuan Layanan (Privacy & Terms)
+#### [x] Step V6.2 — Kebijakan Privasi & Ketentuan Layanan (Privacy & Terms)
 - **Target File**: `resources/views/pages/privacy.blade.php`, `resources/views/pages/terms.blade.php`
 - **Referensi Visual**: `scratch/visual_screens/Kebijakan privasi.html`
 - **Penyelarasan Visual**:
@@ -453,8 +453,8 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
 | **B5** | **V5.4** | Manajemen Organisasi & Pengajuan | `admin/organizations/index.blade.php` | [ ] Menunggu |
 | **B5** | **V5.5** | Master Data (Fakultas, Prodi, Kategori)| `admin/master/index.blade.php` | [ ] Menunggu |
 | **B5** | **V5.6** | Log Audit Moderasi & Ekspor CSV | `admin/logs/index.blade.php` | [ ] Menunggu |
-| **B6** | **V6.1** | Pusat Bantuan & Accordion FAQ | `pages/help.blade.php` | [ ] Menunggu |
-| **B6** | **V6.2** | Kebijakan Privasi & Ketentuan | `pages/privacy.blade.php` | [ ] Menunggu |
+| **B6** | **V6.1** | Pusat Bantuan & Accordion FAQ | `pages/help.blade.php` | [x] Selesai |
+| **B6** | **V6.2** | Kebijakan Privasi & Ketentuan | `pages/privacy.blade.php` | [x] Selesai |
 | **B6** | **V6.3** | Halaman 404 Tiket Sobek & 500 Error | `errors/404.blade.php` | [ ] Menunggu |
 | **B7** | **V7.1** | Template Email HTML & Setup Gmail | `emails/layout.blade.php` + .env | [ ] Menunggu |
 
