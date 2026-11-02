@@ -32,7 +32,7 @@ it('displays published upcoming events with 12 items pagination', function () {
     $response = $this->get('/acara');
 
     $response->assertOk()
-        ->assertSee('Jelajahi Acara Kampus')
+        ->assertSee('Semua acara')
         ->assertSeeInOrder(['15', 'event ditemukan']);
 });
 

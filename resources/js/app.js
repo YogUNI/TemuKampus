@@ -1,10 +1,15 @@
-import Alpine from 'alpinejs';
-
 /*
  * Modal & bottom sheet: focus moves into the panel, Tab is trapped, Esc closes,
  * and focus returns to the element that opened it (docs/04-DESIGN.md §7, §11).
+ *
+ * Satu instance Alpine untuk seluruh situs, disediakan Livewire (skripnya
+ * selalu dimuat lewat `@livewireScripts` di layout). Menyalakan Alpine sendiri
+ * membuat `$wire`, `wire:model`, dan `@entangle` mati, jadi komponen kita
+ * cukup didaftarkan pada `alpine:init`.
  */
 document.addEventListener('alpine:init', () => {
+    const Alpine = window.Alpine;
+
     Alpine.data('modal', () => ({
         open: false,
         trigger: null,
@@ -938,6 +943,3 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
     nodes.forEach((node) => observer.observe(node));
 })();
 
-window.Alpine = Alpine;
-
-Alpine.start();

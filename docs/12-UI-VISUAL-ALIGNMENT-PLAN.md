@@ -71,7 +71,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
   - Mobile bottom navigation bar 4 tab (*Beranda, Cari, Tiket, Akun*).
 - **Verifikasi**: Uji render responsif 1280px & 390px, pastikan cache 60s tetap bekerja normal.
 
-#### [ ] Step V1.2 — Katalog Acara (Event Catalog)
+#### [x] Step V1.2 — Katalog Acara (Event Catalog)
 - **Target File**: `resources/views/events/index.blade.php`, `resources/views/components/event-card.blade.php`
 - **Referensi Visual**: `scratch/visual_screens/Katalog.html` & `Katalog mobile.html`
 - **Penyelarasan Visual**:
@@ -422,7 +422,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
 | Batch | Sub-Step | Halaman / Fitur | Target Blade | Status |
 |---|---|---|---|---|
 | **B1** | **V1.1** | Beranda (Home) Desktop & Mobile | `home.blade.php` + sections | [x] Selesai |
-| **B1** | **V1.2** | Katalog Acara & Filter Drawer | `events/index.blade.php` | [ ] Menunggu |
+| **B1** | **V1.2** | Katalog Acara & Filter Drawer | `events/index.blade.php` | [x] Selesai |
 | **B1** | **V1.3** | Detail Acara & Panel Sticky Tiket | `events/show.blade.php` | [ ] Menunggu |
 | **B1** | **V1.4** | Formulir Pendaftaran & Upload Bukti | `events/register.blade.php` | [ ] Menunggu |
 | **B1** | **V1.5** | Tiket Saya (Daftar Tiket) | `tickets/index.blade.php` | [ ] Menunggu |

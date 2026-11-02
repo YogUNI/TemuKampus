@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -47,6 +48,16 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureRateLimiting();
         $this->registerGates();
+
+        /*
+         * Livewire memuat skripnya di akhir <body> sebagai skrip klasik, sedangkan
+         * bundle kita adalah ES module di <head>. Tanpa `defer`, Livewire jalan
+         * lebih dulu dan menyalakan Alpine-nya sendiri, lalu bundle kita menyalakan
+         * Alpine kedua — akibatnya `$wire`/`wire:model` mati. Dengan `defer`,
+         * bundle kita (Alpine + komponen) dieksekusi lebih dulu dan Livewire
+         * memakai instance Alpine yang sama.
+         */
+        Livewire::useScriptTagAttributes(['defer' => true]);
     }
 
     /**
