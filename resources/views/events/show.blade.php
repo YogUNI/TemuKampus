@@ -124,29 +124,40 @@
             </a>
         </nav>
 
-        <div class="mt-2 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+        <div class="mt-2 grid gap-8 lg:grid-cols-[360px_minmax(0,1fr)_320px] lg:items-start lg:gap-8">
+
+            {{-- Poster (kolom kiri, mengikuti referensi 360 px) --}}
+            <div class="lg:sticky lg:top-20">
+                @if ($posterUrl)
+                    <x-modal name="poster" :title="'Poster '.$event->title">
+                        <x-slot:trigger>
+                            <button
+                                type="button"
+                                aria-haspopup="dialog"
+                                x-bind:aria-expanded="open.toString()"
+                                class="block w-full overflow-hidden rounded-[20px] border-[1.5px] border-ink-900"
+                            >
+                                <img src="{{ $posterUrl }}" alt="Poster {{ $event->title }}" class="aspect-[4/5] w-full object-cover">
+                            </button>
+                        </x-slot:trigger>
+
+                        <img src="{{ $posterUrl }}" alt="Poster {{ $event->title }}" class="mx-auto max-h-[70vh] w-auto rounded-control">
+                    </x-modal>
+                @else
+                    <div class="relative flex aspect-[4/5] w-full items-end overflow-hidden rounded-[20px] border-[1.5px] border-ink-900 {{ $tone['bg'] }}">
+                        {{-- Komposisi geometris: lingkaran signal + kotak bergaris putih. --}}
+                        <span class="pointer-events-none absolute -right-8 -top-8 h-[130px] w-[130px] rounded-full bg-signal-500" aria-hidden="true"></span>
+                        <span class="pointer-events-none absolute left-3.5 top-4 h-[46px] w-[46px] rounded-[12px] border-[3px] border-white" aria-hidden="true"></span>
+                        <span class="absolute inset-x-5 bottom-5 font-display text-[40px] font-extrabold leading-none tracking-[-0.03em] {{ $tone['text'] }}">
+                            {{ $event->title }}
+                        </span>
+                    </div>
+                @endif
+            </div>
 
             <div class="min-w-0">
-                <h1 class="font-display text-3xl leading-tight tracking-tight sm:text-4xl">
-                    {{ $event->title }}
-                </h1>
-
-                <div class="mt-4 flex flex-wrap items-center gap-3">
-                    <a href="{{ url('/o/'.$event->organization->slug) }}" class="group flex min-h-11 items-center gap-2.5">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-[10px] bg-ink-900 font-display text-sm font-bold text-white">
-                            {{ $event->organization->initials() }}
-                        </span>
-                        <span class="text-sm font-medium text-ink-800 group-hover:text-cobalt-600">
-                            {{ $event->organization->name }}
-                        </span>
-                    </a>
-
-                    @if ($event->category)
-                        <span class="text-sm text-ink-500">{{ $event->category->name }}</span>
-                    @endif
-                </div>
-
-                <div class="mt-4 flex flex-wrap items-center gap-1.5">
+                {{-- Badge ringkas di atas judul --}}
+                <div class="mb-3.5 flex flex-wrap items-center gap-1.5">
                     @if ($event->is_paid)
                         <x-badge tone="ink">{{ \App\Support\Rupiah::format($event->price) }}</x-badge>
                     @else
@@ -161,6 +172,10 @@
                         <x-badge tone="outline" icon="check">Sertifikat</x-badge>
                     @endif
 
+                    @if ($event->audience === \App\Enums\Audience::Restricted)
+                        <x-badge tone="outline">Khusus</x-badge>
+                    @endif
+
                     <x-badge tone="outline">{{ $event->format->label() }}</x-badge>
 
                     @if ($remaining === 0)
@@ -170,67 +185,55 @@
                     @endif
                 </div>
 
-                {{-- Poster: klik untuk zoom --}}
-                <div class="mt-6 max-w-md">
-                    @if ($posterUrl)
-                        <x-modal name="poster" :title="'Poster '.$event->title">
-                            <x-slot:trigger>
-                                <button
-                                    type="button"
-                                    aria-haspopup="dialog"
-                                    x-bind:aria-expanded="open.toString()"
-                                    class="block w-full overflow-hidden rounded-card border-[1.5px] border-ink-900"
-                                >
-                                    <img src="{{ $posterUrl }}" alt="Poster {{ $event->title }}" class="aspect-[4/5] w-full object-cover">
-                                </button>
-                            </x-slot:trigger>
+                <h1 class="font-display text-[32px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[46px]">
+                    {{ $event->title }}
+                </h1>
 
-                            <img src="{{ $posterUrl }}" alt="Poster {{ $event->title }}" class="mx-auto max-h-[70vh] w-auto rounded-control">
-                        </x-modal>
-                    @else
-                        <div class="relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-card border-[1.5px] border-ink-900 {{ $tone['bg'] }}">
-                            <span class="pointer-events-none absolute -right-8 -top-8 {{ $tone['mark'] }}" aria-hidden="true">
-                                <x-icon name="ticket" stroke="1" :size="140" class="rotate-12" />
-                            </span>
-                            <span class="pointer-events-none absolute -bottom-10 -left-6 {{ $tone['mark'] }}" aria-hidden="true">
-                                <x-icon name="ticket" stroke="1" :size="100" class="-rotate-12" />
-                            </span>
-                            <span class="font-display text-6xl font-bold tracking-tight {{ $tone['text'] }}">
-                                {{ $event->organization->initials() }}
-                            </span>
-                        </div>
+                <div class="mt-3.5 mb-6 flex flex-wrap items-center gap-2.5">
+                    <a href="{{ url('/o/'.$event->organization->slug) }}" class="group flex min-h-11 items-center gap-2.5">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-ink-900 text-xs font-bold text-white">
+                            {{ $event->organization->initials() }}
+                        </span>
+                        <span class="text-[15px] font-semibold text-ink-900 group-hover:text-cobalt-600">
+                            {{ $event->organization->name }}
+                        </span>
+                    </a>
+
+                    @if ($event->category)
+                        <span class="text-sm text-ink-500">{{ $event->category->name }}</span>
                     @endif
                 </div>
 
                 {{-- Jadwal, lokasi, kuota, jendela pendaftaran --}}
-                <dl class="mt-8 grid gap-4 sm:grid-cols-2">
-                    <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-4">
-                        <dt class="flex items-center gap-2 text-sm text-ink-500">
-                            <x-icon name="calendar" :size="16" /> Jadwal
-                        </dt>
-                        <dd class="mt-1.5 text-sm font-medium text-ink-900">
+                <dl class="mt-2 grid gap-3">
+                    <div class="rounded-card border-[1.5px] border-ink-200 bg-surface px-4 py-3.5">
+                        <dt class="text-[13px] text-ink-500">Waktu</dt>
+                        <dd class="mt-0.5 text-base font-bold text-ink-900">
                             {{ $start?->translatedFormat('l, j F Y') ?? 'Belum ditentukan' }}
                         </dd>
                         @if ($start)
-                            <dd class="mt-1 text-sm text-ink-600">
-                                {{ $start->translatedFormat('H.i') }}@if ($end)–{{ $end->translatedFormat('H.i') }}@endif WIB
+                            <dd class="mt-0.5 text-sm text-ink-500">
+                                {{ $start->translatedFormat('H.i') }}@if ($end) sampai {{ $end->translatedFormat('H.i') }}@endif WIB
                                 @if ($durationHours !== null)
-                                    <span class="text-ink-500">({{ $durationHours }} jam)</span>
+                                    ({{ $durationHours }} jam)
                                 @endif
                             </dd>
                         @endif
                     </div>
 
-                    <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-4">
-                        <dt class="flex items-center gap-2 text-sm text-ink-500">
-                            <x-icon name="{{ $event->format === \App\Enums\EventFormat::Offline ? 'map-pin' : 'users' }}" :size="16" />
-                            {{ $event->format === \App\Enums\EventFormat::Offline ? 'Lokasi' : 'Pelaksanaan' }}
+                    <div class="rounded-card border-[1.5px] border-ink-200 bg-surface px-4 py-3.5">
+                        <dt class="text-[13px] text-ink-500">
+                            {{ $event->format === \App\Enums\EventFormat::Offline ? 'Tempat' : 'Pelaksanaan' }}
                         </dt>
-                        <dd class="mt-1.5 text-sm font-medium text-ink-900">
+                        <dd class="mt-0.5 text-base font-bold text-ink-900">
                             {{ $event->location_name ?: $event->format->label() }}
                         </dd>
                         @if ($event->location_address)
-                            <dd class="mt-1 text-sm text-ink-600">{{ $event->location_address }}</dd>
+                            <dd class="mt-0.5 text-sm text-ink-500">{{ $event->location_address }}</dd>
+                        @endif
+
+                        @if ($event->format === \App\Enums\EventFormat::Offline)
+                            <dd class="mt-0.5 text-sm text-ink-500">Tatap muka</dd>
                         @endif
 
                         @if ($event->format === \App\Enums\EventFormat::Offline && $event->location_name)
@@ -239,7 +242,7 @@
                                     href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode(trim($event->location_name.' '.$event->location_address)) }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-cobalt-600 hover:text-cobalt-700"
+                                    class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-cobalt-600 hover:text-cobalt-700"
                                 >
                                     <x-icon name="map-pin" :size="16" /> Buka di peta
                                 </a>
@@ -247,15 +250,13 @@
                         @endif
 
                         @if ($event->format !== \App\Enums\EventFormat::Offline)
-                            <dd class="mt-2 text-xs text-ink-500">Link meeting dikirim setelah pendaftaranmu terkonfirmasi.</dd>
+                            <dd class="mt-1.5 text-xs leading-relaxed text-ink-500">Link meeting dikirim setelah pendaftaranmu terkonfirmasi.</dd>
                         @endif
                     </div>
 
-                    <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-4">
-                        <dt class="flex items-center gap-2 text-sm text-ink-500">
-                            <x-icon name="users" :size="16" /> Kuota
-                        </dt>
-                        <dd class="mt-1.5 text-sm font-medium text-ink-900">{{ $quotaText }}</dd>
+                    <div class="rounded-card border-[1.5px] border-ink-200 bg-surface px-4 py-3.5">
+                        <dt class="text-[13px] text-ink-500">Kuota</dt>
+                        <dd class="mt-0.5 text-base font-bold text-ink-900">{{ $quotaText }}</dd>
                         @if ($remaining !== null && $remaining > 0)
                             <dd class="mt-2">
                                 <span class="block h-1.5 w-full overflow-hidden rounded-chip bg-ink-100">
@@ -268,11 +269,9 @@
                         @endif
                     </div>
 
-                    <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-4">
-                        <dt class="flex items-center gap-2 text-sm text-ink-500">
-                            <x-icon name="clock" :size="16" /> Pendaftaran
-                        </dt>
-                        <dd class="mt-1.5 text-sm font-medium text-ink-900">
+                    <div class="rounded-card border-[1.5px] border-ink-200 bg-surface px-4 py-3.5">
+                        <dt class="text-[13px] text-ink-500">Pendaftaran</dt>
+                        <dd class="mt-0.5 text-sm font-semibold text-ink-900">
                             @if ($opensAt && $closesAt)
                                 Dibuka {{ $opensAt->translatedFormat('j M') }}, ditutup {{ $closesAt->translatedFormat('j M H.i') }} WIB
                             @elseif ($closesAt)
@@ -286,14 +285,14 @@
                     </div>
                 </dl>
 
-                {{-- Syarat peserta --}}
-                <section class="mt-8" aria-labelledby="judul-syarat">
-                    <h2 id="judul-syarat" class="font-display text-xl font-semibold tracking-tight">Syarat peserta</h2>
-                    <p class="mt-2 text-sm leading-relaxed text-ink-700">{{ $eligibility }}</p>
+                {{-- Siapa yang boleh ikut --}}
+                <section class="mt-5 rounded-card border-[1.5px] border-ink-900 bg-surface px-4 py-3.5" aria-labelledby="judul-syarat">
+                    <h2 id="judul-syarat" class="text-[15px] font-bold text-ink-900">Siapa yang boleh ikut</h2>
+                    <p class="mt-1 text-[15px] leading-relaxed text-ink-500">{{ $eligibility }}</p>
 
                     @if ($event->wa_group_link !== null)
-                        <p class="mt-2 flex items-start gap-1.5 text-sm text-ink-500">
-                            <x-icon name="info" :size="16" class="mt-0.5" />
+                        <p class="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-ink-500">
+                            <x-icon name="info" :size="15" class="mt-0.5 shrink-0" />
                             Link grup WhatsApp muncul setelah pendaftaranmu terkonfirmasi.
                         </p>
                     @endif
@@ -301,45 +300,15 @@
 
                 {{-- Deskripsi --}}
                 @if (filled($event->description))
-                    <section class="mt-8" aria-labelledby="judul-deskripsi">
-                        <h2 id="judul-deskripsi" class="font-display text-xl font-semibold tracking-tight">Tentang acara</h2>
-                        <div class="event-prose mt-3">
+                    <section class="mt-6" aria-labelledby="judul-deskripsi">
+                        <h2 id="judul-deskripsi" class="font-display text-[22px] font-extrabold tracking-[-0.02em]">Tentang acara</h2>
+                        <div class="event-prose mt-2">
                             {!! \Illuminate\Support\Str::markdown($event->description, ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
                         </div>
                     </section>
                 @endif
 
-                {{-- Bagikan & Simpan ke Kalender (F-18) --}}
-                <section class="mt-8 rounded-card border-[1.5px] border-ink-200 bg-surface p-4 sm:p-5" aria-labelledby="judul-bagikan">
-                    <h2 id="judul-bagikan" class="text-xs font-semibold uppercase tracking-wider text-ink-500">Bagikan acara</h2>
-                    <div class="mt-3 flex flex-wrap items-center gap-2.5">
-                        <a
-                            href="{{ $waShareUrl }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex min-h-11 items-center gap-2 rounded-control border-[1.5px] border-ink-900 bg-paper px-3.5 py-2 text-xs font-medium text-ink-900 shadow-sticker transition-transform hover:-translate-y-0.5 active:translate-y-0"
-                        >
-                            <x-icon name="message-circle" :size="16" /> Bagikan ke WhatsApp
-                        </a>
-
-                        <button
-                            type="button"
-                            x-on:click="copyUrl()"
-                            class="inline-flex min-h-11 items-center gap-2 rounded-control border-[1.5px] border-ink-900 bg-paper px-3.5 py-2 text-xs font-medium text-ink-900 shadow-sticker transition-transform hover:-translate-y-0.5 active:translate-y-0"
-                        >
-                            <x-icon x-show="!copied" name="copy" :size="16" />
-                            <x-icon x-show="copied" x-cloak name="check" :size="16" class="text-mint-600" />
-                            <span x-text="copied ? 'Link disalin!' : 'Salin link'">Salin link</span>
-                        </button>
-
-                        <a
-                            href="{{ route('events.calendar', $event->slug) }}"
-                            class="inline-flex min-h-11 items-center gap-2 rounded-control border-[1.5px] border-ink-200 bg-surface px-3.5 py-2 text-xs font-medium text-ink-700 transition-colors hover:border-ink-900 hover:text-ink-900"
-                        >
-                            <x-icon name="calendar" :size="16" /> Simpan ke kalender (.ics)
-                        </a>
-                    </div>
-                </section>
+                {{-- Aksi bagikan & kalender ada di panel tiket (sticky) supaya tidak duplikat. --}}
 
                 @if ($managesEvent)
                     <div class="mt-10 flex flex-wrap gap-2 border-t border-ink-200 pt-6">
@@ -355,13 +324,30 @@
 
             {{-- Panel CTA: tiket bertakik, sticky di desktop. Di mobile digantikan bar bawah. --}}
             <aside class="hidden lg:sticky lg:top-20 lg:block lg:self-start">
-                <div class="ticket-shape shadow-ticket rounded-ticket border-[1.5px] border-ink-900 bg-surface p-5">
-                    <p class="text-sm text-ink-500">{{ $event->is_paid ? 'Biaya pendaftaran' : 'Tanpa biaya' }}</p>
-                    <p class="mt-0.5 font-display text-2xl font-semibold tracking-tight tabular">
+                <div class="ticket-shape shadow-ticket rounded-ticket border-[1.5px] border-ink-900 bg-surface p-6">
+                    <p class="text-sm text-ink-500">{{ $event->is_paid ? 'Biaya' : 'Tanpa biaya' }}</p>
+                    <p class="mt-1 font-display text-[42px] font-extrabold leading-[1.1] tracking-[-0.02em] tabular">
                         {{ $event->is_paid ? \App\Support\Rupiah::format($event->price) : 'Gratis' }}
                     </p>
 
-                    <p class="mt-1 text-sm text-ink-600">{{ $quotaText }}</p>
+                    <p class="mt-4 text-sm font-semibold text-ink-900">
+                        {{ $quotaText }}@if ($event->quota !== null) kursi @endif
+                    </p>
+
+                    @if ($event->quota !== null && $remaining !== null)
+                        <div class="mt-2 h-2 overflow-hidden rounded-full bg-ink-100">
+                            <div
+                                class="h-full rounded-full bg-cobalt-500"
+                                style="width: {{ $event->quota > 0 ? (int) round(min(100, ($event->registrations_count / $event->quota) * 100)) : 0 }}%"
+                            ></div>
+                        </div>
+                    @endif
+
+                    @if ($closesAt)
+                        <p class="mt-2.5 text-[13px] text-ink-500">
+                            Pendaftaran ditutup {{ $closesAt->translatedFormat('j M, H.i') }} WIB
+                        </p>
+                    @endif
 
                     {{-- Status Badge bila relevan --}}
                     @if ($gate->is(\App\Enums\RegistrationGateState::AlreadyRegistered) && $gate->registration)
@@ -523,39 +509,34 @@
                         </p>
                     @endif
 
-                    {{-- Bagikan & Kalender Cepat (F-18) --}}
-                    <div class="mt-4 border-t border-ink-100 pt-3">
-                        <p class="text-xs font-medium text-ink-500">Bagikan acara</p>
-                        <div class="mt-2 flex items-center gap-2">
+                    {{-- Kalender & bagikan (F-18) --}}
+                    <div class="mt-4 border-t-2 border-dashed border-ink-200 pt-4">
+                        <div class="grid gap-2.5">
+                            <a
+                                href="{{ route('events.calendar', $event->slug) }}"
+                                class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-ink-900 bg-surface text-sm font-semibold text-ink-900 transition-colors duration-150 hover:bg-ink-100"
+                            >
+                                <x-icon name="calendar" :size="16" /> Tambah ke kalender
+                            </a>
+
                             <a
                                 href="{{ $waShareUrl }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-control border-[1.5px] border-ink-200 bg-paper px-2.5 py-1.5 text-xs font-medium text-ink-800 transition-colors hover:border-ink-900 hover:text-ink-900"
-                                title="Bagikan ke WhatsApp"
+                                class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-ink-900 bg-surface text-sm font-semibold text-ink-900 transition-colors duration-150 hover:bg-ink-100"
                             >
-                                <x-icon name="message-circle" :size="15" /> WhatsApp
+                                <x-icon name="message-circle" :size="16" /> Bagikan ke WhatsApp
                             </a>
 
                             <button
                                 type="button"
                                 x-on:click="copyUrl()"
-                                class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-control border-[1.5px] border-ink-200 bg-paper px-2.5 py-1.5 text-xs font-medium text-ink-800 transition-colors hover:border-ink-900 hover:text-ink-900"
-                                title="Salin tautan acara"
+                                class="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[10px] text-sm font-semibold text-cobalt-600 transition-colors hover:text-cobalt-700"
                             >
                                 <x-icon x-show="!copied" name="copy" :size="15" />
                                 <x-icon x-show="copied" x-cloak name="check" :size="15" class="text-mint-600" />
-                                <span x-text="copied ? 'Tersalin' : 'Salin'">Salin</span>
+                                <span x-text="copied ? 'Link disalin!' : 'Salin tautan'">Salin tautan</span>
                             </button>
-
-                            <a
-                                href="{{ route('events.calendar', $event->slug) }}"
-                                class="inline-flex min-h-11 items-center justify-center rounded-control border-[1.5px] border-ink-200 bg-paper px-2.5 py-1.5 text-xs font-medium text-ink-800 transition-colors hover:border-ink-900 hover:text-ink-900"
-                                title="Unduh berkas kalender .ics"
-                            >
-                                <x-icon name="calendar" :size="15" />
-                                <span class="sr-only">Kalender (.ics)</span>
-                            </a>
                         </div>
                     </div>
 

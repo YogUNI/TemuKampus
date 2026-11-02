@@ -51,7 +51,7 @@ it('renders a published event with every documented block', function () {
         ->assertSee('Jl. Meruya Selatan No. 1')
         ->assertSee('Buka di peta')
         ->assertSee('Sisa 50 dari 50')
-        ->assertSee('Syarat peserta')
+        ->assertSee('Siapa yang boleh ikut')
         ->assertSee('Terbuka untuk umum, termasuk peserta dari luar UMB.', false)
         ->assertSee('Tentang acara')
         ->assertSee('<h2>Yang dipelajari</h2>', false)
