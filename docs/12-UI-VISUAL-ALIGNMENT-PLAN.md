@@ -380,7 +380,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
   - Sidebar daftar isi bab (*anchor links*) di sebelah kiri pada layar desktop.
 - **Verifikasi**: Anchor link melompat tepat ke judul bab yang dituju.
 
-#### [ ] Step V6.3 — Halaman Error (404 Not Found & 500 Server Error)
+#### [x] Step V6.3 — Halaman Error (404 Not Found & 500 Server Error)
 - **Target File**: `resources/views/errors/404.blade.php`, `resources/views/errors/500.blade.php`
 - **Referensi Visual**: `scratch/visual_screens/Halaman tidak ditemukan.html`
 - **Penyelarasan Visual**:
@@ -455,7 +455,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
 | **B5** | **V5.6** | Log Audit Moderasi & Ekspor CSV | `admin/logs/index.blade.php` | [ ] Menunggu |
 | **B6** | **V6.1** | Pusat Bantuan & Accordion FAQ | `pages/help.blade.php` | [x] Selesai |
 | **B6** | **V6.2** | Kebijakan Privasi & Ketentuan | `pages/privacy.blade.php` | [x] Selesai |
-| **B6** | **V6.3** | Halaman 404 Tiket Sobek & 500 Error | `errors/404.blade.php` | [ ] Menunggu |
+| **B6** | **V6.3** | Halaman 404 Tiket Sobek & 500 Error | `errors/404.blade.php` | [x] Selesai |
 | **B7** | **V7.1** | Template Email HTML & Setup Gmail | `emails/layout.blade.php` + .env | [ ] Menunggu |
 
 ---
