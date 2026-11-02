@@ -135,7 +135,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
 
 ### BATCH 2: Autentikasi & Akun Pengguna
 
-#### [ ] Step V2.1 — Halaman Masuk (Login)
+#### [x] Step V2.1 — Halaman Masuk (Login)
 - **Target File**: `resources/views/auth/login.blade.php`
 - **Referensi Visual**: `scratch/visual_screens/Login.html`
 - **Penyelarasan Visual**:
@@ -145,7 +145,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
   - Tautan "Lupa password?" dan "Belum punya akun? Daftar".
 - **Verifikasi**: Rate limiter login, flash error alert saat kredensial salah, redirect `intended`.
 
-#### [ ] Step V2.2 — Halaman Pendaftaran (Register)
+#### [x] Step V2.2 — Halaman Pendaftaran (Register)
 - **Target File**: `resources/views/auth/register.blade.php`
 - **Referensi Visual**: `scratch/visual_screens/Registrasi.html`
 - **Penyelarasan Visual**:
@@ -428,8 +428,8 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
 | **B1** | **V1.5** | Tiket Saya (Daftar Tiket) | `tickets/index.blade.php` | [ ] Menunggu |
 | **B1** | **V1.6** | Detail Tiket Fisik & Stepper Hadir | `tickets/show.blade.php` | [ ] Menunggu |
 | **B1** | **V1.7** | Halaman Profil Organisasi Publik | `organizations/show.blade.php` | [ ] Menunggu |
-| **B2** | **V2.1** | Halaman Masuk (Login) Split Screen | `auth/login.blade.php` | [ ] Menunggu |
-| **B2** | **V2.2** | Registrasi & Auto Parser NIM 11 Digit | `auth/register.blade.php` | [ ] Menunggu |
+| **B2** | **V2.1** | Halaman Masuk (Login) Split Screen | `auth/login.blade.php` | [x] Selesai |
+| **B2** | **V2.2** | Registrasi & Auto Parser NIM 11 Digit | `auth/register.blade.php` | [x] Selesai |
 | **B2** | **V2.3** | Lupa Password & Reset Password | `auth/forgot-password.blade.php` | [ ] Menunggu |
 | **B2** | **V2.4** | Verifikasi Email & Konfirmasi Sukses | `auth/verify-email.blade.php` | [ ] Menunggu |
 | **B2** | **V2.5** | Profil Saya & Status Keanggotaan | `profile/edit.blade.php` | [ ] Menunggu |

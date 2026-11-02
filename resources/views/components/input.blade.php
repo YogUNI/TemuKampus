@@ -21,7 +21,7 @@
      * radius 12 px, border Ink penuh, teks 16 px medium.
      */
     $shape = $variant === 'auth'
-        ? 'h-[52px] rounded-[12px] px-4 font-medium'
+        ? 'h-[var(--field-h,52px)] rounded-[12px] px-4 font-medium'
         : 'min-h-11 rounded-control px-3.5 py-2.5';
 
     $border = $error

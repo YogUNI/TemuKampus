@@ -344,9 +344,51 @@
 
 @layer components {
     /*
-     * Navigasi: bar memendek 72→60 px saat digulir. Aturan keadaan ini tinggal
-     * di @layer utilities supaya bisa mengalahkan utilitas `h-[72px]`.
+     * Halaman Masuk/Daftar: tinggi kolom dan jarak antar-kolom dikendalikan
+     * variabel supaya form Daftar (8 kolom) tetap muat tanpa gulir di layar
+     * laptop 100% zoom. Nilai mengecil saat tinggi viewport terbatas.
      */
+    .auth-shell {
+        --field-h: 52px;
+        --auth-gap: 16px;
+    }
+
+    @media (max-height: 860px) {
+        .auth-shell {
+            --field-h: 48px;
+            --auth-gap: 14px;
+        }
+    }
+
+    @media (max-height: 780px) {
+        .auth-shell {
+            --field-h: 44px;
+            --auth-gap: 12px;
+        }
+    }
+
+    /* Perpindahan panel saat berpindah Masuk ↔ Daftar (View Transitions). */
+    .auth-panel {
+        view-transition-name: auth-panel;
+    }
+
+    .auth-column {
+        view-transition-name: auth-column;
+    }
+
+    ::view-transition-group(auth-panel),
+    ::view-transition-group(auth-column) {
+        animation-duration: 560ms;
+        animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+    }
+
+    ::view-transition-old(auth-panel),
+    ::view-transition-new(auth-panel),
+    ::view-transition-old(auth-column),
+    ::view-transition-new(auth-column) {
+        animation-duration: 320ms;
+    }
+
     .site-header > div {
         transition: height 220ms var(--ease-snap);
     }
@@ -731,5 +773,11 @@
 
     .marquee__track {
         animation: none;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation-duration: 0.01ms !important;
     }
 }

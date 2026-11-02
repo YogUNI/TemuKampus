@@ -24,7 +24,7 @@
     <form
         method="POST"
         action="{{ url('/login') }}"
-        class="space-y-[18px]"
+        class="space-y-[var(--auth-gap,16px)]"
         x-data="{ loading: false }"
         x-on:submit="loading = true"
         x-init="$el.querySelector('[aria-invalid=true]')?.focus()"
@@ -70,7 +70,7 @@
         <x-button
             type="submit"
             weight="bold"
-            class="h-[52px] w-full rounded-[12px] text-base"
+            class="h-[var(--field-h,52px)] w-full rounded-[12px] text-base"
             x-bind:disabled="loading"
             x-bind:aria-busy="loading.toString()"
         >

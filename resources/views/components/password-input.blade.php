@@ -27,7 +27,7 @@
     $isAuth = $variant === 'auth';
 
     $shape = $isAuth
-        ? 'h-[52px] rounded-[12px] pl-4 pr-[6.5rem] font-medium'
+        ? 'h-[var(--field-h,52px)] rounded-[12px] pl-4 pr-[6.5rem] font-medium'
         : 'min-h-11 rounded-control py-2.5 pl-3.5 pr-12';
 
     $border = $error
