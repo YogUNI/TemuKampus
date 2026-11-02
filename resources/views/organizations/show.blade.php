@@ -44,12 +44,11 @@
         <header class="relative">
             <div class="relative h-[150px] overflow-hidden rounded-[24px] border-[1.5px] border-ink-900 bg-cobalt-500 sm:h-[168px]">
                 <span class="pointer-events-none absolute -right-14 -top-14 h-[190px] w-[190px] rounded-full bg-signal-500" aria-hidden="true"></span>
-                <span class="pointer-events-none absolute bottom-6 left-[42%] hidden h-16 w-16 rounded-[14px] border-[3px] border-white/40 sm:block" aria-hidden="true"></span>
-                <span class="pointer-events-none absolute inset-x-6 bottom-5 hidden border-t-2 border-dashed border-white/30 sm:block" aria-hidden="true"></span>
+                <span class="pointer-events-none absolute bottom-7 right-[220px] hidden h-14 w-14 rounded-[12px] border-[3px] border-white/30 sm:block" aria-hidden="true"></span>
             </div>
 
             <div class="px-4 sm:px-8">
-                <div class="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:gap-6">
+                <div class="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-start sm:gap-6">
                     {{-- Logo / inisial --}}
                     <div class="shrink-0">
                         @if ($logoUrl)
@@ -68,7 +67,8 @@
                         @endif
                     </div>
 
-                    <div class="min-w-0 flex-1 pb-1">
+                    {{-- pt-[76px] di ≥640 px: judul mulai 12 px di bawah bibir banner, tidak menimpanya. --}}
+                    <div class="min-w-0 flex-1 sm:pt-[76px]">
                         <h1 class="font-display text-[30px] font-extrabold leading-[1.03] tracking-[-0.03em] sm:text-[38px]">
                             {{ $organization->name }}
                         </h1>
@@ -98,7 +98,7 @@
                     </div>
 
                     @can('update', $organization)
-                        <div class="shrink-0 sm:pb-1">
+                        <div class="shrink-0 sm:pt-[76px]">
                             <x-button href="{{ route('organizer.organization.edit', $organization) }}" variant="secondary" weight="bold" class="h-11 rounded-[12px]">
                                 <x-icon name="pencil" :size="15" />
                                 Ubah Profil
