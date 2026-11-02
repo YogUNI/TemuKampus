@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Enums\OrganizationType;
 use App\Http\Controllers\Controller;
+use App\Models\Faculty;
 use App\Models\Organization;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -13,19 +15,83 @@ class OrganizationController extends Controller
     /**
      * Daftar organisasi kampus untuk menu "Organisasi" di navigasi utama.
      */
+    /**
+     * Kelompok jenis organisasi untuk chip filter direktori (docs/12 V1.7
+     * perluasan): BEM dan DPM digabung, sisanya satu chip per jenis.
+     *
+     * @return array<string, array{label: string, types: array<int, OrganizationType>}>
+     */
+    private function organizationGroups(): array
+    {
+        return [
+            'bem-dpm' => [
+                'label' => 'BEM dan DPM',
+                'types' => [OrganizationType::BemUniversitas, OrganizationType::BemFakultas, OrganizationType::Dpm],
+            ],
+            'hima' => [
+                'label' => 'Himpunan',
+                'types' => [OrganizationType::Hima],
+            ],
+            'ukm' => [
+                'label' => 'UKM',
+                'types' => [OrganizationType::Ukm],
+            ],
+            'ukk' => [
+                'label' => 'UKK',
+                'types' => [OrganizationType::Ukk],
+            ],
+        ];
+    }
+
+    /**
+     * Direktori organisasi publik dengan filter sisi server (tipe, cari, fakultas)
+     * supaya bisa dibagikan lewat URL dan tetap bekerja tanpa JavaScript.
+     */
     public function index(Request $request): View
     {
+        $groups = $this->organizationGroups();
+
+        $activeGroup = (string) $request->query('tipe', '');
+
+        if ($activeGroup !== '' && ! isset($groups[$activeGroup])) {
+            $activeGroup = '';
+        }
+
+        $query = trim((string) $request->query('q', ''));
+        $facultyId = (int) $request->query('fakultas', 0);
+
         $organizations = Organization::query()
             ->active()
+            ->when($activeGroup !== '', fn ($q) => $q->whereIn(
+                'type',
+                array_map(fn (OrganizationType $type): string => $type->value, $groups[$activeGroup]['types'])
+            ))
+            ->when($query !== '', fn ($q) => $q->where('name', 'like', '%'.$query.'%'))
+            ->when($facultyId > 0, fn ($q) => $q->where('faculty_id', $facultyId))
             ->with('faculty')
             ->withCount([
-                'events as upcoming_events_count' => fn ($query) => $query->visible()->activeOrUpcoming(),
+                'events as upcoming_events_count' => fn ($q) => $q->visible()->activeOrUpcoming(),
             ])
             ->orderBy('name')
             ->get();
 
+        $counts = ['semua' => Organization::query()->active()->count()];
+
+        foreach ($groups as $key => $group) {
+            $counts[$key] = Organization::query()
+                ->active()
+                ->whereIn('type', array_map(fn (OrganizationType $type): string => $type->value, $group['types']))
+                ->count();
+        }
+
         return view('organizations.index', [
             'organizations' => $organizations,
+            'groups' => $groups,
+            'activeGroup' => $activeGroup,
+            'query' => $query,
+            'faculties' => Faculty::query()->orderBy('name')->get(),
+            'facultyId' => $facultyId,
+            'counts' => $counts,
         ]);
     }
 

@@ -13,6 +13,12 @@
 */
 
 return [
+    /*
+     * Toolbar cukup untuk halaman yang sedang dikembangkan (panel, profil, auth).
+     * Halaman publik dibaca semua orang setiap saat — di sana Debugbar hanya
+     * menambah biaya koleksi dan memperlambat TTFB beranda ±1,5 detik di dev,
+     * tanpa ada manfaat debugging. Perbaiki daftar ini bila menggarap halaman ini.
+     */
     'except' => [
         'telescope*',
         'horizon*',
@@ -23,5 +29,21 @@ return [
         'forgot-password',
         'reset-password',
         'email/*',
+
+        // Halaman publik: beranda, katalog, detail acara, organisasi, tiket, info.
+        '/',
+        'acara',
+        'acara/*',
+        'e/*',
+        'organisasi',
+        'organisasi/*',
+        'o/*',
+        'tiket',
+        'tiket/*',
+        'bantuan',
+        'privasi',
+        'syarat',
+        'tentang',
+        'panduan-penyelenggara',
     ],
 ];
