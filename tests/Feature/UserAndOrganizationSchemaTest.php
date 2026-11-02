@@ -12,7 +12,8 @@ it('adds every documented column to users', function () {
     $columns = columnsOf('users');
 
     expect(array_keys($columns))->toBe([
-        'id', 'name', 'email', 'email_verified_at', 'password', 'role', 'account_type', 'nim',
+        'id', 'name', 'email', 'email_verified_at', 'verification_code_hash',
+        'verification_code_expires_at', 'verification_attempts', 'password', 'role', 'account_type', 'nim',
         'study_program_id', 'cohort_year', 'phone', 'institution_name', 'terms_accepted_at',
         'status', 'suspended_at', 'suspended_reason', 'remember_token', 'created_at', 'updated_at',
     ]);
@@ -20,6 +21,11 @@ it('adds every documented column to users', function () {
     // Panjang kolom bawaan skeleton disamakan dengan kamus data.
     expect($columns['name']['type'])->toBe('varchar(120)')
         ->and($columns['email']['type'])->toBe('varchar(191)')
+        ->and($columns['verification_code_hash']['type'])->toBe('varchar(64)')
+        ->and($columns['verification_code_hash']['nullable'])->toBeTrue()
+        ->and($columns['verification_code_expires_at']['nullable'])->toBeTrue()
+        ->and($columns['verification_attempts']['type'])->toBe('smallint unsigned')
+        ->and((string) $columns['verification_attempts']['default'])->toBe('0')
         ->and($columns['role']['type'])->toBe('varchar(20)')
         ->and((string) $columns['role']['default'])->toBe('user')
         ->and($columns['account_type']['type'])->toBe('varchar(20)')
