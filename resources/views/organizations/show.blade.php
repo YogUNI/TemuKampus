@@ -49,8 +49,13 @@
 
             <div class="px-4 sm:px-8">
                 <div class="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-start sm:gap-6">
-                    {{-- Logo / inisial --}}
-                    <div class="shrink-0">
+                    {{--
+                        Logo / inisial.
+                        Wajib `relative z-10`: banner di atasnya memakai position: relative,
+                        jadi tanpa z-index pelat ini tertimbun banner biru walau datang
+                        belakangan di DOM.
+                    --}}
+                    <div class="relative z-10 shrink-0" data-org-plate>
                         @if ($logoUrl)
                             <img
                                 src="{{ $logoUrl }}"
