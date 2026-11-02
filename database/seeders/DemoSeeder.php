@@ -467,6 +467,9 @@ class DemoSeeder extends Seeder
                 'online_url' => isset($spec['format']) && $spec['format'] !== EventFormat::Offline
                     ? 'https://zoom.us/j/'.fake()->numerify('##########')
                     : null,
+                // Grup WhatsApp peserta: hanya ditampilkan untuk pendaftar berstatus
+                // confirmed (BR-13), jadi aman diisi untuk semua acara demo.
+                'wa_group_link' => 'https://chat.whatsapp.com/'.Str::random(22),
                 'start_at' => $startAt,
                 'end_at' => $startAt->addHours(3),
                 'registration_open_at' => isset($spec['registration_open_at'])

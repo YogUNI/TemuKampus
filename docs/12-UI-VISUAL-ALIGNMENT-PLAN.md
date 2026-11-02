@@ -111,7 +111,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
   - Ringkasan tanggal acara, jam, lokasi, dan tombol cepat "Buka Tiket".
 - **Verifikasi**: Data tiket terisolasi per pengguna login.
 
-#### [ ] Step V1.6 — Detail Tiket Peserta (Ticket Show)
+#### [x] Step V1.6 — Detail Tiket Peserta (Ticket Show)
 - **Target File**: `resources/views/tickets/show.blade.php`
 - **Referensi Visual**: `scratch/visual_screens/Detail tiket.html`
 - **Penyelarasan Visual**:
@@ -426,7 +426,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
 | **B1** | **V1.3** | Detail Acara & Panel Sticky Tiket | `events/show.blade.php` | [x] Selesai |
 | **B1** | **V1.4** | Formulir Pendaftaran & Upload Bukti | `events/register.blade.php` | [x] Selesai |
 | **B1** | **V1.5** | Tiket Saya (Daftar Tiket) | `tickets/index.blade.php` | [x] Selesai |
-| **B1** | **V1.6** | Detail Tiket Fisik & Stepper Hadir | `tickets/show.blade.php` | [ ] Menunggu |
+| **B1** | **V1.6** | Detail Tiket Fisik & Stepper Hadir | `tickets/show.blade.php` | [x] Selesai |
 | **B1** | **V1.7** | Halaman Profil Organisasi Publik | `organizations/show.blade.php` | [ ] Menunggu |
 | **B2** | **V2.1** | Halaman Masuk (Login) Split Screen | `auth/login.blade.php` | [x] Selesai |
 | **B2** | **V2.2** | Registrasi & Auto Parser NIM 11 Digit | `auth/register.blade.php` | [x] Selesai |

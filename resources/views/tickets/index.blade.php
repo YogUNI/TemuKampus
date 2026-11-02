@@ -122,19 +122,19 @@
                         <dl class="mt-auto grid gap-1.5 pb-4 text-sm">
                             <div class="flex items-center gap-2">
                                 <x-icon name="calendar" :size="16" class="shrink-0 text-ink-400" />
-                                <dt class="sr-only">{{ __('ticket.event_info.date') }}</dt>
+                                <dt class="sr-only">{{ __('ticket.detail.date') }}</dt>
                                 <dd class="truncate text-ink-700">{{ $event?->start_at?->translatedFormat('l, j F Y') }}</dd>
                             </div>
                             <div class="flex items-center gap-2">
                                 <x-icon name="clock" :size="16" class="shrink-0 text-ink-400" />
-                                <dt class="sr-only">{{ __('ticket.event_info.time') }}</dt>
+                                <dt class="sr-only">{{ __('ticket.detail.time') }}</dt>
                                 <dd class="truncate text-ink-700">
                                     {{ $event?->start_at?->translatedFormat('H.i') }}–{{ $event?->end_at?->translatedFormat('H.i') }} WIB
                                 </dd>
                             </div>
                             <div class="flex items-center gap-2">
                                 <x-icon name="map-pin" :size="16" class="shrink-0 text-ink-400" />
-                                <dt class="sr-only">{{ __('ticket.event_info.location') }}</dt>
+                                <dt class="sr-only">{{ __('ticket.detail.location') }}</dt>
                                 <dd class="truncate text-ink-700">{{ $event?->location_name ?: $event?->format?->label() }}</dd>
                             </div>
                         </dl>
@@ -146,7 +146,7 @@
                     {{-- Blok bawah: kode tiket (elemen terbesar) + satu aksi. --}}
                     <div class="flex items-center justify-between gap-3 px-[22px] py-4">
                         <div class="min-w-0">
-                            <p class="text-[11px] font-medium text-ink-500">{{ __('ticket.ticket_code') }}</p>
+                            <p class="text-[11px] font-medium text-ink-500">{{ __('ticket.detail.ticket_code') }}</p>
                             <p class="mt-0.5 font-display text-[20px] font-extrabold leading-none tracking-[0.03em] text-ink-900">
                                 {{ $registration->ticket_code }}
                             </p>
