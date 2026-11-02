@@ -48,7 +48,12 @@
             </div>
 
             <div class="px-4 sm:px-8">
-                <div class="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-start sm:gap-6">
+                {{--
+                    Pelat logo sengaja TIDAK menumpuk banner: kalau menumpuk, judul di
+                    sebelahnya ikut naik ke area biru. Sekarang logo dan teks sama-sama
+                    di bawah banner dan disejajarkan secara vertikal.
+                --}}
+                <div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
                     {{--
                         Logo / inisial.
                         Wajib `relative z-10`: banner di atasnya memakai position: relative,
@@ -72,8 +77,7 @@
                         @endif
                     </div>
 
-                    {{-- pt-[76px] di ≥640 px: judul mulai 12 px di bawah bibir banner, tidak menimpanya. --}}
-                    <div class="min-w-0 flex-1 sm:pt-[76px]">
+                    <div class="min-w-0 flex-1">
                         <h1 class="font-display text-[30px] font-extrabold leading-[1.03] tracking-[-0.03em] sm:text-[38px]">
                             {{ $organization->name }}
                         </h1>
@@ -103,7 +107,7 @@
                     </div>
 
                     @can('update', $organization)
-                        <div class="shrink-0 sm:pt-[76px]">
+                        <div class="shrink-0">
                             <x-button href="{{ route('organizer.organization.edit', $organization) }}" variant="secondary" weight="bold" class="h-11 rounded-[12px]">
                                 <x-icon name="pencil" :size="15" />
                                 Ubah Profil
