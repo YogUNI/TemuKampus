@@ -89,6 +89,7 @@ return [
         'meeting_btn' => 'Masuk sesi online',
         'calendar' => 'Tambah ke Kalender',
         'proof_title' => 'Bukti Pembayaran',
+        'proof_transfer' => 'Bukti Transfer',
         'proof_uploaded' => 'Diunggah pada :time',
         'amount_transferred' => 'Total Pembayaran',
         'unique_code' => 'Termasuk kode unik :code',

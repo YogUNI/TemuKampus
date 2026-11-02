@@ -19,7 +19,7 @@
         // kartu (.ticket-shape) selalu duduk tepat di garisnya.
         $tearY = 268;
 
-        // Tahapan: 0 Terkirim · 1 Diverifikasi · 2 Terkonfirmasi · 3 Hadir.
+        // Tahapan: 0 Terkirim, 1 Diverifikasi, 2 Terkonfirmasi, 3 Hadir.
         // "Hadir" memakai kolom checked_in_at yang diisi panitia saat check-in.
         $currentStep = match (true) {
             $isConfirmed && filled($registration->checked_in_at) => 3,
@@ -246,12 +246,14 @@
                         @endphp
 
                         @if ($event->wa_group_link)
+                            <p class="text-[13px] font-semibold text-ink-500">{{ __('ticket.detail.wa_group') }}</p>
+
                             <x-button
                                 href="{{ $event->wa_group_link }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 weight="bold"
-                                class="h-12 w-full rounded-[12px]"
+                                class="mt-2 h-12 w-full rounded-[12px]"
                             >
                                 <x-icon name="message-circle" :size="16" />
                                 {{ __('ticket.detail.wa_btn') }}
@@ -408,7 +410,7 @@
                 {{-- Bukti bayar: gambar aslinya, nominal, dan status verifikasi. --}}
                 @if ($event->is_paid && $hasProof)
                     <div class="rounded-[16px] border-[1.5px] border-ink-200 bg-surface p-5">
-                        <p class="font-display text-[15px] font-bold text-ink-900">{{ __('ticket.detail.proof_title') }}</p>
+                        <p class="font-display text-[15px] font-bold text-ink-900">{{ __('ticket.detail.proof_transfer') }}</p>
 
                         <a
                             href="{{ $proofUrl }}"
