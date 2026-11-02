@@ -81,6 +81,10 @@
 
     {!! $upcomingHtml !!}
 
+    {!! $categoriesHtml !!}
+
+    {!! $latestHtml !!}
+
     <div class="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8" aria-hidden="true">
         <div class="perforation"></div>
     </div>
@@ -109,4 +113,8 @@
     @endif
 
     {!! $skpHtml !!}
+
+    @include('home.sections.how')
+
+    @include('home.sections.organizer-cta')
 @endsection

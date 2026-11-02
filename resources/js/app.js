@@ -746,12 +746,30 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
     const header = document.querySelector('[data-site-header]');
     if (!header) return;
 
+    const progress = document.querySelector('[data-scroll-progress]');
+    let frame = 0;
+
     const sync = () => {
+        frame = 0;
+
         header.dataset.scrolled = window.scrollY > 8 ? 'true' : 'false';
+
+        if (progress === null) return;
+
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+
+        progress.style.setProperty('--scroll-progress', ratio.toFixed(4));
+    };
+
+    const queue = () => {
+        if (frame !== 0) return;
+        frame = window.requestAnimationFrame(sync);
     };
 
     sync();
-    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue, { passive: true });
 })();
 
 /* Kursor kustom: titik instan + cincin yang menyusul (lerp 0,18). */
@@ -814,33 +832,50 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
     window.addEventListener('pointerup', () => state('on'), { passive: true });
 })();
 
-/* Reveal saat section masuk viewport, dengan jeda bertingkat per kartu. */
+/*
+ * Reveal saat section masuk viewport, dengan jeda bertingkat per kartu.
+ * Kalau splash tampil, reveal ditahan sampai layar terbelah supaya hero tidak
+ * selesai beranimasi di balik splash (penyebab halaman terasa "kosong" begitu
+ * splash hilang).
+ */
 (() => {
     const items = Array.from(document.querySelectorAll('[data-reveal]'));
     if (items.length === 0) return;
 
     const show = (element) => element.classList.add('is-in');
 
-    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
-        items.forEach(show);
-        return;
+    const start = () => {
+        if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+            items.forEach(show);
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+
+                    const element = entry.target;
+                    element.style.transitionDelay = `${Number(element.dataset.reveal ?? 0)}ms`;
+                    show(element);
+                    observer.unobserve(element);
+                });
+            },
+            { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+
+        items.forEach((element) => observer.observe(element));
+    };
+
+    const splashPending = document.querySelector('[data-splash]') !== null;
+
+    if (splashPending) {
+        window.__tkStartReveal = start;
+        /* Jaring aman: kalau animasi splash gagal, konten tetap muncul. */
+        window.setTimeout(start, 3200);
+    } else {
+        start();
     }
-
-    const observer = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-
-                const element = entry.target;
-                element.style.transitionDelay = `${Number(element.dataset.reveal ?? 0)}ms`;
-                show(element);
-                observer.unobserve(element);
-            });
-        },
-        { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
-    );
-
-    items.forEach((element) => observer.observe(element));
 })();
 
 /* Splash: hapus dari DOM setelah panel bawah selesai terangkat. */
@@ -854,13 +889,24 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
         /* mode privat: splash cukup tampil sekali per muat halaman */
     }
 
-    const dismiss = () => splash.remove();
+    const dismiss = () => {
+        if (!splash.isConnected) return;
+
+        splash.remove();
+        document.documentElement.classList.add('splash-done');
+
+        /* Mulai reveal hero tepat saat layar sudah terbuka. */
+        if (typeof window.__tkStartReveal === 'function') {
+            window.__tkStartReveal();
+            window.__tkStartReveal = null;
+        }
+    };
 
     splash.addEventListener('animationend', (event) => {
         if (event.animationName === 'splash-lift-bottom') dismiss();
     });
 
-    window.setTimeout(dismiss, 2200);
+    window.setTimeout(dismiss, 2600);
 })();
 
 /* Parallax poster hero: tiap kartu bergeser beda kecepatan saat digulir. */

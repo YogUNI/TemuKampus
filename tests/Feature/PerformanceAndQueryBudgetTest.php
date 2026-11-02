@@ -41,12 +41,13 @@ describe('Step 7.9 Performa & Audit Batasan Query (DB-Rules G, Plan 7.9, F-15, F
             }
         });
 
-        // 1. Cold cache request: mengisi section hero, upcoming, skp, chips,
-        //    dan tiga hitungan agregat strip angka (acara, organisasi, pendaftaran).
+        // 1. Cold cache request: mengisi section hero, upcoming, kategori, terbaru,
+        //    skp, chips, daftar organisasi, dan tiga hitungan agregat strip angka
+        //    (acara, organisasi, pendaftaran).
         $response = $this->get('/');
         $response->assertOk();
 
-        expect($queryCount)->toBeLessThanOrEqual(14);
+        expect($queryCount)->toBeLessThanOrEqual(18);
 
         // 2. Warm cache request (guest): harus 0 query database karena dilayani penuh dari cache 60s
         $queryCount = 0;

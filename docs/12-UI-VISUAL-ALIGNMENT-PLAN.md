@@ -60,6 +60,10 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
 ### BATCH 1: Halaman Publik & Mahasiswa (Eksplorasi & Pendaftaran)
 
 #### [x] Step V1.1 — Beranda (Home)
+- **Revisi (lanjutan V1.1)**: splash "tiket tercetak" 2,32 s dengan 8 adegan berurutan (kartu masuk, logo, wordmark, perforasi, label, kode tiket, stempel, layar terbelah) + reveal hero ditahan sampai splash selesai.
+- **Revisi (lanjutan V1.1)**: navbar berubah menjadi kapsul mengambang saat digulir (radius penuh, border Ink, blur latar, bayangan stiker 4 px, wordmark menyusut) dengan garis progres gulir di bibir kapsul.
+- **Revisi (lanjutan V1.1)**: kepadatan beranda ditambah empat section nyata — "Telusuri per kategori" (6 tile), "Baru ditambahkan" (3 kartu), "Daftar acara, tiga langkah", dan ajakan penyelenggara bertakik.
+
 - **Target File**: `resources/views/home.blade.php`, `resources/views/home/sections/hero.blade.php`, `resources/views/home/sections/upcoming.blade.php`, `resources/views/home/sections/skp.blade.php`
 - **Referensi Visual**: `scratch/visual_screens/Beranda desktop.html` & `Beranda.html`
 - **Penyelarasan Visual**:

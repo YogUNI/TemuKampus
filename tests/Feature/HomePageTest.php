@@ -59,12 +59,24 @@ function skpSection(string $html): string
 function upcomingSection(string $html): string
 {
     $start = strpos($html, 'judul-segera');
-    $end = strpos($html, 'judul-cocok');
-    if ($end === false) {
-        $end = strpos($html, 'judul-skp');
+
+    if ($start === false) {
+        return '';
     }
 
-    if ($start === false || $end === false) {
+    // Batas akhir = penanda section berikutnya yang paling dekat setelah "Segera
+    // berlangsung" (kategori, terbaru, cocok untuk kamu, atau ber-SKP).
+    $end = false;
+
+    foreach (['judul-kategori', 'judul-terbaru', 'judul-cocok', 'judul-skp'] as $marker) {
+        $position = strpos($html, $marker, $start);
+
+        if ($position !== false && ($end === false || $position < $end)) {
+            $end = $position;
+        }
+    }
+
+    if ($end === false) {
         return '';
     }
 
@@ -280,8 +292,9 @@ it('keeps the query count bounded on a cold cache', function () {
 
     $this->get('/')->assertOk();
 
-    // 8 query section + 3 hitungan agregat untuk strip angka di hero.
-    expect($selects)->toBeLessThanOrEqual(11);
+    // 10 query section (hero, upcoming, skp, kategori, terbaru, chips, organisasi)
+    // + 3 hitungan agregat untuk strip angka di hero.
+    expect($selects)->toBeLessThanOrEqual(14);
 });
 
 it('serves the public sections from cache for sixty seconds', function () {

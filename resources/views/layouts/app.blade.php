@@ -51,15 +51,28 @@
 <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-ink-900 focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-white">Lewati ke konten</a>
 
 @if (request()->is('/'))
-    {{-- Splash: dua panel tiket terbelah, murni CSS, sekali per sesi. --}}
+    {{-- Splash "tiket tercetak": kartu tiket putih tercetak di atas kobalt, lalu
+         layar terbelah. Murni CSS, sekali per sesi (lihat scripts di app.js). --}}
     <div class="splash" data-splash aria-hidden="true">
         <span class="splash__panel splash__panel--top"></span>
         <span class="splash__panel splash__panel--bottom"></span>
-        <span class="splash__seam"></span>
-        <span class="splash__content">
-            <x-brand-mark :size="44" rotate="rotate-0" class="splash__mark" />
-            <span class="splash__wordmark">Temu<span>Kampus</span></span>
-            <span class="splash__bar"><span></span></span>
+
+        <span class="splash__stage">
+            <span class="splash__card">
+                <span class="splash__head">
+                    <x-brand-mark :size="34" rotate="rotate-0" class="splash__mark" />
+                    <span class="splash__wordmark">Temu<span>Kampus</span></span>
+                </span>
+
+                <span class="splash__perf"></span>
+
+                <span class="splash__stub">
+                    <span class="splash__label">Kode tiket</span>
+                    <span class="splash__code">TK-7F3KQ9</span>
+                </span>
+
+                <span class="splash__stamp">Siap</span>
+            </span>
         </span>
     </div>
 @endif
@@ -70,7 +83,7 @@
         <div class="flex min-w-0 items-center gap-6 lg:gap-10">
             <a href="{{ url('/') }}" class="flex items-center gap-2" aria-label="TemuKampus — ke beranda">
                 <x-brand-mark :size="32" class="brand-mark" />
-                <span class="font-display text-xl font-extrabold tracking-[-0.03em]">Temu<span class="font-medium">Kampus</span></span>
+                <span class="brand-word font-display text-xl font-extrabold tracking-[-0.03em]">Temu<span class="font-medium">Kampus</span></span>
             </a>
 
             <nav class="hidden items-center gap-7 md:flex" aria-label="Navigasi utama">
@@ -139,6 +152,9 @@
                 </div>
             @endguest
         </div>
+
+        {{-- Garis progres gulir: hanya tampil saat kapsul aktif. --}}
+        <span class="site-header__progress" aria-hidden="true"><span data-scroll-progress></span></span>
     </div>
 </header>
 

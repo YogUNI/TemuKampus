@@ -52,6 +52,18 @@ class HomeController
             fn (): string => view('home.sections.skp', ['events' => $this->skpEvents()])->render(),
         );
 
+        $categoriesHtml = Cache::remember(
+            'home.categories.v1',
+            self::CACHE_TTL_SECONDS,
+            fn (): string => view('home.sections.categories', ['categories' => $this->categories()])->render(),
+        );
+
+        $latestHtml = Cache::remember(
+            'home.latest.v1',
+            self::CACHE_TTL_SECONDS,
+            fn (): string => view('home.sections.latest', ['events' => $this->latestEvents()])->render(),
+        );
+
         $chips = Cache::remember(
             'home.chips.v3',
             self::CACHE_TTL_SECONDS,
@@ -77,6 +89,8 @@ class HomeController
             'chips' => $chips,
             'stats' => $stats,
             'organizationNames' => $organizationNames,
+            'categoriesHtml' => $categoriesHtml,
+            'latestHtml' => $latestHtml,
             'forYou' => $this->forYou($request),
         ]);
     }
@@ -181,6 +195,44 @@ class HomeController
         }
 
         return $chips;
+    }
+
+    /**
+     * Kategori untuk strip "Telusuri per kategori" (F-15): hanya kategori yang
+     * punya acara aktif/akan datang, urut jumlah acara terbanyak.
+     *
+     * @return Collection<int, Category>
+     */
+    private function categories(): Collection
+    {
+        return Category::query()
+            ->withCount(['events' => function ($query): void {
+                /** @var Builder<Event> $query */
+                $query->visible()->activeOrUpcoming();
+            }])
+            ->whereHas('events', function ($query): void {
+                /** @var Builder<Event> $query */
+                $query->visible()->activeOrUpcoming();
+            })
+            ->orderByDesc('events_count')
+            ->orderBy('sort_order')
+            ->take(6)
+            ->get();
+    }
+
+    /**
+     * "Baru ditambahkan": tiga acara yang paling baru dipublikasikan (F-15).
+     *
+     * @return Collection<int, Event>
+     */
+    private function latestEvents(): Collection
+    {
+        return $this->baseQuery()
+            ->activeOrUpcoming()
+            ->availableFirst()
+            ->orderByDesc('created_at')
+            ->take(3)
+            ->get();
     }
 
     /**
