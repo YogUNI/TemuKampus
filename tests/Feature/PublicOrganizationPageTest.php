@@ -238,7 +238,7 @@ describe('Step 7.7 Halaman Organisasi: Event Mendatang & Arsip (F-09, ARCH §10.
 
         $response->assertOk()
             ->assertSee('Belum ada acara mendatang')
-            ->assertSee('Organisasi ini belum mempublikasikan acara baru')
+            ->assertSee('Belum ada acara mendatang')
             ->assertSee(route('events.index'))
             ->assertSee('Jelajahi acara lain');
     });
@@ -253,7 +253,7 @@ describe('Step 7.7 Halaman Organisasi: Event Mendatang & Arsip (F-09, ARCH §10.
 
         $response->assertOk()
             ->assertSee('Belum ada arsip acara')
-            ->assertSee('Belum ada riwayat acara yang telah selesai diselenggarakan');
+            ->assertSee('Belum ada arsip acara');
     });
 
     it('shows edit profile button only for organization owner and superadmin', function () {

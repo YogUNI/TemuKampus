@@ -71,10 +71,15 @@ describe('Sub-step 5.4 Organisasi: Halaman Publik & Form Ubah Profil (F-09, BR-2
             'hidden_at' => null,
         ]);
 
-        $response = $this->get('/o/bem-fasilkom');
-
-        $response->assertOk()
+        // Tab disajikan dari server: acara mendatang di tab bawaan, arsip di ?tab=arsip.
+        $this->get('/o/bem-fasilkom')
+            ->assertOk()
             ->assertSee('Webinar AI Masa Depan')
+            ->assertDontSee('Workshop Git & GitHub')
+            ->assertDontSee('Rapat Kerja Internal');
+
+        $this->get('/o/bem-fasilkom?tab=arsip')
+            ->assertOk()
             ->assertSee('Workshop Git & GitHub')
             ->assertDontSee('Rapat Kerja Internal');
     });
