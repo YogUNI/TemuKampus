@@ -6,7 +6,7 @@ use App\Models\Organization;
 use App\Models\Registration;
 
 /*
- * Interaksi global (docs/04-DESIGN.md §8): splash sekali per sesi, navbar yang
+ * Interaksi global (docs/04-DESIGN.md §8): splash setiap beranda dibuka, navbar yang
  * memendek saat digulir, kursor kustom, dan reveal saat digulir. Perilaku
  * animasinya diuji di browser; di sini yang dijaga adalah markup dan
  * kondisinya supaya tidak bocor ke halaman lain.
@@ -27,13 +27,15 @@ it('renders the splash screen only on the homepage', function () {
         ->assertDontSee('data-splash', false);
 });
 
-it('bootstraps the has-js flag and the splash session flag before paint', function () {
+it('bootstraps the has-js flag before paint without gating the splash by session', function () {
     $this->withoutVite();
 
     $this->get('/')
         ->assertOk()
         ->assertSee("document.documentElement.classList.add('has-js')", false)
-        ->assertSee("sessionStorage.getItem('tk_splash')", false);
+        // Splash tampil setiap beranda dibuka, jadi tidak boleh ada penanda sesi
+        // yang menyembunyikannya saat pengunjung kembali dari halaman lain.
+        ->assertDontSee("sessionStorage.getItem('tk_splash')", false);
 });
 
 it('marks the header as a scroll-aware element on every page', function () {

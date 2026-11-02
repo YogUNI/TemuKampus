@@ -29,21 +29,13 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 
-    @if (request()->is('/'))
-        {{--
-            Splash hanya tampil sekali per sesi. Keputusan diambil sebelum paint
-            supaya tidak ada kedipan konten (tanpa menunggu Alpine/JS bundle).
-        --}}
-    @endif
     <script>
+        /*
+         * Penanda pra-paint: elemen [data-reveal] hanya disembunyikan kalau JS
+         * benar-benar jalan. Splash sendiri selalu tampil setiap beranda dibuka
+         * (bukan sekali per sesi), jadi tidak ada keputusan sesi di sini.
+         */
         document.documentElement.classList.add('has-js');
-        try {
-            if (window.sessionStorage.getItem('tk_splash') === '1') {
-                document.documentElement.classList.add('splash-done');
-            }
-        } catch (error) {
-            /* sessionStorage diblokir: splash tampil, tidak fatal */
-        }
     </script>
 </head>
 <body class="flex min-h-dvh flex-col bg-paper font-sans text-ink-900 antialiased {{ $user ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0' : '' }}">

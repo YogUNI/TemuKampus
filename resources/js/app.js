@@ -911,16 +911,13 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
     }
 })();
 
-/* Splash: hapus dari DOM setelah panel bawah selesai terangkat. */
+/*
+ * Splash: tampil setiap beranda dibuka — termasuk saat kembali dari halaman
+ * lain — lalu dihapus dari DOM setelah panel bawah selesai terangkat.
+ */
 (() => {
     const splash = document.querySelector('[data-splash]');
     if (!splash) return;
-
-    try {
-        window.sessionStorage.setItem('tk_splash', '1');
-    } catch {
-        /* mode privat: splash cukup tampil sekali per muat halaman */
-    }
 
     const dismiss = () => {
         if (!splash.isConnected) return;
@@ -934,6 +931,13 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
             window.__tkStartReveal = null;
         }
     };
+
+    /* Preferensi gerak dikurangi: jangan tahan halaman, langsung tampilkan. */
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        dismiss();
+
+        return;
+    }
 
     splash.addEventListener('animationend', (event) => {
         if (event.animationName === 'splash-lift-bottom') dismiss();
