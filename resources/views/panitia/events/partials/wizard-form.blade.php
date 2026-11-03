@@ -243,9 +243,19 @@
             </div>
         </form>
 
-        {{-- Pratinjau kartu (desktop) --}}
+        {{-- Panel kanan: berubah mengikuti langkah (poster → kartu event) --}}
         <aside class="hidden xl:sticky xl:top-6 xl:block">
-            @include('panitia.events.partials.preview')
+            <div x-show="step === 0" class="space-y-4">
+                @include('panitia.events.partials.poster-preview')
+            </div>
+
+            <div x-show="step === 1" x-cloak>
+                @include('panitia.events.partials.schedule-summary')
+            </div>
+
+            <div x-show="step > 1" x-cloak>
+                @include('panitia.events.partials.preview')
+            </div>
         </aside>
     </div>
 

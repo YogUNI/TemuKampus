@@ -1,5 +1,5 @@
-<section x-show="step === 3" x-cloak class="rounded-card border-[1.5px] border-ink-200 bg-surface p-5 sm:p-6">
-    <h2 class="font-display text-lg font-semibold tracking-tight">{{ __('event.wizard.payment.heading') }}</h2>
+<section x-show="step === 3" x-cloak class="rounded-[18px] border-[1.5px] border-ink-200 bg-surface p-5 sm:p-6">
+    <h2 class="font-display text-[19px] font-extrabold tracking-[-0.02em] text-ink-900">{{ __('event.wizard.payment.heading') }}</h2>
     <p class="mt-1 text-sm leading-relaxed text-ink-600">{{ __('event.wizard.payment.lead') }}</p>
 
     <div role="alert" x-show="stepHasError(3)" x-cloak class="mt-4 rounded-control border-[1.5px] border-danger-500 bg-danger-100 p-3 text-sm text-danger-700">
