@@ -14,7 +14,7 @@ it('adds every documented column to users', function () {
     expect(array_keys($columns))->toBe([
         'id', 'name', 'email', 'email_verified_at', 'verification_code_hash',
         'verification_code_expires_at', 'verification_attempts', 'password', 'role', 'account_type', 'nim',
-        'study_program_id', 'cohort_year', 'phone', 'institution_name', 'terms_accepted_at',
+        'study_program_id', 'cohort_year', 'phone', 'avatar_path', 'institution_name', 'terms_accepted_at',
         'status', 'suspended_at', 'suspended_reason', 'remember_token', 'created_at', 'updated_at',
     ]);
 
@@ -26,6 +26,8 @@ it('adds every documented column to users', function () {
         ->and($columns['verification_code_expires_at']['nullable'])->toBeTrue()
         ->and($columns['verification_attempts']['type'])->toBe('smallint unsigned')
         ->and((string) $columns['verification_attempts']['default'])->toBe('0')
+        ->and($columns['avatar_path']['type'])->toBe('varchar(255)')
+        ->and($columns['avatar_path']['nullable'])->toBeTrue()
         ->and($columns['role']['type'])->toBe('varchar(20)')
         ->and((string) $columns['role']['default'])->toBe('user')
         ->and($columns['account_type']['type'])->toBe('varchar(20)')
