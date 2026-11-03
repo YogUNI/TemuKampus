@@ -410,6 +410,11 @@ document.addEventListener('alpine:init', () => {
         step: 0,
         dirty: false,
         errors: {},
+        // Flag dari server (mode edit) — diekspos sebagai properti karena
+        // `initial` adalah parameter closure, tidak bisa dipakai langsung
+        // di ekspresi template Alpine.
+        hasActiveRegistrations: !!(initial && initial.has_active_registrations),
+        initialAudience: (initial && initial.audience) || 'public',
         form: {
             title: '',
             slug: '',

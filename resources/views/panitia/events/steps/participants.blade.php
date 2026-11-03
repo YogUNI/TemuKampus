@@ -44,7 +44,7 @@
             </div>
 
             {{-- Peringatan F-12: Mengubah audiens setelah ada pendaftar aktif --}}
-            <div x-show="initial.has_active_registrations && form.audience !== initial.audience" x-cloak class="mt-3 rounded-control border-[1.5px] border-amber-500 bg-amber-50 p-3 text-sm text-amber-900">
+            <div x-show="hasActiveRegistrations && form.audience !== initialAudience" x-cloak class="mt-3 rounded-control border-[1.5px] border-amber-500 bg-amber-50 p-3 text-sm text-amber-900">
                 <p class="flex items-center gap-1.5 font-medium">
                     <x-icon name="info" :size="16" class="text-amber-600" />
                     Pendaftar yang sudah masuk tidak ikut terpengaruh.

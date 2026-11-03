@@ -1,7 +1,7 @@
 {{-- Panel kanan langkah 4: pratinjau nominal transfer yang dilihat peserta. --}}
 <div class="rounded-[18px] border-[1.5px] border-ink-200 bg-surface p-4">
     <div class="flex items-center justify-between gap-2">
-        <p class="text-[13px] font-semibold text-ink-900">Pratinjau pembayaran</p>
+        <p class="text-[13px] font-semibold text-ink-900">Yang dilihat peserta</p>
         <span class="flex h-7 w-7 items-center justify-center rounded-[8px] bg-cobalt-50 text-cobalt-600" aria-hidden="true">
             <x-icon name="wallet" :size="14" />
         </span>
@@ -18,8 +18,9 @@
         <div class="mt-3 rounded-[12px] border-[1.5px] border-ink-900 bg-paper p-3.5">
             <p class="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Transfer tepat sebesar</p>
             <p class="mt-1 font-display text-[26px] font-extrabold leading-none tracking-[-0.02em] tabular text-ink-900" x-text="paymentPreviewText"></p>
-            <p class="mt-1.5 text-[11px] leading-relaxed text-ink-500" x-show="form.use_unique_code">
-                Nominal pokok ditambah kode unik 3 digit agar mudah dicocokkan.
+            <p class="mt-1.5 text-[11px] leading-relaxed text-ink-500">
+                Harga <span class="font-semibold text-ink-900" x-text="previewPrice"></span>
+                <span x-show="form.use_unique_code">+ kode unik 137</span>
             </p>
         </div>
 
