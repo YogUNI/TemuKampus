@@ -29,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $study_program_id
  * @property int|null $cohort_year
  * @property string|null $phone
+ * @property string|null $avatar_path
  * @property string|null $institution_name
  * @property UserStatus $status
  * @property Carbon|null $email_verified_at
@@ -71,6 +72,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'cohort_year' => null,
         'institution_name' => null,
         'phone' => null,
+        'avatar_path' => null,
         'suspended_at' => null,
         'suspended_reason' => null,
         'terms_accepted_at' => null,

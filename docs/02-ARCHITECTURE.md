@@ -316,8 +316,12 @@ Tabel pivot `event_faculties(event_id, faculty_id)` dan `event_study_programs(ev
 | study_program_id | FK | ✔ | → study_programs, null; null + `umb` = "perlu ditinjau" |
 | cohort_year | smallint unsigned | ✔ | diturunkan dari NIM |
 | phone | varchar(20) | ✔ | format 08xx/+62; dinormalisasi |
+| avatar_path | varchar(255) | ✔ | foto profil di disk public `avatars`, nama acak; fallback inisial |
 | institution_name | varchar(150) | ✔ | untuk `external` |
 | terms_accepted_at | timestamp | ✔ | persetujuan Syarat & Privasi saat registrasi |
+| verification_code_hash | varchar(64) | ✔ | kode verifikasi email 6 angka (hash bcrypt), sekali pakai |
+| verification_code_expires_at | timestamp | ✔ | TTL 60 menit; kunci setelah 5 percobaan salah |
+| verification_attempts | smallint unsigned | ✔ | default 0 |
 | status | varchar(20) | | default `active`; enum UserStatus; index |
 | suspended_at | timestamp | ✔ | |
 | suspended_reason | text | ✔ | |

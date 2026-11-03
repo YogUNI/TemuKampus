@@ -162,11 +162,198 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
-    /*
-     * Pratinjau NIM (F-01): tiga digit pertama = kode prodi, digit 4-5 = angkatan.
-     * Hanya tampilan; validasi sebenarnya di server (Fase 4).
-     */
-    Alpine.data('nimPreview', (programs = {}, messages = {}, initial = '') => ({
+        /*
+         * Pemotong foto profil (F-05) dengan angka / zoom slider, geser untuk
+         * mengatur posisi, ekspor persegi 512×512 WebP ke POST /profil/avatar.
+         * Klien tidak menahan data: hanya gambar hasil crop yang dikirim.
+         */
+        Alpine.data('avatarCropper', (i18n = {}, hasAvatar = false) => ({
+                src: null,
+                img: null,
+                boxW: 0,
+                boxH: 0,
+                zoom: 1,
+                panX: 0,
+                panY: 0,
+                drag: null,
+                saving: false,
+                error: null,
+                hasCurrentAvatar: hasAvatar,
+
+            get coverScale() {
+                if (!this.img || !this.boxW || !this.boxH) {
+                    return 1;
+                }
+
+                return Math.max(this.boxW / this.img.naturalWidth, this.boxH / this.img.naturalHeight);
+            },
+
+            get maxPanX() {
+                return Math.max(0, (this.boxW / 2) * (this.zoom - 1));
+            },
+
+            get maxPanY() {
+                return Math.max(0, (this.boxH / 2) * (this.zoom - 1));
+            },
+
+            get transform() {
+                return `translate(${this.panX}px, ${this.panY}px) scale(${this.zoom})`;
+            },
+
+            measure() {
+                const box = this.$refs.preview;
+                if (box) {
+                    this.boxW = box.clientWidth;
+                    this.boxH = box.clientHeight;
+                }
+                this.clampPan();
+            },
+
+            clampPan() {
+                this.panX = Math.min(this.maxPanX, Math.max(-this.maxPanX, this.panX));
+                this.panY = Math.min(this.maxPanY, Math.max(-this.maxPanY, this.panY));
+            },
+
+            pick(event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) {
+                    return;
+                }
+
+                this.error = null;
+
+                if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+                    this.error = i18n.invalid || 'File harus gambar JPG, PNG, atau WebP.';
+
+                    return;
+                }
+
+                if (file.size > 4 * 1024 * 1024) {
+                    this.error = i18n.tooLarge || 'Foto maksimal 4 MB.';
+
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const image = new Image();
+                    image.onload = () => {
+                        this.img = image;
+                        this.zoom = 1;
+                        this.panX = 0;
+                        this.panY = 0;
+                        this.src = ev.target.result;
+                        this.$nextTick(() => {
+                            this.measure();
+                            this.$refs.preview.focus();
+                        });
+                    };
+                    image.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+                event.target.value = '';
+            },
+
+            startDrag(event) {
+                if (!this.img) {
+                    return;
+                }
+
+                this.drag = {
+                    x: event.clientX - this.panX,
+                    y: event.clientY - this.panY,
+                };
+                event.currentTarget.setPointerCapture(event.pointerId);
+            },
+
+            moveDrag(event) {
+                if (!this.drag) {
+                    return;
+                }
+
+                this.panX = event.clientX - this.drag.x;
+                this.panY = event.clientY - this.drag.y;
+                this.clampPan();
+            },
+
+            endDrag() {
+                this.drag = null;
+            },
+
+            save() {
+                if (!this.img || this.saving) {
+                    return;
+                }
+
+                this.saving = true;
+                this.error = null;
+
+                const size = 512;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+
+                const ctx = canvas.getContext('2d');
+                const scale = this.coverScale;
+                const zoom = this.zoom;
+
+                // Wilayah sumber yang terlihat di kotak pratinjau (piksel asli).
+                const sw = Math.min(this.boxW / (zoom * scale), this.img.naturalWidth);
+                const sh = Math.min(this.boxH / (zoom * scale), this.img.naturalHeight);
+                const sx = this.img.naturalWidth / 2 - (this.boxW / 2 - this.panX) / (zoom * scale);
+                const sy = this.img.naturalHeight / 2 - (this.boxH / 2 - this.panY) / (zoom * scale);
+                const clampedX = Math.min(Math.max(sx, 0), this.img.naturalWidth - sw);
+                const clampedY = Math.min(Math.max(sy, 0), this.img.naturalHeight - sh);
+
+                ctx.drawImage(this.img, clampedX, clampedY, sw, sh, 0, 0, size, size);
+
+                canvas.toBlob((blob) => {
+                    if (!blob) {
+                        this.saving = false;
+                        this.error = i18n.failed || 'Gagal memproses foto.';
+
+                        return;
+                    }
+
+                    const fd = new FormData();
+                    fd.append('avatar', blob, 'avatar.webp');
+
+                    fetch(this.$el.dataset.action || '/profil/avatar', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                            Accept: 'application/json',
+                        },
+                        body: fd,
+                    })
+                        .then((res) => {
+                            if (res.ok) {
+                                window.location.reload();
+
+                                return;
+                            }
+
+                            return res.json().then((data) => {
+                                throw Object.assign(new Error('upload-failed'), { body: data });
+                            });
+                        })
+                        .catch((err) => {
+                            const msg = err.body?.errors?.avatar?.[0]
+                                || err.body?.message
+                                || i18n.failed
+                                || 'Gagal menyimpan foto.';
+                            this.error = msg;
+                            this.saving = false;
+                        });
+                }, 'image/webp', 0.9);
+            },
+        }));
+
+        /*
+         * Pratinjau NIM (F-01): tiga digit pertama = kode prodi, digit 4-5 = angkatan.
+         * Hanya tampilan; validasi sebenarnya di server (Fase 4).
+         */
+        Alpine.data('nimPreview', (programs = {}, messages = {}, initial = '') => ({
         value: initial || '',
 
         init() {

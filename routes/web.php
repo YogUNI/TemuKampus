@@ -110,6 +110,10 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+    Route::post('/profil/avatar', [ProfileController::class, 'updateAvatar'])
+        ->middleware('throttle:upload')
+        ->name('profile.avatar.update');
+    Route::delete('/profil/avatar', [ProfileController::class, 'removeAvatar'])->name('profile.avatar.remove');
 
     /*
     | Verifikasi email via kode 6 angka (V2.4). Periksa kode dibatasi 10 kali

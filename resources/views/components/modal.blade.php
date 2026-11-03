@@ -12,6 +12,7 @@
 <div
     x-data="modal"
     x-on:open-modal.window="if ($event.detail === '{{ $name }}') { show() }"
+    x-on:close-modal.window="if ($event.detail === '{{ $name }}') { close() }"
     x-on:keydown.escape.window="open && close()"
 >
     @isset($trigger)
