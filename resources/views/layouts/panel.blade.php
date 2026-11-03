@@ -1,13 +1,46 @@
 @php
     /*
-     * Layout panel untuk panitia (admin) dan superadmin. Sidebar di desktop,
-     * drawer di mobile (docs/04-DESIGN.md §5).
+     * Layout panel untuk panitia (admin) dan superadmin. Sidebar gelap di
+     * desktop, drawer di mobile (docs/04-DESIGN.md §5).
      */
     $user = auth()->user();
     $isSuperadmin = $user?->role === \App\Enums\Role::Superadmin;
     $pendingApplicationsCount = $isSuperadmin
         ? \App\Models\OrganizerApplication::query()->where('status', \App\Enums\ApplicationStatus::Pending)->count()
         : 0;
+
+    $activeOrg = $isSuperadmin ? null : $user?->activeOrganization();
+    $userOrganizations = $isSuperadmin
+        ? collect()
+        : ($user?->organizations()->where('organizations.status', \App\Enums\OrganizationStatus::Active)->orderBy('organizations.name')->get() ?? collect());
+
+    // Badge + tujuan "Verifikasi": antrean organisasi aktif, langsung ke event
+    // pertama yang punya bukti menunggu. Tanpa antrean → daftar acara.
+    $pendingVerifications = 0;
+    $verificationHref = url('/panitia/acara');
+
+    if ($activeOrg instanceof \App\Models\Organization) {
+        $pendingStatuses = [
+            \App\Enums\RegistrationStatus::PendingVerification,
+            \App\Enums\RegistrationStatus::NeedsRevision,
+        ];
+
+        $pendingVerifications = \App\Models\Registration::query()
+            ->whereIn('event_id', $activeOrg->events()->select('id'))
+            ->whereIn('status', $pendingStatuses)
+            ->count();
+
+        if ($pendingVerifications > 0) {
+            $queueEvent = $activeOrg->events()
+                ->whereHas('registrations', fn ($q) => $q->whereIn('status', $pendingStatuses))
+                ->orderBy('start_at')
+                ->first();
+
+            if ($queueEvent !== null) {
+                $verificationHref = route('organizer.verification.index', $queueEvent);
+            }
+        }
+    }
 
     $items = $isSuperadmin
         ? [
@@ -20,11 +53,18 @@
             ['label' => 'Log moderasi', 'href' => url('/admin/log'), 'icon' => 'clipboard-check', 'active' => request()->is('admin/log*')],
         ]
         : [
-            ['label' => 'Ringkasan', 'href' => url('/panitia'), 'icon' => 'gauge', 'active' => request()->is('panitia')],
+            ['label' => 'Dashboard', 'href' => url('/panitia'), 'icon' => 'gauge', 'active' => request()->is('panitia')],
             ['label' => 'Acara saya', 'href' => url('/panitia/acara'), 'icon' => 'calendar', 'active' => request()->is('panitia/acara') || (request()->is('panitia/acara/*') && ! request()->is('panitia/acara/buat'))],
-            ['label' => 'Buat acara', 'href' => url('/panitia/acara/buat'), 'icon' => 'plus', 'active' => request()->is('panitia/acara/buat')],
-            ['label' => 'Verifikasi pembayaran', 'href' => url('/panitia/verifikasi'), 'icon' => 'clipboard-check', 'active' => request()->is('panitia/verifikasi*')],
+            ['label' => 'Buat event', 'href' => url('/panitia/acara/buat'), 'icon' => 'plus', 'active' => request()->is('panitia/acara/buat')],
+            ['label' => 'Verifikasi', 'href' => $verificationHref, 'icon' => 'clipboard-check', 'active' => request()->is('panitia/acara/*/verifikasi'), 'badge' => $pendingVerifications ?: null],
         ];
+
+        // Menu pengaturan organisasi hanya untuk pengurus yang boleh mengubah profil org.
+        if ($activeOrg instanceof \App\Models\Organization && $user?->can('update', $activeOrg)) {
+            $items[] = ['label' => 'Organisasi', 'href' => route('organizer.organization.edit', $activeOrg), 'icon' => 'building', 'active' => request()->is('panitia/organisasi*')];
+        }
+
+    $navClass = 'group flex min-h-11 items-center gap-3 rounded-[11px] px-3 text-[14px] font-semibold transition-colors duration-150';
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -39,64 +79,127 @@
 </head>
 <body class="min-h-dvh bg-paper font-sans text-ink-900 antialiased">
 
-<a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-ink-900 focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-white">Lewati ke konten</a>
+<a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-[12px] focus:bg-ink-900 focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-white">Lewati ke konten</a>
 
 <div x-data="{ drawer: false }" x-on:keydown.escape.window="drawer = false">
 
     {{-- Topbar mobile --}}
-    <div class="flex h-16 items-center gap-2 border-b border-ink-200 bg-surface px-4 lg:hidden">
+    <div class="sticky top-0 z-30 flex h-16 items-center gap-2 border-b-[1.5px] border-ink-900 bg-ink-900 px-4 lg:hidden">
         <button
             type="button"
             x-on:click="drawer = true"
             aria-controls="panel-drawer"
             aria-label="Buka menu panel"
-            class="inline-flex h-11 w-11 items-center justify-center rounded-control text-ink-700 hover:bg-ink-100"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-[10px] text-white/80 hover:bg-white/10 hover:text-white"
         >
             <x-icon name="menu" />
         </button>
 
         <a href="{{ url('/') }}" class="flex min-h-11 items-center gap-2" aria-label="TemuKampus — ke beranda">
-            <span class="flex h-8 w-8 items-center justify-center rounded-[9px] bg-cobalt-500 text-white">
-                <x-icon name="ticket" :size="18" />
-            </span>
-            <span class="font-display text-base font-semibold tracking-tight">TemuKampus</span>
+            <x-brand-mark :size="26" variant="invert" />
+            <span class="font-display text-base font-extrabold tracking-[-0.03em] text-white">Temu<span class="font-medium">Kampus</span></span>
         </a>
 
-        <a href="{{ url('/') }}" class="ml-auto inline-flex min-h-11 items-center px-2 text-sm font-medium text-ink-600 hover:text-cobalt-600">Lihat situs</a>
+        <a href="{{ url('/') }}" class="ml-auto inline-flex min-h-11 items-center px-2 text-sm font-medium text-white/70 hover:text-white">Lihat situs</a>
     </div>
 
-    <div class="mx-auto flex w-full max-w-[1440px]">
+    <div class="flex w-full">
 
         {{-- Sidebar desktop --}}
-        <aside class="hidden w-64 shrink-0 border-r border-ink-200 bg-surface lg:block">
-            <div class="sticky top-0 flex h-dvh flex-col p-4">
+        <aside class="hidden w-[248px] shrink-0 lg:block">
+            <div class="sticky top-0 flex h-dvh flex-col bg-ink-900 px-3 py-4 text-white">
+
                 <a href="{{ url('/') }}" class="flex items-center gap-2 px-2 py-1" aria-label="TemuKampus — ke beranda">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-[10px] bg-cobalt-500 text-white shadow-sticker">
-                        <x-icon name="ticket" :size="20" />
-                    </span>
-                    <span class="font-display text-lg font-semibold tracking-tight">TemuKampus</span>
+                    <x-brand-mark :size="30" variant="invert" />
+                    <span class="font-display text-[19px] font-extrabold tracking-[-0.03em] text-white">Temu<span class="font-medium">Kampus</span></span>
                 </a>
 
-                <p class="mt-4 px-2 text-xs font-medium text-ink-500">
-                    {{ $isSuperadmin ? 'Superadmin' : 'Panitia' }}
-                </p>
+                {{-- Identitas organisasi aktif + pemilih --}}
+                @if ($isSuperadmin)
+                    <div class="mt-5 rounded-[12px] border border-white/10 bg-white/5 px-3 py-2.5">
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-white/50">Mode</p>
+                        <p class="mt-0.5 text-sm font-bold text-white">Superadmin</p>
+                    </div>
+                @elseif ($activeOrg)
+                    <div class="mt-5 rounded-[12px] border border-white/10 bg-white/5 px-3 py-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-white/20 bg-cobalt-500 font-display text-[11px] font-extrabold text-white" aria-hidden="true">
+                                {{ $activeOrg->initials() }}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="truncate text-[13px] font-bold leading-tight text-white">{{ $activeOrg->name }}</p>
+                                <p class="truncate text-[11px] text-white/50">{{ $activeOrg->type->label() }}</p>
+                            </div>
+                        </div>
 
-                @if (! $isSuperadmin)
-                    @include('layouts.partials.org-switcher', ['user' => $user, 'idPrefix' => 'desktop'])
+                        @if ($userOrganizations->count() > 1)
+                            <form method="POST" action="{{ route('organizer.switch') }}" class="mt-2.5">
+                                @csrf
+                                <label for="org-switcher-desktop" class="sr-only">Ganti organisasi aktif</label>
+                                <div class="relative">
+                                    <select
+                                        id="org-switcher-desktop"
+                                        name="organization_id"
+                                        onchange="this.form.submit()"
+                                        class="block min-h-9 w-full appearance-none rounded-[8px] border border-white/15 bg-ink-800 py-1 pl-2.5 pr-7 text-[12px] font-semibold text-white focus:border-white/40 focus:outline-none"
+                                    >
+                                        @foreach ($userOrganizations as $org)
+                                            <option value="{{ $org->id }}" @selected($org->id === $activeOrg->id)>{{ $org->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-white/50">
+                                        <x-icon name="chevron-down" :size="13" />
+                                    </span>
+                                </div>
+                            </form>
+                        @endif
+                    </div>
                 @endif
 
-                <div class="mt-2">
-                    @include('layouts.partials.panel-nav', ['items' => $items])
-                </div>
+                <nav aria-label="Navigasi panel" class="mt-4 flex flex-col gap-0.5">
+                    @foreach ($items as $item)
+                        <a
+                            href="{{ $item['href'] }}"
+                            @if ($item['active']) aria-current="page" @endif
+                            class="{{ $navClass }} {{ $item['active'] ? 'bg-white text-ink-900 shadow-[0_2px_0_0_rgba(0,0,0,0.35)]' : 'text-white/70 hover:bg-white/10 hover:text-white' }}"
+                        >
+                            <x-icon :name="$item['icon']" :size="17" class="{{ $item['active'] ? 'text-ink-900' : 'text-white/50 group-hover:text-white' }}" />
+                            <span>{{ $item['label'] }}</span>
 
-                <div class="mt-auto border-t border-ink-200 pt-3">
-                    <p class="truncate px-2 text-sm font-medium">{{ $user?->name }}</p>
-                    <p class="truncate px-2 text-xs text-ink-500">{{ $user?->email }}</p>
+                            @if (! empty($item['badge']))
+                                <span class="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-signal-500 px-1.5 py-0.5 text-[11px] font-bold tabular text-ink-900">
+                                    {{ $item['badge'] }}
+                                </span>
+                            @endif
+                        </a>
+                    @endforeach
+                </nav>
 
-                    <form method="post" action="{{ url('/logout') }}" class="mt-2">
+                <div class="mt-auto space-y-2 border-t border-white/10 pt-3">
+                    <a href="{{ url('/') }}" class="flex min-h-10 items-center gap-2.5 rounded-[10px] px-2 text-[13px] font-medium text-white/60 hover:bg-white/10 hover:text-white">
+                        <x-icon name="external-link" :size="15" />
+                        Lihat situs
+                    </a>
+
+                    <div class="flex items-center gap-2.5 rounded-[10px] px-2 py-1.5">
+                        @if ($user?->avatar_path)
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->avatar_path) }}" alt="" class="h-8 w-8 shrink-0 rounded-full border border-white/20 object-cover">
+                        @else
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-[11px] font-bold uppercase text-white" aria-hidden="true">
+                                {{ mb_substr((string) $user?->name, 0, 2) }}
+                            </span>
+                        @endif
+                        <div class="min-w-0">
+                            <p class="truncate text-[12.5px] font-semibold text-white">{{ $user?->name }}</p>
+                            <p class="truncate text-[11px] text-white/45">{{ $user?->email }}</p>
+                        </div>
+                    </div>
+
+                    <form method="post" action="{{ url('/logout') }}">
                         @csrf
-                        <button type="submit" class="flex min-h-11 w-full items-center gap-2 rounded-control px-2 text-sm text-ink-700 hover:bg-ink-100">
-                            <x-icon name="log-out" :size="18" class="text-ink-500" /> Keluar
+                        <button type="submit" class="flex min-h-10 w-full items-center gap-2.5 rounded-[10px] px-2 text-[13px] font-medium text-white/60 hover:bg-white/10 hover:text-white">
+                            <x-icon name="log-out" :size="15" />
+                            Keluar
                         </button>
                     </form>
                 </div>
@@ -104,45 +207,82 @@
         </aside>
 
         {{-- Drawer mobile --}}
-        <div id="panel-drawer" x-show="drawer" x-cloak class="fixed inset-0 z-50 lg:hidden">
-            <div class="absolute inset-0 bg-ink-900/40" x-on:click="drawer = false" aria-hidden="true"></div>
+        <div x-show="drawer" x-cloak class="fixed inset-0 z-50 lg:hidden">
+            <div class="absolute inset-0 bg-ink-900/60" x-on:click="drawer = false" aria-hidden="true"></div>
 
             <aside
-                class="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col bg-surface p-4 shadow-float"
+                class="absolute inset-y-0 left-0 flex w-[268px] max-w-[85%] flex-col bg-ink-900 px-3 py-4 text-white"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Menu panel"
             >
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between px-1">
                     <a href="{{ url('/') }}" class="flex items-center gap-2">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-[9px] bg-cobalt-500 text-white">
-                            <x-icon name="ticket" :size="18" />
-                        </span>
-                        <span class="font-display text-base font-semibold tracking-tight">TemuKampus</span>
+                        <x-brand-mark :size="26" variant="invert" />
+                        <span class="font-display text-base font-extrabold tracking-[-0.03em] text-white">Temu<span class="font-medium">Kampus</span></span>
                     </a>
 
                     <button
                         type="button"
                         x-on:click="drawer = false"
                         aria-label="Tutup menu"
-                        class="inline-flex h-11 w-11 items-center justify-center rounded-control text-ink-700 hover:bg-ink-100"
+                        class="inline-flex h-11 w-11 items-center justify-center rounded-[10px] text-white/70 hover:bg-white/10 hover:text-white"
                     >
                         <x-icon name="x" />
                     </button>
                 </div>
 
-                @if (! $isSuperadmin)
-                    @include('layouts.partials.org-switcher', ['user' => $user, 'idPrefix' => 'mobile'])
+                @if ($activeOrg)
+                    <div class="mt-4 rounded-[12px] border border-white/10 bg-white/5 px-3 py-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-white/20 bg-cobalt-500 font-display text-[11px] font-extrabold text-white" aria-hidden="true">
+                                {{ $activeOrg->initials() }}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="truncate text-[13px] font-bold text-white">{{ $activeOrg->name }}</p>
+                                <p class="truncate text-[11px] text-white/50">{{ $activeOrg->type->label() }}</p>
+                            </div>
+                        </div>
+
+                        @if ($userOrganizations->count() > 1)
+                            <form method="POST" action="{{ route('organizer.switch') }}" class="mt-2.5">
+                                @csrf
+                                <label for="org-switcher-mobile" class="sr-only">Ganti organisasi aktif</label>
+                                <select
+                                    id="org-switcher-mobile"
+                                    name="organization_id"
+                                    onchange="this.form.submit()"
+                                    class="block min-h-9 w-full rounded-[8px] border border-white/15 bg-ink-800 px-2 text-[12px] font-semibold text-white focus:border-white/40 focus:outline-none"
+                                >
+                                    @foreach ($userOrganizations as $org)
+                                        <option value="{{ $org->id }}" @selected($org->id === $activeOrg->id)>{{ $org->name }}</option>
+                                    @endforeach
+                                </select>
+                            </form>
+                        @endif
+                    </div>
                 @endif
 
-                <div class="mt-4">
-                    @include('layouts.partials.panel-nav', ['items' => $items])
-                </div>
+                <nav aria-label="Navigasi panel" class="mt-4 flex flex-col gap-0.5">
+                    @foreach ($items as $item)
+                        <a
+                            href="{{ $item['href'] }}"
+                            @if ($item['active']) aria-current="page" @endif
+                            class="{{ $navClass }} {{ $item['active'] ? 'bg-white text-ink-900' : 'text-white/70 hover:bg-white/10 hover:text-white' }}"
+                        >
+                            <x-icon :name="$item['icon']" :size="17" class="{{ $item['active'] ? 'text-ink-900' : 'text-white/50' }}" />
+                            <span>{{ $item['label'] }}</span>
+                            @if (! empty($item['badge']))
+                                <span class="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-signal-500 px-1.5 py-0.5 text-[11px] font-bold tabular text-ink-900">{{ $item['badge'] }}</span>
+                            @endif
+                        </a>
+                    @endforeach
+                </nav>
 
-                <form method="post" action="{{ url('/logout') }}" class="mt-auto border-t border-ink-200 pt-3">
+                <form method="post" action="{{ url('/logout') }}" class="mt-auto border-t border-white/10 pt-3">
                     @csrf
-                    <button type="submit" class="flex min-h-11 w-full items-center gap-2 rounded-control px-2 text-sm text-ink-700 hover:bg-ink-100">
-                        <x-icon name="log-out" :size="18" class="text-ink-500" /> Keluar
+                    <button type="submit" class="flex min-h-11 w-full items-center gap-2.5 rounded-[10px] px-2 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white">
+                        <x-icon name="log-out" :size="16" /> Keluar
                     </button>
                 </form>
             </aside>
@@ -150,21 +290,32 @@
 
         {{-- Konten --}}
         <div class="min-w-0 flex-1">
-            <header class="hidden items-center gap-4 border-b border-ink-200 bg-surface px-8 py-3 lg:flex">
+            <header class="hidden items-center gap-4 border-b border-ink-200 bg-surface px-8 py-3.5 lg:flex">
                 <div class="min-w-0">
-                    <p class="text-xs font-medium text-ink-500">@yield('context', $isSuperadmin ? 'Superadmin' : ($user?->activeOrganization()?->name ?? 'Panitia'))</p>
-                    <h1 class="truncate font-display text-lg font-semibold">@yield('title', 'Panel')</h1>
+                    <p class="text-xs font-medium text-ink-500">@yield('context', $isSuperadmin ? 'Superadmin' : ($activeOrg?->name ?? 'Panitia'))</p>
+                    <h1 class="truncate font-display text-lg font-extrabold tracking-[-0.02em]">@yield('title', 'Panel')</h1>
                 </div>
 
                 <div class="ml-auto flex items-center gap-2">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-ink-900 text-xs font-semibold uppercase text-white">
-                        {{ mb_substr((string) $user?->name, 0, 2) }}
-                    </span>
+                    @if ($user && ! $user->hasVerifiedEmail())
+                        <a href="{{ route('verification.notice') }}" class="inline-flex h-9 items-center gap-1.5 rounded-full border-[1.5px] border-signal-500 bg-signal-50 px-3 text-[12px] font-bold text-ink-900">
+                            <x-icon name="shield-alert" :size="13" />
+                            Verifikasi email
+                        </a>
+                    @endif
+
+                    @if ($user?->avatar_path)
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->avatar_path) }}" alt="" class="h-9 w-9 rounded-full border-[1.5px] border-ink-900 object-cover">
+                    @else
+                        <span class="flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-ink-900 bg-cobalt-500 text-xs font-bold uppercase text-white">
+                            {{ mb_substr((string) $user?->name, 0, 2) }}
+                        </span>
+                    @endif
                 </div>
             </header>
 
             @if ($user && ! $user->hasVerifiedEmail())
-                <aside aria-label="Peringatan verifikasi email" class="border-b border-amber-300 bg-amber-100 px-4 py-2.5 text-xs sm:text-sm text-amber-900 sm:px-6 lg:px-8">
+                <aside aria-label="Peringatan verifikasi email" class="border-b border-amber-300 bg-amber-100 px-4 py-2.5 text-xs text-amber-900 sm:text-sm sm:px-6 lg:px-8">
                     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                         <div class="flex items-center gap-2">
                             <x-icon name="info" :size="16" class="shrink-0 text-amber-700" />
@@ -178,7 +329,7 @@
             @endif
 
             @if (request('verified') == 1)
-                <div role="status" class="border-b border-mint-500 bg-mint-100 px-4 py-2.5 text-xs sm:text-sm text-mint-700 sm:px-6 lg:px-8">
+                <div role="status" class="border-b border-mint-500 bg-mint-100 px-4 py-2.5 text-xs text-mint-700 sm:text-sm sm:px-6 lg:px-8">
                     <div class="flex items-center gap-2">
                         <x-icon name="check" :size="16" class="shrink-0" />
                         <span>{{ __('auth.verify.success') }}</span>
