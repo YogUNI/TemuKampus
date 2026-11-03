@@ -40,7 +40,7 @@
                                 <span class="block text-[15px] font-bold text-ink-900">{{ __('event.wizard.payment.free') }}</span>
                                 <span class="mt-0.5 block text-[13px] leading-relaxed text-ink-500">{{ __('event.wizard.payment.free_hint') }}</span>
                             </span>
-                            <span class="ml-auto mt-1 h-4 w-4 shrink-0 rounded-full border-[1.5px] border-ink-300 peer-checked:border-ink-900 peer-checked:bg-cobalt-500 peer-checked:shadow-[inset_0_0_0_3px_#fff]" aria-hidden="true"></span>
+                            <span class="ml-auto mt-1 h-4 w-4 shrink-0 rounded-full border-[1.5px] border-ink-300 peer-checked:border-ink-900 peer-checked:bg-cobalt-500 peer-checked:ring-[3px] peer-checked:ring-surface" aria-hidden="true"></span>
                         </span>
                     </label>
 
@@ -61,7 +61,7 @@
                                 <span class="block text-[15px] font-bold text-ink-900">{{ __('event.wizard.payment.paid') }}</span>
                                 <span class="mt-0.5 block text-[13px] leading-relaxed text-ink-500">{{ __('event.wizard.payment.paid_hint') }}</span>
                             </span>
-                            <span class="ml-auto mt-1 h-4 w-4 shrink-0 rounded-full border-[1.5px] border-ink-300 peer-checked:border-ink-900 peer-checked:bg-cobalt-500 peer-checked:shadow-[inset_0_0_0_3px_#fff]" aria-hidden="true"></span>
+                            <span class="ml-auto mt-1 h-4 w-4 shrink-0 rounded-full border-[1.5px] border-ink-300 peer-checked:border-ink-900 peer-checked:bg-cobalt-500 peer-checked:ring-[3px] peer-checked:ring-surface" aria-hidden="true"></span>
                         </span>
                     </label>
                 </div>
