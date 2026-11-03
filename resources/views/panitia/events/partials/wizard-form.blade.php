@@ -48,51 +48,45 @@
 
 <div x-data="eventWizard({{ Js::from($initial ?? []) }}, {{ Js::from($i18n) }})" class="mx-auto w-full max-w-[1180px]">
 
-    {{-- Kepala halaman --}}
-    <div class="flex flex-wrap items-start justify-between gap-4">
+    {{-- Kepala halaman: breadcrumb + judul (desain Wizard langkah 1) --}}
+    <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-            <p class="text-xs font-medium text-ink-500">{{ __('event.wizard.organization') }}</p>
-            <div class="mt-1.5 flex items-center gap-2">
-                <span class="flex h-8 w-8 items-center justify-center rounded-[9px] bg-ink-900 font-display text-xs font-bold text-white">
-                    {{ $organization->initials() }}
-                </span>
-                <span class="text-sm font-semibold text-ink-900">{{ $organization->name }}</span>
-            </div>
+            @php
+                $crumb = __('event.wizard.crumb_create');
+                if (isset($event)) {
+                    $crumb = $event->hidden_at !== null
+                        ? __('event.wizard.crumb_hidden')
+                        : ($event->isCancelled() ? __('event.wizard.crumb_cancelled')
+                        : ($event->isPublished() ? __('event.wizard.crumb_published') : __('event.wizard.crumb_draft')));
+                }
+            @endphp
+            <p class="text-[14px] text-ink-500">{{ $crumb }}</p>
+            <h1 class="mt-0.5 font-display text-[34px] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink-900">
+                {{ isset($event) ? __('event.wizard.edit_page_title') : __('event.wizard.page_title') }}
+            </h1>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-            @if (isset($event) && $event->hidden_at !== null)
-                <span class="inline-flex items-center gap-1.5 rounded-badge border border-danger-700 bg-danger-100 px-2.5 py-1 text-sm font-medium text-danger-700">
-                    <x-icon name="shield-alert" :size="14" />
-                    Disembunyikan Superadmin
-                </span>
-            @elseif (isset($event) && $event->isCancelled())
-                <span class="inline-flex items-center gap-1.5 rounded-badge border border-danger-700 bg-danger-100 px-2.5 py-1 text-sm font-medium text-danger-700">
-                    <x-icon name="ban" :size="14" />
-                    Dibatalkan
-                </span>
-            @elseif (isset($event) && $event->isPublished())
-                <span class="inline-flex items-center gap-1.5 rounded-badge border border-mint-700 bg-mint-100 px-2.5 py-1 text-sm font-medium text-mint-700">
-                    <x-icon name="check" :size="14" />
-                    Dipublikasikan
-                </span>
-            @else
-                <span class="inline-flex items-center gap-1.5 rounded-badge border border-amber-700 bg-amber-100 px-2.5 py-1 text-sm font-medium text-amber-700">
-                    <x-icon name="info" :size="14" />
-                    {{ __('event.wizard.draft_badge') }}
-                </span>
-            @endif
-
-            @if (isset($event))
-                <a
-                    href="{{ route('organizer.events.preview', $event) }}"
-                    class="inline-flex min-h-11 items-center gap-1.5 rounded-control border-[1.5px] border-ink-900 bg-surface px-3 py-1.5 text-sm font-semibold text-ink-900 transition hover:bg-ink-50"
-                >
-                    <x-icon name="eye" :size="16" />
-                    Pratinjau & Publikasi
-                </a>
-            @endif
-        </div>
+        @if (isset($event) && $event->hidden_at !== null)
+            <span class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-danger-500 bg-danger-100 px-3 py-1 text-[12px] font-bold text-danger-700">
+                <x-icon name="shield-alert" :size="13" />
+                Disembunyikan Superadmin
+            </span>
+        @elseif (isset($event) && $event->isCancelled())
+            <span class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-danger-500 bg-danger-100 px-3 py-1 text-[12px] font-bold text-danger-700">
+                <x-icon name="ban" :size="13" />
+                Dibatalkan
+            </span>
+        @elseif (isset($event) && $event->isPublished())
+            <span class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-mint-700 bg-mint-100 px-3 py-1 text-[12px] font-bold text-mint-700">
+                <x-icon name="check" :size="13" />
+                Dipublikasikan
+            </span>
+        @elseif (isset($event))
+            <span class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-amber-700 bg-amber-100 px-3 py-1 text-[12px] font-bold text-amber-700">
+                <x-icon name="info" :size="13" />
+                {{ __('event.wizard.draft_badge') }}
+            </span>
+        @endif
     </div>
 
     @if (isset($event) && $event->hidden_at !== null)
@@ -133,7 +127,7 @@
     @endif
 
     {{-- Stepper dengan penanda galat per langkah --}}
-    <ol class="mt-5 flex flex-wrap items-center gap-x-1.5 gap-y-2" aria-label="Tahapan">
+    <ol class="mt-6 flex flex-wrap items-center gap-x-7 gap-y-2" aria-label="Tahapan">
         <template x-for="(label, index) in steps" :key="index">
             <li class="flex items-center gap-2">
                 <button
@@ -143,28 +137,21 @@
                     class="flex min-h-11 items-center gap-2 rounded-control px-1.5 text-left hover:bg-ink-100/60"
                 >
                     <span
-                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] text-xs font-semibold tabular"
+                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-bold tabular"
                         x-bind:class="stepHasError(index)
-                            ? 'border-danger-500 bg-danger-100 text-danger-700'
-                            : (index < step
-                                ? 'border-mint-700 bg-mint-100 text-mint-700'
-                                : (index === step
-                                    ? 'border-cobalt-500 bg-cobalt-500 text-white'
-                                    : 'border-ink-200 bg-surface text-ink-400'))"
+                            ? 'bg-danger-500 text-white'
+                            : (index <= step ? 'bg-ink-900 text-white' : 'bg-ink-300 text-white')"
                     >
                         <span x-show="stepHasError(index)" aria-hidden="true"><x-icon name="triangle-alert" :size="13" /></span>
-                        <span x-show="!stepHasError(index) && index < step" aria-hidden="true"><x-icon name="check" :size="13" /></span>
-                        <span x-show="!stepHasError(index) && index >= step" x-text="index + 1"></span>
+                        <span x-show="!stepHasError(index)" x-text="index + 1"></span>
                     </span>
 
                     <span
-                        class="text-sm"
-                        x-bind:class="index === step ? 'font-semibold text-ink-900' : 'text-ink-600'"
+                        class="text-[14px]"
+                        x-bind:class="index <= step ? 'font-semibold text-ink-900' : 'text-ink-500'"
                         x-text="label"
                     ></span>
                 </button>
-
-                <span x-show="index < steps.length - 1" aria-hidden="true" class="h-px w-4 bg-ink-200 sm:w-8"></span>
             </li>
         </template>
     </ol>

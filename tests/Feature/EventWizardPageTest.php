@@ -52,7 +52,7 @@ it('renders the four step wizard for an organisation member', function () {
         ->assertOk()
         ->assertSee('Buat acara')
         ->assertSee($organization->name)
-        ->assertSee('Draf — belum tampil di katalog')
+        ->assertSee('Acara saya, draf')
         ->assertSee('Info')
         ->assertSee('Waktu &amp; tempat', false)
         ->assertSee('Peserta &amp; kuota', false)
@@ -256,7 +256,7 @@ it('allows organization member to view the edit page preloaded with event data',
         ->assertSee('Ubah Workshop UI/UX Figma Hebat')
         ->assertSee('workshop-uiux-figma-hebat')
         ->assertSee($org->name)
-        ->assertSee('Draf — belum tampil di katalog');
+        ->assertSee('Acara saya, draf');
 });
 
 it('shows locked slug indicator on edit page when event is already published', function () {

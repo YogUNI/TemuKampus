@@ -1,61 +1,44 @@
-{{-- Panel kanan langkah 1: pratinjau poster 4:5 + tombol ganti (F-11). --}}
-<div class="rounded-[18px] border-[1.5px] border-ink-200 bg-surface p-4">
-    <div class="flex items-center justify-between gap-2">
-        <p class="text-[13px] font-semibold text-ink-900">Pratinjau poster</p>
-        <span class="text-[11px] font-medium text-ink-500">4:5</span>
-    </div>
+{{-- Panel kanan langkah 1: poster 4:5 + tombol ganti (F-11), sesuai desain. --}}
+<div class="rounded-[20px] border-[1.5px] border-ink-200 bg-surface p-5">
+    <p class="mb-3 text-[14px] font-semibold text-ink-900">{{ __('event.wizard.info.poster') }}</p>
 
-    <div class="mt-3 overflow-hidden rounded-[14px] border-[1.5px] border-ink-900 bg-ink-100">
-        <div class="relative aspect-[4/5] w-full">
-            <template x-if="form.posterUrl">
-                <img :src="form.posterUrl" :alt="'Poster ' + (form.title || 'acara')" class="absolute inset-0 h-full w-full object-cover">
-            </template>
+    <div class="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] border-2 border-dashed border-ink-900 bg-cobalt-500" aria-hidden="true">
+        {{-- Poster asli (bila sudah dipilih) --}}
+        <template x-if="form.posterUrl">
+            <img :src="form.posterUrl" :alt="'Poster ' + (form.title || 'acara')" class="absolute inset-0 h-full w-full object-cover">
+        </template>
 
-            <template x-if="!form.posterUrl">
-                <div class="absolute inset-0 flex flex-col justify-between bg-cobalt-500 p-4">
-                    <span class="inline-flex w-fit items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                        Poster
-                    </span>
-                    <div>
-                        <p class="font-display text-[19px] font-extrabold leading-tight tracking-[-0.02em] text-white" x-text="form.title || 'Judul event kamu'"></p>
-                        <p class="mt-1 text-[11px] text-white/70">Belum ada poster diunggah</p>
-                    </div>
-                </div>
-            </template>
-
-            {{-- Judul selalu terbaca di bawah poster, seperti kartu event publik --}}
-            <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-900/85 via-ink-900/40 to-transparent px-3 pb-3 pt-8">
-                <p class="font-display text-[13px] font-extrabold leading-tight text-white" x-text="form.title || 'Judul event'"></p>
+        {{-- Placeholder ala desain: lingkaran oranye + kotak garis putih + judul --}}
+        <template x-if="!form.posterUrl">
+            <div class="absolute inset-0">
+                <span class="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-signal-500"></span>
+                <span class="absolute left-3.5 top-4 h-11 w-11 rounded-[12px] border-[3px] border-white"></span>
+                <span class="absolute inset-x-3.5 bottom-4 font-display text-[22px] font-extrabold leading-none tracking-[-0.02em] text-white" x-text="previewInitials"></span>
             </div>
+        </template>
+
+        {{-- Judul selalu tampil di bawah, seperti kartu event publik --}}
+        <div class="pointer-events-none absolute inset-x-3.5 bottom-3.5 flex items-end justify-between gap-3">
+            <p class="font-display text-[22px] font-extrabold leading-[1.05] tracking-[-0.02em] text-white" x-text="form.title || 'Judul event'"></p>
         </div>
     </div>
 
-    <p class="mt-2.5 text-[11px] leading-relaxed text-ink-500">
+    <p class="mt-2.5 text-[13px] leading-relaxed text-ink-500">
         {{ __('event.wizard.info.poster_hint') }}
     </p>
 
-    <div class="mt-3 flex flex-wrap items-center gap-2">
-        <label
-            for="poster-input"
-            class="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[10px] border-[1.5px] border-ink-900 bg-surface px-3 text-[13px] font-bold text-ink-900 transition-colors duration-150 hover:bg-ink-100"
-        >
-            <x-icon name="upload" :size="14" />
-            <span x-text="form.posterUrl ? '{{ __('event.wizard.info.poster_change') }}' : '{{ __('event.wizard.info.poster_pick') }}'">{{ __('event.wizard.info.poster_pick') }}</span>
-        </label>
+    <label
+        for="poster-input"
+        class="mt-3 inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[12px] border-[1.5px] border-ink-900 bg-surface px-5 text-[15px] font-bold text-ink-900 transition-colors duration-150 hover:bg-ink-100"
+    >
+        <x-icon name="upload" :size="16" />
+        <span x-text="form.posterUrl
+            ? '{{ __('event.wizard.info.poster_change') }}'
+            : '{{ __('event.wizard.info.poster_pick') }}'">{{ __('event.wizard.info.poster_pick') }}</span>
+    </label>
 
-        <button
-            type="button"
-            x-show="form.posterUrl"
-            x-cloak
-            x-on:click="removePoster()"
-            class="inline-flex h-10 items-center rounded-[10px] px-2.5 text-[13px] font-semibold text-danger-600 hover:bg-danger-100"
-        >
-            Hapus
-        </button>
-    </div>
-
-    <p x-show="!form.posterUrl" x-cloak class="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-signal-700">
-        <x-icon name="info" :size="12" />
+    <p x-show="!form.posterUrl" x-cloak class="mt-2 flex items-center gap-1.5 text-[12px] font-medium text-ink-500">
+        <x-icon name="info" :size="12" class="text-ink-400" />
         {{ __('event.wizard.info.poster_required') }}
     </p>
 </div>
