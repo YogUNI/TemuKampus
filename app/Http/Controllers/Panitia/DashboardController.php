@@ -84,7 +84,7 @@ class DashboardController
             ->get();
 
         // Badge sidebar "Verifikasi": pakai data yang sudah dimuat (0 query tambahan).
-        $queueEvent = $recentEvents->first(fn ($event) => (int) $event->pending_verification_count > 0);
+        $queueEvent = $recentEvents->first(fn ($event) => (int) $event->getAttribute('pending_verification_count') > 0);
 
         $userOrganizations = $user->organizations()
             ->where('organizations.status', OrganizationStatus::Active)
