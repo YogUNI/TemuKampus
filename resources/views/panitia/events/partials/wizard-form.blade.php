@@ -253,8 +253,12 @@
                 @include('panitia.events.partials.schedule-summary')
             </div>
 
-            <div x-show="step > 1" x-cloak>
-                @include('panitia.events.partials.preview')
+            <div x-show="step === 2" x-cloak>
+                @include('panitia.events.partials.participants-panel')
+            </div>
+
+            <div x-show="step === 3" x-cloak>
+                @include('panitia.events.partials.transfer-preview')
             </div>
         </aside>
     </div>
