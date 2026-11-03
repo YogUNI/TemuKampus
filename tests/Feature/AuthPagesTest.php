@@ -183,10 +183,10 @@ it('wires client-side account type toggle and live NIM preview (sub-step 4.3c)',
     expect($html)->toContain('x-model="type"')
         ->and($html)->toContain('value="umb"')
         ->and($html)->toContain('value="external"')
-        ->and($html)->toContain('x-bind:required="type === \'umb\'"')
-        ->and($html)->toContain('x-bind:disabled="type !== \'umb\'"')
-        ->and($html)->toContain('x-bind:required="type === \'external\'"')
-        ->and($html)->toContain('x-bind:disabled="type !== \'external\'"')
+        ->and($html)->toContain('x-bind:required="type === \'umb\' && peran === \'peserta\'"')
+        ->and($html)->toContain('x-bind:disabled="peran !== \'peserta\' || type !== \'umb\'"')
+        ->and($html)->toContain('x-bind:required="type === \'external\' && peran === \'peserta\'"')
+        ->and($html)->toContain('x-bind:disabled="peran !== \'peserta\' || type !== \'external\'"')
         ->and($html)->toContain('aria-live="polite"')
         ->and($html)->toContain('x-show="digits.length >= 5"');
 });

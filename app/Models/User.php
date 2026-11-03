@@ -340,7 +340,7 @@ class User extends Authenticatable implements MustVerifyEmail
             return false;
         }
 
-        if ($this->account_type === AccountType::External && empty($this->institution_name)) {
+        if (in_array($this->account_type, [AccountType::External, AccountType::Organisasi], true) && empty($this->institution_name)) {
             return false;
         }
 

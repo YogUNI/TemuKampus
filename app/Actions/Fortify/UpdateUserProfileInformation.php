@@ -20,7 +20,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
      */
     public function update(User $user, array $input): void
     {
-        $isExternal = $user->account_type === AccountType::External;
+        $isExternal = in_array($user->account_type, [AccountType::External, AccountType::Organisasi], true);
 
         $sanitized = [
             'name' => isset($input['name']) && is_string($input['name']) ? trim($input['name']) : '',

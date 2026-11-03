@@ -42,7 +42,7 @@ class UpdateProfileRequest extends FormRequest
     public function rules(): array
     {
         $user = $this->user();
-        $isExternal = $user?->account_type === AccountType::External;
+        $isExternal = in_array($user?->account_type, [AccountType::External, AccountType::Organisasi], true);
 
         return [
             'name' => [

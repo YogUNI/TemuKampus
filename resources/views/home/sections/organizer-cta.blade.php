@@ -27,7 +27,7 @@
                     </a>
                 @else
                     <a
-                        href="{{ url('/register') }}"
+                        href="{{ url('/register?peran=penyelenggara') }}"
                         class="inline-flex h-12 items-center justify-center gap-2 rounded-[12px] border-[1.5px] border-ink-900 bg-ink-900 px-5 text-[15px] font-bold text-white transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2 focus-visible:ring-offset-signal-500"
                     >
                         Daftar sebagai penyelenggara

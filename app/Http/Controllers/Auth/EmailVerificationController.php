@@ -39,6 +39,11 @@ class EmailVerificationController extends Controller
         $result = $codes->verify($user, (string) $validated['code']);
 
         if ($result === EmailCodeCheck::Valid) {
+            // Pengajuan penyelenggara pending → langsung ke halaman statusnya (V2.6).
+            if ($user->organizerApplications()->where('status', 'pending')->exists()) {
+                return redirect()->route('applications.create');
+            }
+
             // `?verified=1` memicu alert sukses di layouts/app (sama seperti
             // tautan verifikasi Fortify).
             return redirect()->to(config('fortify.home', '/').'?verified=1');

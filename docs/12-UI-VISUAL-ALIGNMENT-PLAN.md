@@ -45,7 +45,7 @@ Rencana kerja ini dibagi menjadi **7 Kelompok (Batch)** dengan total **32 Sub-St
 ```
 docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
  ├── Batch 1: Halaman Publik & Mahasiswa (Step V1.1 – V1.7)
- ├── Batch 2: Autentikasi & Akun Pengguna (Step V2.1 – V2.5)
+ ├── Batch 2: Autentikasi & Akun Pengguna (Step V2.1 – V2.6)
  ├── Batch 3: Panel Panitia — Dashboard & Pembuatan Acara (Step V3.1 – V3.7)
  ├── Batch 4: Panel Panitia — Operasional & Kehadiran (Step V4.1 – V4.3)
  ├── Batch 5: Superadmin & Panel Moderasi (Step V5.1 – V5.6)
@@ -194,6 +194,17 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
   - Bagian ganti kata sandi terpisah dengan konfirmasi.
   - Bagian status keanggotaan organisasi yang diikuti.
 - **Verifikasi**: Proteksi NIM tidak dapat diubah sembarangan oleh user biasa (koreksi NIM hanya hak Superadmin).
+
+#### [x] Step V2.6 — Pintu Masuk Penyelenggara & Landing Sesuai Peran
+- **Target File**: `resources/views/auth/register.blade.php`, `app/Actions/Fortify/CreateNewUser.php`, `app/Http/Responses/LoginResponse.php`
+- **Keputusan alur**: satu akun per orang (bukan akun organisasi). Pintu "Perwakilan ormawa" mengisi identitas organisasi + kredensial; satu submit membuat akun **dan** `organizer_applications` berstatus `pending` dalam transaksi yang sama. Persetujuan Superadmin tetap (BR-17) sebagai gerbang anti-penyamaran organisasi.
+- **Penyelarasan Visual**:
+  - Pemilih peran berupa dua kartu (Peserta / Perwakilan ormawa) dengan ikon dan deskripsi singkat.
+  - Jalur penyelenggara: kartu catatan (ditinjau 1–2 hari) + blok "Data organisasi" (nama, jenis, fakultas kondisional untuk Himpunan/BEM Fakultas).
+  - NIM & WhatsApp **opsional** di jalur penyelenggara; NIM kosong → `account_type = organisasi`.
+  - Tombol submit berubah menjadi "Daftarkan organisasi" saat jalur penyelenggara aktif.
+- **Landing setelah login**: `intended` diutamakan; lalu `superadmin → /admin`, `admin → /panitia`, peserta dengan pengajuan pending → `/ajukan-penyelenggara`, selain itu beranda. Halaman publik tetap terbuka untuk semua peran.
+- **Verifikasi**: setelah kode email diverifikasi, pemohon dengan pengajuan pending langsung diarahkan ke halaman status pengajuan.
 
 ---
 
@@ -443,6 +454,7 @@ docs/12-UI-VISUAL-ALIGNMENT-PLAN.md
 | **B2** | **V2.3** | Lupa Password & Reset Password | `auth/forgot-password.blade.php` | [x] Selesai — `20adf10`/`2a1c0fd` |
 | **B2** | **V2.4** | Verifikasi Email & Konfirmasi Sukses | `auth/verify-email.blade.php` | [x] Selesai — kode 6 angka + tautan cadangan |
 | **B2** | **V2.5** | Profil Saya & Status Keanggotaan | `profile/show.blade.php` | [x] Selesai — kartu identitas + ringkasan akun + **foto profil (crop/zoom)** |
+| **B2** | **V2.6** | Pintu Masuk Penyelenggara & Landing Sesuai Peran | `auth/register.blade.php` | [x] Selesai — dua pintu, satu akun, approval tetap |
 | **B3** | **V3.1** | Dashboard Penyelenggara & Metrik | `organizer/dashboard.blade.php` | [ ] Menunggu |
 | **B3** | **V3.2** | Manajemen Acara Saya (Tabel Panitia) | `organizer/events/index.blade.php` | [ ] Menunggu |
 | **B3** | **V3.3** | Wizard Buat Acara 1: Info & Poster | `organizer/events/create.blade.php` | [ ] Menunggu |

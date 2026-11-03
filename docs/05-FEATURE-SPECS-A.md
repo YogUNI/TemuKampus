@@ -106,6 +106,13 @@ Dokumen ini adalah **checklist hal-hal kecil** per fitur: field & validasi, atur
 - Efek: logout paksa, pesan alasan, tidak bisa login (F-02). Event organisasi tidak otomatis disembunyikan (BR-16); data pendaftaran tetap.
 - Superadmin melihat tanda "Ditangguhkan" + alasan di daftar pengguna.
 
+## F-01a Pintu masuk penyelenggara (V2.6)
+**Route:** `GET/POST /register` dengan `peran=penyelenggara`. **Akses:** publik (tamu).
+Form pendek: nama pengurus, email, password, **nama organisasi**, jenis organisasi (kecuali `kampus`), fakultas (wajib untuk `hima` & `bem_fakultas`); **NIM dan WhatsApp opsional**. NIM kosong → `account_type = organisasi` dan `institution_name` = nama organisasi; NIM terisi → `account_type = umb` + prodi/angkatan dari NIM.
+Satu transaksi membuat `users` + `organizer_applications` (`pending`, `proposed_org_name`/`proposed_org_type`, alasan default + naungan fakultas). Nama organisasi unik (case-insensitive) terhadap `organizations.name` dan pengajuan `pending` lain.
+Setelah verifikasi email → `/ajukan-penyelenggara` (kartu status). Persetujuan Superadmin tetap (BR-17); akun tetap milik orang, bukan akun bersama organisasi.
+**Landing login:** `intended` → `superadmin /admin` → `admin /panitia` → pengajuan pending `/ajukan-penyelenggara` → beranda.
+
 ## F-07 Pengajuan penyelenggara
 **Acuan:** FR-ORG-002..005, BR-17 · **Route:** `GET/POST /ajukan-penyelenggara` · **Akses:** `user` atau `admin`, email terverifikasi.
 

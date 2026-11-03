@@ -131,7 +131,7 @@ Aturan: tidak ada lampiran; tidak memuat nomor rekening kecuali M3 (nominal tepa
 | Enum | Nilai → Label |
 |---|---|
 | Role | user → Pengguna; admin → Panitia; superadmin → Superadmin |
-| AccountType | umb → Mahasiswa UMB; external → Peserta luar UMB |
+| AccountType | umb → Mahasiswa UMB; external → Peserta luar UMB; organisasi → Perwakilan organisasi |
 | UserStatus | active → Aktif; suspended → Ditangguhkan |
 | OrganizationType | bem_universitas → BEM Universitas; dpm → DPM; bem_fakultas → BEM Fakultas; hima → Himpunan Mahasiswa; ukm → UKM; ukk → UKK; kampus → Kampus; lainnya → Lainnya |
 | OrganizationStatus | active → Aktif; suspended → Ditangguhkan |

@@ -8,6 +8,8 @@ use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Enums\UserStatus;
 use App\Http\Responses\FailedPasswordResetLinkRequestResponse;
+use App\Http\Responses\LoginResponse;
+use App\Models\Faculty;
 use App\Models\StudyProgram;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -19,6 +21,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse as FailedPasswordResetLinkRequestResponseContract;
+use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -29,6 +32,9 @@ class FortifyServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(FailedPasswordResetLinkRequestResponseContract::class, FailedPasswordResetLinkRequestResponse::class);
+
+        // Landing sesuai peran setelah login (V2.6).
+        $this->app->singleton(LoginResponseContract::class, LoginResponse::class);
     }
 
     /**
@@ -43,8 +49,11 @@ class FortifyServiceProvider extends ServiceProvider
 
         // View publik autentikasi (Fase 4.1 & 4.2)
         Fortify::loginView(fn () => view('auth.login'));
-        Fortify::registerView(fn () => view('auth.register', [
+        Fortify::registerView(fn (Request $request) => view('auth.register', [
             'programs' => StudyProgram::query()->orderBy('code')->pluck('name', 'code'),
+            // Pintu penyelenggara (V2.6): fakultas untuk organisasi fakultas/himpunan.
+            'faculties' => Faculty::query()->orderBy('name')->get(['id', 'name']),
+            'peran' => $request->query('peran') === 'penyelenggara' ? 'penyelenggara' : 'peserta',
         ]));
         Fortify::requestPasswordResetLinkView(fn () => view('auth.forgot-password'));
         Fortify::resetPasswordView(fn (Request $request) => view('auth.reset-password', [
