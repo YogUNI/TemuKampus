@@ -183,7 +183,7 @@
 
                                     <p class="mt-1 text-[13px] text-ink-500">
                                         @if ($event->start_at)
-                                            {{ $event->start_at->translatedFormat('D, d M Y') }} · {{ $event->start_at->translatedFormat('H.i') }} WIB
+                                            {{ $event->start_at->translatedFormat('D, d M Y') }}, {{ $event->start_at->translatedFormat('H.i') }} WIB
                                         @else
                                             Jadwal belum diatur
                                         @endif

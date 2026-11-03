@@ -109,8 +109,8 @@ it('renders the panel layout with organiser navigation', function () {
 
     expect($html)
         ->toContain('Acara saya')
-        ->toContain('Buat acara')
-        ->toContain('Verifikasi pembayaran')
+        ->toContain('Buat event')
+        ->toContain('Verifikasi')
         ->toContain('Panitia HIMA TI')
         ->toContain('aria-label="Navigasi panel"')
         ->toContain('aria-controls="panel-drawer"')

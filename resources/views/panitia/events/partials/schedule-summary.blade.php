@@ -11,21 +11,21 @@
         <div>
             <dt class="text-[11px] font-semibold uppercase tracking-wide text-ink-400">Mulai</dt>
             <dd class="mt-0.5 font-semibold text-ink-900" x-text="form.start_at
-                ? new Date(form.start_at).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + new Date(form.start_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
+                ? new Date(form.start_at).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' pukul ' + new Date(form.start_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
                 : 'Belum diatur'"></dd>
         </div>
 
         <div>
             <dt class="text-[11px] font-semibold uppercase tracking-wide text-ink-400">Selesai</dt>
             <dd class="mt-0.5 font-semibold text-ink-900" x-text="form.end_at
-                ? new Date(form.end_at).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + new Date(form.end_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
+                ? new Date(form.end_at).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' pukul ' + new Date(form.end_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
                 : 'Belum diatur'"></dd>
         </div>
 
         <div class="border-t border-ink-100 pt-2.5">
             <dt class="text-[11px] font-semibold uppercase tracking-wide text-ink-400">Pendaftaran ditutup</dt>
             <dd class="mt-0.5 font-semibold text-ink-900" x-text="form.registration_close_at
-                ? new Date(form.registration_close_at).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + new Date(form.registration_close_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
+                ? new Date(form.registration_close_at).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' pukul ' + new Date(form.registration_close_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
                 : 'Tanpa batas waktu'"></dd>
         </div>
 

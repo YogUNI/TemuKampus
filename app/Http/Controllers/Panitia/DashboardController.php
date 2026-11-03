@@ -6,6 +6,7 @@ use App\Enums\EventStatus;
 use App\Enums\OrganizationStatus;
 use App\Enums\RegistrationStatus;
 use App\Enums\Role;
+use App\Models\Event;
 use App\Models\Organization;
 use App\Models\Registration;
 use App\Models\User;
@@ -82,6 +83,9 @@ class DashboardController
             ->take(5)
             ->get();
 
+        // Badge sidebar "Verifikasi": pakai data yang sudah dimuat (0 query tambahan).
+        $queueEvent = $recentEvents->first(fn ($event) => (int) $event->pending_verification_count > 0);
+
         $userOrganizations = $user->organizations()
             ->where('organizations.status', OrganizationStatus::Active)
             ->orderBy('name')
@@ -97,6 +101,10 @@ class DashboardController
             'totalVerifiedAmount' => $totalVerifiedAmount,
             'totalEventsCount' => $totalEventsCount,
             'recentEvents' => $recentEvents,
+            'panelPendingVerifications' => $pendingVerificationCount,
+            'panelVerificationHref' => $queueEvent instanceof Event
+                ? route('organizer.verification.index', $queueEvent)
+                : route('organizer.events.index'),
             'userOrganizations' => $userOrganizations,
         ]);
     }

@@ -14,33 +14,10 @@
         ? collect()
         : ($user?->organizations()->where('organizations.status', \App\Enums\OrganizationStatus::Active)->orderBy('organizations.name')->get() ?? collect());
 
-    // Badge + tujuan "Verifikasi": antrean organisasi aktif, langsung ke event
-    // pertama yang punya bukti menunggu. Tanpa antrean → daftar acara.
-    $pendingVerifications = 0;
-    $verificationHref = url('/panitia/acara');
-
-    if ($activeOrg instanceof \App\Models\Organization) {
-        $pendingStatuses = [
-            \App\Enums\RegistrationStatus::PendingVerification,
-            \App\Enums\RegistrationStatus::NeedsRevision,
-        ];
-
-        $pendingVerifications = \App\Models\Registration::query()
-            ->whereIn('event_id', $activeOrg->events()->select('id'))
-            ->whereIn('status', $pendingStatuses)
-            ->count();
-
-        if ($pendingVerifications > 0) {
-            $queueEvent = $activeOrg->events()
-                ->whereHas('registrations', fn ($q) => $q->whereIn('status', $pendingStatuses))
-                ->orderBy('start_at')
-                ->first();
-
-            if ($queueEvent !== null) {
-                $verificationHref = route('organizer.verification.index', $queueEvent);
-            }
-        }
-    }
+    // Badge + tujuan "Verifikasi" dikirim controller yang sudah punya datanya,
+    // supaya layout tidak menambah query di setiap halaman panel.
+    $pendingVerifications = $panelPendingVerifications ?? 0;
+    $verificationHref = $panelVerificationHref ?? url('/panitia/acara');
 
     $items = $isSuperadmin
         ? [
@@ -144,7 +121,9 @@
                                         class="block min-h-9 w-full appearance-none rounded-[8px] border border-white/15 bg-ink-800 py-1 pl-2.5 pr-7 text-[12px] font-semibold text-white focus:border-white/40 focus:outline-none"
                                     >
                                         @foreach ($userOrganizations as $org)
-                                            <option value="{{ $org->id }}" @selected($org->id === $activeOrg->id)>{{ $org->name }}</option>
+                                            <option value="{{ $org->id }}" @selected($org->id === $activeOrg->id)>
+                                            {{ $org->name }} ({{ ($org->pivot->role === 'owner' || $org->pivot->role === \App\Enums\OrganizationRole::Owner) ? 'Owner' : 'Staff' }})
+                                        </option>
                                         @endforeach
                                     </select>
                                     <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-white/50">
@@ -255,7 +234,9 @@
                                     class="block min-h-9 w-full rounded-[8px] border border-white/15 bg-ink-800 px-2 text-[12px] font-semibold text-white focus:border-white/40 focus:outline-none"
                                 >
                                     @foreach ($userOrganizations as $org)
-                                        <option value="{{ $org->id }}" @selected($org->id === $activeOrg->id)>{{ $org->name }}</option>
+                                        <option value="{{ $org->id }}" @selected($org->id === $activeOrg->id)>
+                                            {{ $org->name }} ({{ ($org->pivot->role === 'owner' || $org->pivot->role === \App\Enums\OrganizationRole::Owner) ? 'Owner' : 'Staff' }})
+                                        </option>
                                     @endforeach
                                 </select>
                             </form>
