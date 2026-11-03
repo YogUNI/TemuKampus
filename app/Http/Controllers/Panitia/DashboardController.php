@@ -39,6 +39,11 @@ class DashboardController
             ->where('end_at', '>=', now())
             ->count();
 
+        // "Event terbit" di kartu metrik: semua acara tayang, termasuk yang sudah lewat.
+        $publishedEventsCount = $organization->events()
+            ->where('status', EventStatus::Published)
+            ->count();
+
         $totalRegistrationsCount = Registration::query()
             ->whereIn('event_id', $eventIds)
             ->active()
@@ -85,6 +90,7 @@ class DashboardController
         return view('panitia.dashboard', [
             'organization' => $organization,
             'activeEventsCount' => $activeEventsCount,
+            'publishedEventsCount' => $publishedEventsCount,
             'totalRegistrationsCount' => $totalRegistrationsCount,
             'pendingVerificationCount' => $pendingVerificationCount,
             'confirmedRegistrationsCount' => $confirmedRegistrationsCount,

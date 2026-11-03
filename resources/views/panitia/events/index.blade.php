@@ -4,310 +4,250 @@
 @section('context', $organization->name)
 
 @section('content')
+    @php
+        $statusTabs = [
+            'semua' => ['label' => 'Semua', 'count' => $counts['total']],
+            'published' => ['label' => 'Terbit', 'count' => $counts['published']],
+            'draft' => ['label' => 'Draf', 'count' => $counts['draft']],
+            'cancelled' => ['label' => 'Dibatalkan', 'count' => $counts['cancelled']],
+        ];
+
+        if ($counts['hidden'] > 0) {
+            $statusTabs['hidden'] = ['label' => 'Disembunyikan', 'count' => $counts['hidden']];
+        }
+
+        $hasFilter = $status !== 'semua' || $search !== '' || $format !== 'semua';
+    @endphp
+
     <div class="mx-auto w-full max-w-[1200px] space-y-6">
 
-        {{-- Header Halaman --}}
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-ink-100 pb-4">
+        {{-- Kepala halaman --}}
+        <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <h1 class="font-display text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
-                    Acara Saya
+                <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-ink-900 sm:text-[30px]">
+                    Acara saya
                 </h1>
-                <p class="mt-1 text-sm text-ink-600">
-                    Kelola seluruh acara yang diselenggarakan oleh <strong>{{ $organization->name }}</strong>.
+                <p class="mt-1 text-[13px] text-ink-500">
+                    Semua event milik <strong class="font-semibold text-ink-700">{{ $organization->name }}</strong> — terbit, draf, dan yang dibatalkan.
                 </p>
             </div>
 
             <a
                 href="{{ route('panitia.events.create') }}"
-                class="inline-flex min-h-11 items-center gap-2 rounded-control bg-cobalt-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cobalt-600 focus:outline-none focus:ring-2 focus:ring-cobalt-500 focus:ring-offset-2"
+                class="inline-flex h-11 items-center gap-2 rounded-[12px] border-[1.5px] border-ink-900 bg-cobalt-500 px-4 text-sm font-bold text-white shadow-sticker transition-[background-color,transform,box-shadow] duration-150 hover:bg-cobalt-600 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
             >
                 <x-icon name="plus" :size="16" />
-                Buat Acara Baru
+                Buat event
             </a>
         </div>
 
-        {{-- Pesan Status / Notifikasi --}}
         @if (session('status'))
-            <div role="status" class="flex items-center gap-2 rounded-control border-[1.5px] border-mint-500 bg-mint-50 p-4 text-sm font-medium text-mint-700">
-                <x-icon name="check" :size="18" class="text-mint-600" />
+            <div role="status" class="flex items-start gap-2.5 rounded-[12px] border-[1.5px] border-mint-500 bg-mint-100 p-3.5 text-sm font-medium text-mint-700">
+                <x-icon name="check" :size="16" class="mt-0.5 shrink-0" />
                 <p>{{ session('status') }}</p>
             </div>
         @endif
 
-        {{-- Tab Filter Status Cepat (F-24) --}}
-        <div class="flex flex-wrap items-center gap-2 border-b border-ink-100 pb-2">
-            @php
-                $statusTabs = [
-                    'semua' => ['label' => 'Semua Acara', 'count' => $counts['total']],
-                    'published' => ['label' => 'Terbit', 'count' => $counts['published']],
-                    'draft' => ['label' => 'Draf', 'count' => $counts['draft']],
-                    'cancelled' => ['label' => 'Dibatalkan', 'count' => $counts['cancelled']],
-                ];
+        {{-- Saringan status + pencarian --}}
+        <div class="flex flex-col gap-3 border-b border-ink-100 pb-4">
+            <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Saring status event">
+                @foreach ($statusTabs as $tabKey => $tabData)
+                    @php
+                        $isActive = $status === $tabKey;
+                        $url = route('organizer.events.index', array_filter([
+                            'status' => $tabKey === 'semua' ? null : $tabKey,
+                            'q' => $search ?: null,
+                            'format' => $format !== 'semua' ? $format : null,
+                        ]));
+                    @endphp
 
-                if ($counts['hidden'] > 0) {
-                    $statusTabs['hidden'] = ['label' => 'Disembunyikan', 'count' => $counts['hidden']];
-                }
-            @endphp
+                    <a
+                        href="{{ $url }}"
+                        role="tab"
+                        @if ($isActive) aria-current="page" @endif
+                        class="inline-flex h-9 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 text-[13px] font-semibold transition-colors duration-150 {{ $isActive ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-200 bg-surface text-ink-700 hover:bg-ink-100' }}"
+                    >
+                        {{ $tabData['label'] }}
+                        <span class="tabular text-xs {{ $isActive ? 'text-white/70' : 'text-ink-500' }}">{{ $tabData['count'] }}</span>
+                    </a>
+                @endforeach
+            </div>
 
-            @foreach ($statusTabs as $tabKey => $tabData)
-                @php
-                    $isActive = $status === $tabKey;
-                    $url = route('organizer.events.index', array_filter([
-                        'status' => $tabKey === 'semua' ? null : $tabKey,
-                        'q' => $search ?: null,
-                        'format' => $format !== 'semua' ? $format : null,
-                    ]));
-                @endphp
-                <a
-                    href="{{ $url }}"
-                    class="inline-flex min-h-11 items-center gap-2 rounded-control px-3.5 py-1.5 text-xs font-semibold transition {{ $isActive ? 'bg-ink-900 text-white shadow-sticker' : 'border border-ink-200 bg-surface text-ink-700 hover:bg-ink-100' }}"
-                >
-                    <span>{{ $tabData['label'] }}</span>
-                    <span class="rounded-chip px-1.5 py-0.2 text-[11px] {{ $isActive ? 'bg-white/20 text-white' : 'bg-ink-100 text-ink-600' }}">
-                        {{ $tabData['count'] }}
+            <form method="GET" action="{{ route('organizer.events.index') }}" class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                @if ($status !== 'semua')
+                    <input type="hidden" name="status" value="{{ $status }}">
+                @endif
+
+                <label for="cari-event" class="sr-only">Cari judul event</label>
+                <div class="relative flex-1">
+                    <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500">
+                        <x-icon name="search" :size="16" />
                     </span>
-                </a>
-            @endforeach
+                    <input
+                        id="cari-event"
+                        type="search"
+                        name="q"
+                        value="{{ $search }}"
+                        placeholder="Cari judul event"
+                        class="h-11 w-full rounded-[12px] border-[1.5px] border-ink-200 bg-surface pl-10 pr-3 text-sm text-ink-900 placeholder:text-ink-500 focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                    >
+                </div>
+
+                <label for="filter-format" class="sr-only">Saring format</label>
+                <select
+                    id="filter-format"
+                    name="format"
+                    class="h-11 rounded-[12px] border-[1.5px] border-ink-200 bg-surface px-3 text-sm font-medium text-ink-900 focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-cobalt-500 sm:w-44"
+                >
+                    <option value="semua" @selected($format === 'semua')>Semua format</option>
+                    <option value="offline" @selected($format === 'offline')>Tatap muka</option>
+                    <option value="online" @selected($format === 'online')>Daring</option>
+                    <option value="hybrid" @selected($format === 'hybrid')>Hibrida</option>
+                </select>
+
+                <button type="submit" class="inline-flex h-11 items-center justify-center gap-2 rounded-[12px] border-[1.5px] border-ink-900 bg-surface px-4 text-sm font-bold text-ink-900 transition-colors duration-150 hover:bg-ink-100">
+                    Terapkan
+                </button>
+
+                @if ($hasFilter)
+                    <a href="{{ route('organizer.events.index') }}" class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-cobalt-600 hover:text-cobalt-700">
+                        Reset
+                    </a>
+                @endif
+            </form>
         </div>
 
-        {{-- Toolbar Pencarian dan Filter Format --}}
-        <form method="GET" action="{{ route('organizer.events.index') }}" class="flex flex-wrap items-center gap-3">
-            @if ($status !== 'semua')
-                <input type="hidden" name="status" value="{{ $status }}">
-            @endif
-
-            {{-- Input Pencarian Judul --}}
-            <div class="relative min-w-[240px] flex-1">
-                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink-400">
-                    <x-icon name="search" :size="16" />
-                </span>
-                <input
-                    type="search"
-                    name="q"
-                    value="{{ $search }}"
-                    placeholder="Cari judul acara..."
-                    aria-label="Cari judul acara"
-                    class="min-h-11 w-full rounded-control border-[1.5px] border-ink-300 bg-surface pl-9 pr-3 text-sm text-ink-900 placeholder:text-ink-400 focus:border-cobalt-500 focus:outline-none"
-                >
-            </div>
-
-            {{-- Filter Format --}}
-            <div class="w-full sm:w-auto">
-                <select
-                    name="format"
-                    aria-label="Filter format pelaksanaan"
-                    class="min-h-11 w-full rounded-control border-[1.5px] border-ink-300 bg-surface px-3 py-2 text-sm text-ink-800 focus:border-cobalt-500 focus:outline-none sm:w-44"
-                >
-                    <option value="semua" @selected($format === 'semua')>Semua Format</option>
-                    <option value="offline" @selected($format === 'offline')>Tatap Muka (Offline)</option>
-                    <option value="online" @selected($format === 'online')>Daring (Online)</option>
-                    <option value="hybrid" @selected($format === 'hybrid')>Hibrida (Hybrid)</option>
-                </select>
-            </div>
-
-            {{-- Tombol Terapkan --}}
-            <x-button type="submit" variant="secondary" size="md">
-                Terapkan
-            </x-button>
-
-            {{-- Tombol Reset bila ada filter aktif --}}
-            @if ($search !== '' || $status !== 'semua' || $format !== 'semua')
-                <a
-                    href="{{ route('organizer.events.index') }}"
-                    class="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 text-xs font-semibold text-ink-600 hover:text-danger-600 hover:underline"
-                >
-                    <x-icon name="x" :size="14" />
-                    Reset Filter
-                </a>
-            @endif
-        </form>
-
-        {{-- Tabel / Daftar Kartu Acara --}}
+        {{-- Daftar event --}}
         @if ($events->isEmpty())
-            <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-10">
-                @if ($search !== '' || $status !== 'semua' || $format !== 'semua')
-                    <x-empty-state
-                        title="Tidak ada acara yang cocok"
-                        body="Coba ubah kata kunci pencarian atau bersihkan filter untuk menampilkan acara lainnya."
-                    >
-                        <x-slot:action>
-                            <a
-                                href="{{ route('organizer.events.index') }}"
-                                class="inline-flex min-h-11 items-center gap-2 rounded-control border-[1.5px] border-ink-300 bg-surface px-4 py-2 text-sm font-semibold text-ink-800 transition hover:bg-ink-100"
-                            >
-                                <x-icon name="rotate-ccw" :size="16" />
-                                Hapus Semua Filter
-                            </a>
-                        </x-slot:action>
-                    </x-empty-state>
+            <div class="rounded-[20px] border-[1.5px] border-dashed border-ink-300 bg-surface px-6 py-14 text-center">
+                @if ($hasFilter)
+                    <p class="font-display text-lg font-extrabold text-ink-900">Tidak ada acara yang cocok</p>
+                    <p class="mt-1 text-sm text-ink-500">Coba kata kunci lain atau hapus saringan status dan format.</p>
+                    <a href="{{ route('organizer.events.index') }}" class="mt-4 inline-flex h-11 items-center gap-2 rounded-[12px] border-[1.5px] border-ink-900 px-4 text-sm font-bold text-ink-900 hover:bg-ink-100">
+                        Hapus Semua Filter
+                    </a>
                 @else
-                    <x-empty-state
-                        title="Belum ada event"
-                        body="Buat event pertama organisasimu agar mahasiswa dapat mendaftar dan mengikuti kegiatan."
-                    >
-                        <x-slot:action>
-                            <a
-                                href="{{ route('panitia.events.create') }}"
-                                class="inline-flex min-h-11 items-center gap-2 rounded-control bg-cobalt-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cobalt-600"
-                            >
-                                <x-icon name="plus" :size="16" />
-                                Buat Acara Pertama
-                            </a>
-                        </x-slot:action>
-                    </x-empty-state>
+                    <p class="font-display text-lg font-extrabold text-ink-900">Belum ada event</p>
+                    <p class="mt-1 text-sm text-ink-500">Buat acara pertamamu — draf bisa disimpan dulu dan diterbitkan nanti.</p>
+                    <a href="{{ route('panitia.events.create') }}" class="mt-4 inline-flex h-11 items-center gap-2 rounded-[12px] border-[1.5px] border-ink-900 bg-cobalt-500 px-4 text-sm font-bold text-white shadow-sticker hover:bg-cobalt-600">
+                        <x-icon name="plus" :size="16" />
+                        Buat Acara Pertama
+                    </a>
                 @endif
             </div>
         @else
-            <x-table
-                :columns="[
-                    'Acara',
-                    'Status',
-                    'Jadwal',
-                    'Kuota Terpakai',
-                    'Menunggu Verifikasi',
-                    ['label' => 'Aksi', 'align' => 'right'],
-                ]"
-                caption="Daftar acara organisasi"
-            >
+            <ul class="grid gap-4 lg:grid-cols-2">
                 @foreach ($events as $event)
                     @php
-                        $quotaText = $event->quota === null
-                            ? $event->active_registrations_count.' (Tanpa Batas)'
-                            : $event->active_registrations_count.' / '.$event->quota;
-                        $pct = $event->quota ? min(100, (int) round(($event->active_registrations_count / $event->quota) * 100)) : 0;
+                        $filled = (int) $event->active_registrations_count;
+                        $quota = $event->quota;
+                        $pct = $quota ? min(100, (int) round($filled / max(1, $quota) * 100)) : 0;
+                        $isPublished = $event->isPublished();
+                        $isCancelled = $event->isCancelled();
+                        $isHidden = $event->hidden_at !== null;
                     @endphp
-                    <tr class="transition hover:bg-ink-50/50">
-                        {{-- Acara --}}
-                        <x-td label="Acara">
-                            <div>
-                                <a
-                                    href="{{ route('organizer.events.preview', $event) }}"
-                                    class="font-semibold text-ink-900 hover:text-cobalt-600 hover:underline"
-                                >
-                                    {{ $event->title }}
-                                </a>
-                                <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-500">
-                                    @if ($event->category)
-                                        <span>{{ $event->category->name }}</span>
-                                        <span>&bull;</span>
+
+                    <li>
+                        <article class="flex h-full flex-col rounded-[20px] border-[1.5px] border-ink-200 bg-surface transition-colors duration-150 hover:border-ink-400">
+                            <div class="flex gap-4 p-4 sm:p-5">
+                                {{-- Poster / fallback geometris --}}
+                                <div class="relative h-[104px] w-[84px] shrink-0 overflow-hidden rounded-[12px] border-[1.5px] border-ink-900 {{ $isCancelled || $isHidden ? 'opacity-60' : '' }}">
+                                    @if ($event->poster_path)
+                                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($event->poster_path) }}" alt="" class="h-full w-full object-cover">
+                                    @else
+                                        <div class="flex h-full w-full flex-col justify-end bg-cobalt-500 p-2">
+                                            <span class="font-display text-[10px] font-extrabold leading-tight text-white/90">
+                                                {{ \Illuminate\Support\Str::limit($event->title, 22) }}
+                                            </span>
+                                        </div>
                                     @endif
-                                    <span>{{ $event->format->label() }}</span>
-                                    <span>&bull;</span>
-                                    <span>{{ $event->is_paid ? \App\Support\Rupiah::format($event->price) : 'Gratis' }}</span>
                                 </div>
-                                @if ($event->hidden_at !== null)
-                                    <p class="mt-1 text-xs text-danger-700">
-                                        <strong>Disembunyikan:</strong> {{ $event->hidden_reason ?: 'Alasan belum dicatat.' }}
-                                    </p>
-                                @endif
-                            </div>
-                        </x-td>
 
-                        {{-- Status --}}
-                        <x-td label="Status">
-                            @if ($event->hidden_at !== null)
-                                <span class="inline-flex items-center gap-1.5 rounded-badge border border-danger-700 bg-danger-100 px-2 py-0.5 text-xs font-semibold text-danger-700">
-                                    <x-icon name="shield-alert" :size="12" />
-                                    Disembunyikan
-                                </span>
-                            @elseif ($event->isCancelled())
-                                <span class="inline-flex items-center gap-1.5 rounded-badge border border-danger-700 bg-danger-100 px-2 py-0.5 text-xs font-semibold text-danger-700">
-                                    <x-icon name="ban" :size="12" />
-                                    Dibatalkan
-                                </span>
-                            @elseif ($event->isPublished())
-                                <span class="inline-flex items-center gap-1.5 rounded-badge border border-mint-700 bg-mint-100 px-2 py-0.5 text-xs font-semibold text-mint-700">
-                                    <x-icon name="check" :size="12" />
-                                    Terbit
-                                </span>
-                            @else
-                                <span class="inline-flex items-center gap-1.5 rounded-badge border border-amber-700 bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">
-                                    <x-icon name="file-text" :size="12" />
-                                    Draf
-                                </span>
-                            @endif
-                        </x-td>
-
-                        {{-- Jadwal --}}
-                        <x-td label="Jadwal">
-                            <div class="text-xs">
-                                <p class="font-medium text-ink-900">
-                                    {{ $event->start_at ? $event->start_at->translatedFormat('d M Y') : 'Belum diatur' }}
-                                </p>
-                                @if ($event->start_at)
-                                    <p class="text-ink-500">{{ $event->start_at->translatedFormat('H.i') }} WIB</p>
-                                @endif
-                            </div>
-                        </x-td>
-
-                        {{-- Kuota Terpakai --}}
-                        <x-td label="Kuota Terpakai">
-                            <div class="w-full max-w-[140px] text-xs">
-                                <p class="font-semibold tabular text-ink-800">{{ $quotaText }}</p>
-                                @if ($event->quota)
-                                    <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-ink-100">
-                                        <div
-                                            class="h-full rounded-full {{ $pct >= 100 ? 'bg-danger-500' : ($pct >= 80 ? 'bg-signal-500' : 'bg-cobalt-500') }}"
-                                            style="width: {{ $pct }}%"
-                                        ></div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        @if ($isCancelled)
+                                            <x-badge tone="danger" icon="ban">Dibatalkan</x-badge>
+                                        @elseif ($isHidden)
+                                            <x-badge tone="danger" icon="shield-alert">Disembunyikan</x-badge>
+                                        @elseif ($isPublished)
+                                            <x-badge tone="mint" icon="check">Terbit</x-badge>
+                                        @else
+                                            <x-badge tone="signal" icon="file-text">Draf</x-badge>
+                                        @endif
+                                        <span class="text-[11px] font-medium text-ink-500">{{ $event->category?->name ?? 'Tanpa kategori' }}</span>
                                     </div>
+
+                                    <h2 class="mt-1.5 font-display text-[17px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900">
+                                        <a href="{{ route('organizer.events.preview', $event) }}" class="hover:text-cobalt-600">{{ $event->title }}</a>
+                                    </h2>
+
+                                    <p class="mt-1 text-[13px] text-ink-500">
+                                        @if ($event->start_at)
+                                            {{ $event->start_at->translatedFormat('D, d M Y') }} · {{ $event->start_at->translatedFormat('H.i') }} WIB
+                                        @else
+                                            Jadwal belum diatur
+                                        @endif
+                                    </p>
+
+                                    <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+                                        <span class="font-semibold tabular text-ink-900">
+                                            {{ $filled }}<span class="text-ink-400">/</span>{{ $quota ?? '∞' }} kursi
+                                        </span>
+
+                                        @if ($event->pending_verification_count > 0)
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-signal-500 px-2 py-0.5 text-[11px] font-bold text-ink-900">
+                                                <x-icon name="clock" :size="11" />
+                                                {{ $event->pending_verification_count }} menunggu
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    @if ($quota)
+                                        <div class="mt-2 h-1.5 w-full max-w-[220px] overflow-hidden rounded-full bg-ink-100">
+                                            <div class="h-full rounded-full {{ $pct >= 100 ? 'bg-danger-500' : ($pct >= 80 ? 'bg-signal-500' : 'bg-cobalt-500') }}" style="width: {{ $pct }}%"></div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="mt-auto flex flex-wrap items-center gap-1.5 border-t border-ink-100 px-4 py-3 sm:px-5">
+                                @if ($isCancelled || $isHidden)
+                                    <a href="{{ route('organizer.registrations.index', $event) }}" class="inline-flex h-9 items-center gap-1.5 rounded-[9px] border-[1.5px] border-ink-200 px-3 text-xs font-semibold text-ink-800 hover:border-ink-900 hover:bg-ink-100">
+                                        <x-icon name="users" :size="13" />
+                                        Peserta
+                                    </a>
+                                    <a href="{{ route('organizer.events.preview', $event) }}" class="inline-flex h-9 items-center gap-1.5 rounded-[9px] border-[1.5px] border-ink-200 px-3 text-xs font-semibold text-ink-800 hover:border-ink-900 hover:bg-ink-100">
+                                        <x-icon name="eye" :size="13" />
+                                        Lihat
+                                    </a>
+                                @elseif ($isPublished)
+                                    <a href="{{ route('organizer.registrations.index', $event) }}" class="inline-flex h-9 items-center gap-1.5 rounded-[9px] border-[1.5px] border-ink-200 px-3 text-xs font-semibold text-ink-800 hover:border-ink-900 hover:bg-ink-100">
+                                        <x-icon name="users" :size="13" />
+                                        Peserta
+                                    </a>
+                                    <a href="{{ route('organizer.events.edit', $event) }}" class="inline-flex h-9 items-center gap-1.5 rounded-[9px] border-[1.5px] border-ink-900 bg-ink-900 px-3 text-xs font-bold text-white hover:bg-ink-800">
+                                        <x-icon name="pencil" :size="13" />
+                                        Kelola
+                                    </a>
+                                @else
+                                    <a href="{{ route('organizer.events.edit', $event) }}" class="inline-flex h-9 items-center gap-1.5 rounded-[9px] border-[1.5px] border-ink-900 bg-cobalt-500 px-3 text-xs font-bold text-white hover:bg-cobalt-600">
+                                        <x-icon name="pencil" :size="13" />
+                                        Lanjutkan mengisi
+                                    </a>
+                                    <a href="{{ route('organizer.events.preview', $event) }}" class="inline-flex h-9 items-center gap-1.5 rounded-[9px] border-[1.5px] border-ink-200 px-3 text-xs font-semibold text-ink-800 hover:border-ink-900 hover:bg-ink-100">
+                                        <x-icon name="eye" :size="13" />
+                                        Pratinjau
+                                    </a>
                                 @endif
                             </div>
-                        </x-td>
-
-                        {{-- Menunggu Verifikasi --}}
-                        <x-td label="Menunggu Verifikasi">
-                            @if ($event->pending_verification_count > 0)
-                                <span class="inline-flex items-center gap-1.5 rounded-badge border border-amber-700 bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
-                                    <x-icon name="clock" :size="12" />
-                                    {{ $event->pending_verification_count }} bukti
-                                </span>
-                            @else
-                                <span class="text-xs text-ink-400">0</span>
-                            @endif
-                        </x-td>
-
-                        {{-- Aksi Cepat --}}
-                        <x-td label="Aksi" align="right">
-                            <div class="flex items-center justify-end gap-1.5">
-                                <a
-                                    href="{{ route('organizer.events.preview', $event) }}"
-                                    class="inline-flex min-h-11 items-center gap-1 rounded-control border-[1.5px] border-ink-300 bg-surface px-2.5 py-1 text-xs font-semibold text-ink-800 transition hover:bg-ink-100"
-                                    title="Pratinjau / Kelola"
-                                >
-                                    <x-icon name="eye" :size="14" />
-                                    Lihat
-                                </a>
-
-                                <a
-                                    href="{{ route('organizer.registrations.index', $event) }}"
-                                    class="inline-flex min-h-11 items-center gap-1 rounded-control border-[1.5px] border-ink-300 bg-surface px-2.5 py-1 text-xs font-semibold text-ink-800 transition hover:bg-ink-100"
-                                    title="Daftar Peserta Acara"
-                                >
-                                    <x-icon name="users" :size="14" />
-                                    Peserta
-                                </a>
-
-                                <a
-                                    href="{{ route('organizer.events.edit', $event) }}"
-                                    class="inline-flex min-h-11 items-center gap-1 rounded-control border-[1.5px] border-ink-300 bg-surface px-2.5 py-1 text-xs font-semibold text-ink-800 transition hover:bg-ink-100"
-                                    title="Ubah Pengaturan Acara"
-                                >
-                                    <x-icon name="pencil" :size="14" />
-                                    Ubah
-                                </a>
-                            </div>
-                        </x-td>
-                    </tr>
+                        </article>
+                    </li>
                 @endforeach
-            </x-table>
+            </ul>
 
-            {{-- Paginasi --}}
-            <div class="mt-4">
+            <div class="pt-2">
                 {{ $events->links() }}
             </div>
         @endif
-
     </div>
 @endsection
-
