@@ -26,6 +26,7 @@ function enumLabels(): array
 
         [AccountType::Umb, 'Mahasiswa UMB'],
         [AccountType::External, 'Peserta luar UMB'],
+        [AccountType::Organisasi, 'Perwakilan organisasi'],
 
         [UserStatus::Active, 'Aktif'],
         [UserStatus::Suspended, 'Ditangguhkan'],
