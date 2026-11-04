@@ -32,6 +32,29 @@ return [
         'logo' => 'Logo Organisasi',
     ],
 
+    'members' => [
+        'heading' => 'Anggota Organisasi',
+        'subtitle' => 'Kelola staf yang dapat mengelola acara organisasi ini. Owner tidak bisa dihapus lewat alur ini.',
+        'add_title' => 'Undang Staf',
+        'add_hint' => 'Masukkan email akun yang sudah terdaftar di TemuKampus. Anggota baru otomatis menjadi panitia (admin) dan tercatat sebagai staf.',
+        'email_label' => 'Email akun TemuKampus',
+        'email_placeholder' => 'nama@example.test',
+        'add_button' => 'Undang',
+        'table_head_member' => 'Anggota',
+        'table_head_role' => 'Peran',
+        'table_head_since' => 'Bergabung sejak',
+        'owner_label' => 'Owner',
+        'staff_label' => 'Staf',
+        'empty' => 'Organisasi ini belum memiliki anggota.',
+        'remove' => 'Hapus',
+        'remove_confirm' => 'Hapus anggota ini dari organisasi?',
+        'back' => 'Kembali ke profil organisasi',
+        'learn_more' => 'Kelola anggota',
+    ],
+
+    'member_added' => ':name ditambahkan sebagai staf organisasi.',
+    'member_removed' => ':name dihapus dari organisasi.',
+
     'hints' => [
         'slug' => 'Slug tautan publik tidak dapat diubah sendiri demi kestabilan tautan yang telah dibagikan.',
         'type' => 'Tipe organisasi hanya dapat diubah oleh administrator TemuKampus.',

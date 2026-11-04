@@ -384,6 +384,28 @@
                                                     <x-icon name="ban" :size="13" class="mr-1 text-danger-700" />
                                                     Suspend
                                                 </button>
+
+                                        {{-- Anonimisasi akun (NFR-02): hapus PII permanen, riwayat pendaftaran tetap --}}
+                                        @if ($u->id !== auth()->id() && $u->role !== \App\Enums\Role::Superadmin && ! \Illuminate\Support\Str::startsWith($u->email ?? '', 'deleted-'))
+                                            <form
+                                                method="POST"
+                                                action="{{ route('admin.users.anonymize', $u) }}"
+                                                class="inline-block"
+                                                onsubmit="return confirm('Anonimkan akun {{ addslashes($u->name) }}?
+
+Nama, email, NIM, WhatsApp, avatar, dan semua bukti bayar akan dihapus permanen. Akun ditangguhkan dan riwayat pendaftaran dipertahankan tanpa data pribadi.');"
+                                            >
+                                                @csrf
+                                                <button
+                                                    type="submit"
+                                                    class="inline-flex min-h-11 items-center justify-center rounded-control border-[1.5px] border-ink-300 bg-surface px-3 py-1 text-xs font-semibold text-ink-700 shadow-sticker transition hover:border-danger-500 hover:bg-danger-50 hover:text-danger-700"
+                                                    title="Hapus data pribadi pengguna (permintaan UU PDP)"
+                                                >
+                                                    <x-icon name="trash" :size="13" class="mr-1" />
+                                                    Anonimkan
+                                                </button>
+                                            </form>
+                                        @endif
                                             @endif
                                         @endif
                                     </div>
@@ -494,6 +516,28 @@
                                         Suspend
                                     </button>
                                 @endif
+                                
+                                        {{-- Anonimisasi akun (NFR-02): hapus PII permanen, riwayat pendaftaran tetap --}}
+                                        @if ($u->id !== auth()->id() && $u->role !== \App\Enums\Role::Superadmin && ! \Illuminate\Support\Str::startsWith($u->email ?? '', 'deleted-'))
+                                            <form
+                                                method="POST"
+                                                action="{{ route('admin.users.anonymize', $u) }}"
+                                                class="inline-block"
+                                                onsubmit="return confirm('Anonimkan akun {{ addslashes($u->name) }}?
+
+Nama, email, NIM, WhatsApp, avatar, dan semua bukti bayar akan dihapus permanen. Akun ditangguhkan dan riwayat pendaftaran dipertahankan tanpa data pribadi.');"
+                                            >
+                                                @csrf
+                                                <button
+                                                    type="submit"
+                                                    class="inline-flex min-h-11 items-center justify-center rounded-control border-[1.5px] border-ink-300 bg-surface px-3 py-1 text-xs font-semibold text-ink-700 shadow-sticker transition hover:border-danger-500 hover:bg-danger-50 hover:text-danger-700"
+                                                    title="Hapus data pribadi pengguna (permintaan UU PDP)"
+                                                >
+                                                    <x-icon name="trash" :size="13" class="mr-1" />
+                                                    Anonimkan
+                                                </button>
+                                            </form>
+                                        @endif
                             @endif
                         </div>
                     </div>

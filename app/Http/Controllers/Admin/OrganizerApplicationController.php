@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Organizer\ApproveOrganizerApplication;
 use App\Actions\Organizer\RejectOrganizerApplication;
 use App\Enums\ApplicationStatus;
+use App\Enums\OrganizationStatus;
 use App\Enums\OrganizationType;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\Faculty;
+use App\Models\Organization;
 use App\Models\OrganizerApplication;
 use App\Models\StudyProgram;
 use App\Models\User;
@@ -82,12 +84,19 @@ class OrganizerApplicationController extends Controller
         $faculties = Faculty::query()->orderBy('name')->get(['id', 'code', 'name']);
         $studyPrograms = StudyProgram::query()->orderBy('name')->get(['id', 'code', 'name', 'faculty_id']);
 
+        // Organisasi aktif untuk opsi "gabung ke organisasi yang sudah ada" (FR-ORG-002)
+        $organizations = Organization::query()
+            ->where('status', OrganizationStatus::Active)
+            ->orderBy('name')
+            ->get(['id', 'name', 'type']);
+
         return view('admin.applications.show', [
             'application' => $application,
             'previousApplications' => $previousApplications,
             'proposedTypes' => $proposedTypes,
             'faculties' => $faculties,
             'studyPrograms' => $studyPrograms,
+            'organizations' => $organizations,
         ]);
     }
 
@@ -106,7 +115,31 @@ class OrganizerApplicationController extends Controller
             'type' => ['nullable', Rule::enum(OrganizationType::class)],
             'faculty_id' => ['nullable', 'integer', 'exists:faculties,id'],
             'study_program_id' => ['nullable', 'integer', 'exists:study_programs,id'],
+            'organization_id' => ['nullable', 'integer', 'exists:organizations,id'],
+        ], [
+            'organization_id.exists' => 'Organisasi tujuan tidak ditemukan.',
         ]);
+
+        // Mode gabung: pemohon dilekatkan ke organisasi yang sudah ada (staff),
+        // bukan membuat organisasi baru. Berlaku hanya untuk pengajuan yang
+        // belum punya organisasi.
+        if (! empty($validated['organization_id']) && $application->organization_id === null) {
+            $targetOrg = Organization::find((int) $validated['organization_id']);
+
+            if ($targetOrg === null || $targetOrg->isSuspended()) {
+                return redirect()
+                    ->back()
+                    ->withErrors(['organization_id' => 'Organisasi tujuan tidak aktif.']);
+            }
+
+            $application->organization_id = $targetOrg->id;
+            $application->save();
+        } elseif (! empty($validated['organization_id']) && $application->organization_id !== null
+            && (int) $validated['organization_id'] !== $application->organization_id) {
+            return redirect()
+                ->back()
+                ->withErrors(['organization_id' => 'Pengajuan ini sudah terarah ke organisasi tertentu.']);
+        }
 
         try {
             /** @var User $admin */

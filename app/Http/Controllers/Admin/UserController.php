@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Users\AnonymizeUser;
 use App\Actions\Users\CorrectNim;
 use App\Actions\Users\ReleaseNim;
 use App\Actions\Users\SuspendUser;
@@ -199,6 +200,31 @@ class UserController extends Controller
     /**
      * Pastikan pengguna adalah superadmin aktif.
      */
+    /**
+     * Anonimisasi akun atas permintaan pengguna (NFR-02, docs/06).
+     */
+    public function anonymize(
+        Request $request,
+        User $user,
+        AnonymizeUser $action
+    ): RedirectResponse {
+        $this->authorizeSuperadmin($request->user());
+
+        try {
+            /** @var User $admin */
+            $admin = $request->user();
+            $action->handle($user, $admin);
+
+            return redirect()
+                ->route('admin.users.index')
+                ->with('status', 'Akun dianonimkan. Data pribadi dihapus, riwayat pendaftaran tetap ada.');
+        } catch (DomainException $e) {
+            return redirect()
+                ->back()
+                ->withErrors(['user' => $e->getMessage()]);
+        }
+    }
+
     protected function authorizeSuperadmin(?User $user): void
     {
         if (! $user || ! $user->isActive() || $user->role !== Role::Superadmin) {

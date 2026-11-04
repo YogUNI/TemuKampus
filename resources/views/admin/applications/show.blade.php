@@ -197,6 +197,19 @@
                                         </div>
 
                                         <div class="space-y-3">
+                                            <x-select
+                                                name="organization_id"
+                                                label="Gabung ke organisasi yang sudah ada (opsional)"
+                                                hint="Pilih organisasi aktif bila pengajuan ini hendak dilebur ke organisasi yang sudah berjalan. Pemohon akan menjadi staf, bukan owner."
+                                            >
+                                                <option value="">— Buat organisasi baru —</option>
+                                                @foreach ($organizations as $org)
+                                                    <option value="{{ $org->id }}" @selected((int) old('organization_id') === $org->id)>
+                                                        {{ $org->name }} ({{ $org->type->label() }})
+                                                    </option>
+                                                @endforeach
+                                            </x-select>
+
                                             <x-input
                                                 name="name"
                                                 label="Nama Resmi Organisasi"

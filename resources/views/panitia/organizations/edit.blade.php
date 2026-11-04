@@ -46,6 +46,13 @@
         <p class="mt-1 text-sm text-ink-600 sm:text-base">
             Perbarui nama, logo, deskripsi, dan informasi kontak publik organisasi Anda.
         </p>
+        <a
+            href="{{ route('organizer.organization.members.index', $organization) }}"
+            class="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-control border-[1.5px] border-ink-900 bg-surface px-3 py-1.5 text-sm font-semibold text-ink-900 shadow-sticker-press transition hover:bg-ink-100"
+        >
+            <x-icon name="users" :size="15" />
+            {{ __('organization.members.learn_more') }}
+        </a>
     </div>
 
     <form

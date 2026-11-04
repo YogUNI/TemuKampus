@@ -14,6 +14,7 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\OrganizerApplicationController;
 use App\Http\Controllers\Panitia\DashboardController as PanitiaDashboardController;
 use App\Http\Controllers\Panitia\EventController as PanitiaEventController;
+use App\Http\Controllers\Panitia\OrganizationMemberController;
 use App\Http\Controllers\Panitia\OrganizationProfileController as PanitiaOrganizationProfileController;
 use App\Http\Controllers\Panitia\RegistrationController as PanitiaRegistrationController;
 use App\Http\Controllers\Panitia\SwitchOrganizationController;
@@ -84,6 +85,16 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         ->name('organizer.organization.update');
     Route::post('/panitia/organisasi-aktif', SwitchOrganizationController::class)
         ->name('organizer.switch');
+
+    /*
+    | Manajemen anggota organisasi oleh owner (FR-ORG-008, F-09).
+    */
+    Route::get('/panitia/organisasi/{organization}/anggota', [OrganizationMemberController::class, 'index'])
+        ->name('organizer.organization.members.index');
+    Route::post('/panitia/organisasi/{organization}/anggota', [OrganizationMemberController::class, 'store'])
+        ->name('organizer.organization.members.store');
+    Route::delete('/panitia/organisasi/{organization}/anggota/{user}', [OrganizationMemberController::class, 'destroy'])
+        ->name('organizer.organization.members.destroy');
 });
 
 /*
@@ -189,6 +200,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/pengguna/{user}/aktifkan', [AdminUserController::class, 'unsuspend'])->name('users.unsuspend');
         Route::post('/pengguna/{user}/koreksi-nim', [AdminUserController::class, 'correctNim'])->name('users.correct-nim');
         Route::post('/pengguna/{user}/rilis-nim', [AdminUserController::class, 'releaseNim'])->name('users.release-nim');
+        Route::post('/pengguna/{user}/anonimkan', [AdminUserController::class, 'anonymize'])->name('users.anonymize');
 
         /*
         | Moderasi Organisasi (FR-SA-005, sub-step 10.4).

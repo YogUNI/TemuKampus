@@ -243,10 +243,22 @@
                         </div>
                     @endif
 
+                    @php
+                        $overdueCount = $queue->filter(fn ($r) => $r->created_at->lt(now()->subHours(24)))->count();
+                    @endphp
+
                     {{-- Label Status Antrean --}}
-                    <div class="flex items-center justify-between text-xs text-ink-500 px-1">
+                    <div class="flex items-center justify-between gap-2 text-xs text-ink-500 px-1">
                         <span>Daftar Pendaftar ({{ $queue->count() }})</span>
-                        <span>Urut: Terlama</span>
+                        <span class="flex items-center gap-2">
+                            @if ($overdueCount > 0)
+                                <span class="inline-flex items-center gap-1 rounded-chip border border-danger-300 bg-danger-50 px-2 py-0.5 text-[10px] font-bold text-danger-700">
+                                    <x-icon name="triangle-alert" :size="11" />
+                                    {{ $overdueCount }} melewati 24 jam
+                                </span>
+                            @endif
+                            <span>Urut: Terlama</span>
+                        </span>
                     </div>
 
                     {{-- Kontainer Kartu Antrean --}}
@@ -256,6 +268,7 @@
                                 $isSelected = $selected && $selected->id === $item->id;
                                 $hasDuplicate = isset($duplicateHashes[$item->payment_proof_hash]);
                                 $isPending = $item->status === \App\Enums\RegistrationStatus::PendingVerification;
+                                $isOverdue = $item->created_at->lt(now()->subHours(24));
                             @endphp
 
                             <div
@@ -303,7 +316,10 @@
                                                 <p class="font-mono text-xs font-bold text-ink-900">
                                                     {{ \App\Support\Rupiah::format($item->amount_due) }}
                                                 </p>
-                                                <p class="text-[11px] text-ink-400">
+                                                <p class="text-[11px] tabular font-medium text-ink-500">
+                                                    Menunggu sejak {{ $item->created_at->format('H.i') }} WIB
+                                                </p>
+                                                <p class="text-[10px] text-ink-400">
                                                     {{ $item->created_at->diffForHumans() }}
                                                 </p>
                                             </div>
@@ -311,6 +327,13 @@
 
                                         <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-ink-100 pt-2">
                                             <x-status-pill :status="$item->status" class="scale-90 origin-left" />
+
+                                            @if ($isOverdue)
+                                                <span class="inline-flex items-center gap-1 rounded-chip border border-danger-300 bg-danger-50 px-2 py-0.5 text-[10px] font-bold text-danger-700" title="Melewati SLA verifikasi 1×24 jam">
+                                                    <x-icon name="clock" :size="11" />
+                                                    > 24 jam
+                                                </span>
+                                            @endif
 
                                             @if ($hasDuplicate)
                                                 <span class="inline-flex items-center gap-1 rounded-chip border border-danger-300 bg-danger-50 px-2 py-0.5 text-[10px] font-bold text-danger-700">
