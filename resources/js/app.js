@@ -406,7 +406,40 @@ document.addEventListener('alpine:init', () => {
      * klien ringan per langkah, pratinjau kartu hidup, dan peringatan
      * meninggalkan halaman dengan perubahan belum disimpan.
      */
-    Alpine.data('eventWizard', (initial = {}, i18n = {}) => ({
+    // Bubble chat maskot beranda: buka → ganti kalimat → tutup, terus mengulang.
+// `prefers-reduced-motion` membuat bubble tetap terbuka dengan kalimat pertama.
+Alpine.data('talkBubble', () => ({
+    phrases: (window.__mascotPhrases && window.__mascotPhrases.length > 0) ? window.__mascotPhrases : ['Nyari event?'],
+    i: 0,
+    speaking: false,
+
+    init() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            this.speaking = true;
+            return;
+        }
+        this._schedule();
+    },
+
+    destroy() {
+        [this._swap, this._close, this._next].forEach((t) => clearTimeout(t));
+    },
+
+    _schedule() {
+        this.speaking = true;
+        this._swap = setTimeout(() => {
+            this.i = (this.i + 1) % this.phrases.length;
+        }, 2600);
+        this._close = setTimeout(() => {
+            this.speaking = false;
+        }, 3200);
+        this._next = setTimeout(() => {
+            this._schedule();
+        }, 8200);
+    },
+}));
+
+Alpine.data('eventWizard', (initial = {}, i18n = {}) => ({
         step: 0,
         dirty: false,
         errors: {},

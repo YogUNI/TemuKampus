@@ -55,34 +55,42 @@
         <circle cx="88" cy="172" r="11" fill="var(--color-signal-500)" stroke="var(--color-signal-700)" stroke-width="2" />
         <circle cx="144" cy="172" r="11" fill="var(--color-signal-500)" stroke="var(--color-signal-700)" stroke-width="2" />
 
-        {{-- Kepala + telinga --}}
-        <circle cx="118" cy="82" r="46" fill="var(--color-signal-500)" />
-        <path d="M82 48 L64 6 L106 35 Z" fill="var(--color-signal-500)" />
-        <path d="M86 44 L72 16 L100 35 Z" fill="var(--color-signal-100)" />
-        <path d="M154 48 L172 6 L130 35 Z" fill="var(--color-signal-500)" />
-        <path d="M150 44 L164 16 L136 35 Z" fill="var(--color-signal-100)" />
+        {{-- Kepala: seluruh wajah satu grup agar bisa menoleh; telinga kedut per sisi. --}}
+        <g class="cat-head">
+            <circle cx="118" cy="82" r="46" fill="var(--color-signal-500)" />
+            <path class="cat-ear-l" d="M82 48 L64 6 L106 35 Z" fill="var(--color-signal-500)" />
+            <path class="cat-ear-l" d="M86 44 L72 16 L100 35 Z" fill="var(--color-signal-100)" />
+            <path class="cat-ear-r" d="M154 48 L172 6 L130 35 Z" fill="var(--color-signal-500)" />
+            <path class="cat-ear-r" d="M150 44 L164 16 L136 35 Z" fill="var(--color-signal-100)" />
 
-        {{-- Belang dahi --}}
-        <path d="M104 38 q6 11 0 20" stroke="var(--color-signal-700)" stroke-width="6" stroke-linecap="round" />
-        <path d="M118 34 q5 11 0 21" stroke="var(--color-signal-700)" stroke-width="6" stroke-linecap="round" />
-        <path d="M132 38 q-6 11 0 20" stroke="var(--color-signal-700)" stroke-width="6" stroke-linecap="round" />
+            {{-- Belang dahi --}}
+            <path d="M104 38 q6 11 0 20" stroke="var(--color-signal-700)" stroke-width="6" stroke-linecap="round" />
+            <path d="M118 34 q5 11 0 21" stroke="var(--color-signal-700)" stroke-width="6" stroke-linecap="round" />
+            <path d="M132 38 q-6 11 0 20" stroke="var(--color-signal-700)" stroke-width="6" stroke-linecap="round" />
 
-        {{-- Mata dengan kilau --}}
-        <circle cx="101" cy="80" r="7" fill="var(--color-ink-900)" />
-        <circle cx="135" cy="80" r="7" fill="var(--color-ink-900)" />
-        <circle cx="103.5" cy="77.5" r="2.4" fill="var(--color-surface)" />
-        <circle cx="137.5" cy="77.5" r="2.4" fill="var(--color-surface)" />
+            {{-- Mata (blink: semua mata dalam satu grup) --}}
+            <g class="cat-eyes">
+                <circle cx="101" cy="80" r="7" fill="var(--color-ink-900)" />
+                <circle cx="135" cy="80" r="7" fill="var(--color-ink-900)" />
+                <circle cx="103.5" cy="77.5" r="2.4" fill="var(--color-surface)" />
+                <circle cx="137.5" cy="77.5" r="2.4" fill="var(--color-surface)" />
+            </g>
 
-        {{-- Pipi --}}
-        <circle cx="84" cy="92" r="8" fill="var(--color-signal-100)" opacity="0.95" />
-        <circle cx="152" cy="92" r="8" fill="var(--color-signal-100)" opacity="0.95" />
+            {{-- Pipi --}}
+            <circle cx="84" cy="92" r="8" fill="var(--color-signal-100)" opacity="0.95" />
+            <circle cx="152" cy="92" r="8" fill="var(--color-signal-100)" opacity="0.95" />
 
-        {{-- Kumis --}}
-        <path d="M78 88 l-24 -5 M78 96 l-24 5" stroke="var(--color-ink-600)" stroke-width="2.5" stroke-linecap="round" />
-        <path d="M158 88 l24 -5 M158 96 l24 5" stroke="var(--color-ink-600)" stroke-width="2.5" stroke-linecap="round" />
+            {{-- Kumis --}}
+            <path d="M78 88 l-24 -5 M78 96 l-24 5" stroke="var(--color-ink-600)" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M158 88 l24 -5 M158 96 l24 5" stroke="var(--color-ink-600)" stroke-width="2.5" stroke-linecap="round" />
 
-        {{-- Hidung + senyum --}}
-        <path d="M116 96 l2 5 2 -5 -4 0 Z" fill="var(--color-ink-900)" />
-        <path d="M106 107 q12 9 24 0" stroke="var(--color-ink-900)" stroke-width="3.5" stroke-linecap="round" fill="none" />
+            {{-- Hidung tetap + mulut bicara (grup: diam mengecil, `cat-speak` membuka-menutup) --}}
+            <path d="M116 96 l2 5 2 -5 -4 0 Z" fill="var(--color-ink-900)" />
+            <g class="cat-mouth">
+                <path d="M106 107 q12 10 24 0" stroke="var(--color-ink-900)" stroke-width="3.5" stroke-linecap="round" fill="none" />
+                <ellipse cx="118" cy="119" rx="8" ry="7" fill="var(--color-ink-900)" />
+                <ellipse cx="118" cy="121" rx="4.5" ry="3.2" fill="var(--color-signal-100)" />
+            </g>
+        </g>
     </svg>
 </span>

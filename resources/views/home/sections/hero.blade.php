@@ -19,12 +19,31 @@
 
 @if ($events->isNotEmpty())
     <div class="relative hidden h-[430px] lg:block" role="group" aria-label="Poster acara terdekat" data-reveal="120">
-        {{-- Maskot: kucing duduk di puncak tumpukan poster + stempel stiker (desain beranda) --}}
+        {{-- Maskot: kucing + bubble chat buka-tutup (kalimat dari lang/id/home.php) --}}
         <span class="absolute -right-2 -top-3 z-30 block" data-reveal="300">
-            <span class="absolute -left-[104px] top-3 w-[108px] -rotate-3 rounded-[12px] border-[1.5px] border-ink-900 bg-surface px-2.5 py-1.5 text-center shadow-sticker">
-                <span class="font-display text-[11px] font-extrabold leading-tight text-ink-900">Ada tiket buat kamu!</span>
+            <script>
+                window.__mascotPhrases = {{ Illuminate\Support\Js::from(__('home.mascot_talk')) }};
+            </script>
+            <span x-data="talkBubble()" class="relative block">
+                <span
+                    x-show="speaking"
+                    x-cloak
+                    aria-hidden="true"
+                    class="absolute -left-[130px] top-1 w-[126px] -rotate-3 rounded-[12px] border-[1.5px] border-ink-900 bg-surface px-2.5 py-2 text-center shadow-sticker"
+                    x-transition:enter="pointer-events-none transition origin-bottom-left duration-200 ease-out"
+                    x-transition:enter-start="scale-50 opacity-0"
+                    x-transition:enter-end="scale-100 opacity-100"
+                    x-transition:leave="pointer-events-none transition origin-bottom-left duration-150 ease-in"
+                    x-transition:leave-start="opacity-100 scale-100"
+                    x-transition:leave-end="opacity-0 scale-75"
+                >
+                    <span class="pointer-events-none absolute -right-[8px] top-5 h-3.5 w-3.5 rotate-45 border-[1.5px] border-l-0 border-b-0 border-ink-900 bg-surface" aria-hidden="true"></span>
+                    <span class="block font-display text-[12px] font-extrabold leading-snug text-ink-900" x-text="phrases[i]"></span>
+                </span>
+                <span x-bind:class="speaking ? 'cat-speak' : ''">
+                    <x-cat-mascot class="w-[118px]" />
+                </span>
             </span>
-            <x-cat-mascot class="w-[118px]" />
         </span>
 
         @foreach ($events as $index => $event)
