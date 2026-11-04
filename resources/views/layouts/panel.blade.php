@@ -90,16 +90,16 @@
         <a href="{{ url('/') }}" class="ml-auto inline-flex min-h-11 items-center px-2 text-sm font-medium text-white/80 hover:text-white">Lihat situs</a>
     </div>
 
-    <div class="flex w-full">
+    <div class="flex w-full items-start">
 
         {{-- Sidebar desktop --}}
         <aside
-            class="hidden shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] lg:block"
+            class="hidden shrink-0 sticky top-0 h-dvh overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] lg:block"
             :class="sidebarOpen ? 'w-[248px]' : 'w-0'"
             aria-label="Sidebar navigasi"
         >
             <div
-                class="w-[248px] sticky top-0 flex h-dvh flex-col bg-cobalt-600 px-3 py-4 text-white transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
+                class="w-[248px] h-full flex flex-col bg-cobalt-600 px-3 py-4 text-white overflow-y-auto transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
                 :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
             >
 
@@ -157,10 +157,10 @@
                         <a
                             href="{{ $item['href'] }}"
                             @if ($item['active']) aria-current="page" @endif
-                            class="{{ $navClass }} {{ $item['active'] ? 'bg-white text-cobalt-700 shadow-[0_2px_0_0_rgba(0,0,0,0.25)]' : 'text-white/80 hover:bg-white/10 hover:text-white' }}"
+                            class="{{ $navClass }} {{ $item['active'] ? 'bg-white text-cobalt-700 shadow-[0_2px_0_0_rgba(0,0,0,0.25)] font-bold' : 'text-white hover:bg-white/15' }}"
                         >
-                            <x-icon :name="$item['icon']" :size="17" class="{{ $item['active'] ? 'text-cobalt-700' : 'text-white/70 group-hover:text-white' }}" />
-                            <span>{{ $item['label'] }}</span>
+                            <x-icon :name="$item['icon']" :size="17" class="{{ $item['active'] ? 'text-cobalt-700' : 'text-white' }}" />
+                            <span class="{{ $item['active'] ? 'text-cobalt-700 font-bold' : 'text-white font-semibold' }}">{{ $item['label'] }}</span>
 
                             @if (! empty($item['badge']))
                                 <span class="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-signal-500 px-1.5 py-0.5 text-[11px] font-bold tabular text-ink-900 shadow-xs">
@@ -171,31 +171,32 @@
                     @endforeach
                 </nav>
 
-                <div class="mt-auto space-y-2 border-t border-white/15 pt-3">
-                    <a href="{{ url('/') }}" class="flex min-h-10 items-center gap-2.5 rounded-[10px] px-2 text-[13px] font-medium text-white/75 hover:bg-white/10 hover:text-white">
-                        <x-icon name="external-link" :size="15" />
-                        Lihat situs
+                <div class="mt-auto space-y-2 border-t border-white/20 pt-3">
+                    <a href="{{ url('/') }}" class="flex min-h-10 items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-semibold text-white hover:bg-white/15 transition-colors">
+                        <x-icon name="external-link" :size="15" class="text-white" />
+                        <span>Lihat situs</span>
                     </a>
 
-                    <div class="flex items-center gap-2.5 rounded-[10px] px-2 py-1.5">
+                    {{-- Profil Panitia dengan Shape Putih & Font/Icon Biru --}}
+                    <div class="flex items-center gap-2.5 rounded-[12px] bg-white p-2.5 shadow-[0_2px_0_0_rgba(0,0,0,0.15)]">
                         @if ($user?->avatar_path)
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->avatar_path) }}" alt="" class="h-8 w-8 shrink-0 rounded-full border border-white/30 object-cover">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->avatar_path) }}" alt="" class="h-9 w-9 shrink-0 rounded-full border-[1.5px] border-cobalt-500 object-cover">
                         @else
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20 text-[11px] font-bold uppercase text-white" aria-hidden="true">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cobalt-500 font-display text-[12px] font-extrabold uppercase text-white shadow-xs" aria-hidden="true">
                                 {{ mb_substr((string) $user?->name, 0, 2) }}
                             </span>
                         @endif
-                        <div class="min-w-0">
-                            <p class="truncate text-[12.5px] font-semibold text-white">{{ $user?->name }}</p>
-                            <p class="truncate text-[11px] text-white/60">{{ $user?->email }}</p>
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate font-display text-[13px] font-extrabold leading-tight text-ink-900" title="{{ $user?->name }}">{{ $user?->name }}</p>
+                            <p class="truncate text-[11px] font-semibold text-cobalt-600" title="{{ $user?->email }}">{{ $user?->email }}</p>
                         </div>
                     </div>
 
                     <form method="post" action="{{ url('/logout') }}">
                         @csrf
-                        <button type="submit" class="flex min-h-10 w-full items-center gap-2.5 rounded-[10px] px-2 text-[13px] font-medium text-white/75 hover:bg-white/10 hover:text-white">
-                            <x-icon name="log-out" :size="15" />
-                            Keluar
+                        <button type="submit" class="flex min-h-10 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-semibold text-white hover:bg-white/15 transition-colors">
+                            <x-icon name="log-out" :size="15" class="text-white" />
+                            <span>Keluar</span>
                         </button>
                     </form>
                 </div>
@@ -266,10 +267,10 @@
                         <a
                             href="{{ $item['href'] }}"
                             @if ($item['active']) aria-current="page" @endif
-                            class="{{ $navClass }} {{ $item['active'] ? 'bg-white text-cobalt-700 shadow-[0_2px_0_0_rgba(0,0,0,0.25)]' : 'text-white/80 hover:bg-white/10 hover:text-white' }}"
+                            class="{{ $navClass }} {{ $item['active'] ? 'bg-white text-cobalt-700 shadow-[0_2px_0_0_rgba(0,0,0,0.25)] font-bold' : 'text-white hover:bg-white/15' }}"
                         >
-                            <x-icon :name="$item['icon']" :size="17" class="{{ $item['active'] ? 'text-cobalt-700' : 'text-white/70' }}" />
-                            <span>{{ $item['label'] }}</span>
+                            <x-icon :name="$item['icon']" :size="17" class="{{ $item['active'] ? 'text-cobalt-700' : 'text-white' }}" />
+                            <span class="{{ $item['active'] ? 'text-cobalt-700 font-bold' : 'text-white font-semibold' }}">{{ $item['label'] }}</span>
                             @if (! empty($item['badge']))
                                 <span class="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-signal-500 px-1.5 py-0.5 text-[11px] font-bold tabular text-ink-900 shadow-xs">{{ $item['badge'] }}</span>
                             @endif
@@ -277,12 +278,34 @@
                     @endforeach
                 </nav>
 
-                <form method="post" action="{{ url('/logout') }}" class="mt-auto border-t border-white/15 pt-3">
-                    @csrf
-                    <button type="submit" class="flex min-h-11 w-full items-center gap-2.5 rounded-[10px] px-2 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white">
-                        <x-icon name="log-out" :size="16" /> Keluar
-                    </button>
-                </form>
+                <div class="mt-auto space-y-2 border-t border-white/20 pt-3">
+                    <a href="{{ url('/') }}" class="flex min-h-10 items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-semibold text-white hover:bg-white/15 transition-colors">
+                        <x-icon name="external-link" :size="15" class="text-white" />
+                        <span>Lihat situs</span>
+                    </a>
+
+                    {{-- Profil Panitia dengan Shape Putih & Font/Icon Biru (Mobile) --}}
+                    <div class="flex items-center gap-2.5 rounded-[12px] bg-white p-2.5 shadow-[0_2px_0_0_rgba(0,0,0,0.15)]">
+                        @if ($user?->avatar_path)
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->avatar_path) }}" alt="" class="h-9 w-9 shrink-0 rounded-full border-[1.5px] border-cobalt-500 object-cover">
+                        @else
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cobalt-500 font-display text-[12px] font-extrabold uppercase text-white shadow-xs" aria-hidden="true">
+                                {{ mb_substr((string) $user?->name, 0, 2) }}
+                            </span>
+                        @endif
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate font-display text-[13px] font-extrabold leading-tight text-ink-900" title="{{ $user?->name }}">{{ $user?->name }}</p>
+                            <p class="truncate text-[11px] font-semibold text-cobalt-600" title="{{ $user?->email }}">{{ $user?->email }}</p>
+                        </div>
+                    </div>
+
+                    <form method="post" action="{{ url('/logout') }}">
+                        @csrf
+                        <button type="submit" class="flex min-h-11 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-sm font-semibold text-white hover:bg-white/15 transition-colors">
+                            <x-icon name="log-out" :size="16" class="text-white" /> Keluar
+                        </button>
+                    </form>
+                </div>
             </aside>
         </div>
 
@@ -292,17 +315,27 @@
                 <button
                     type="button"
                     x-on:click="toggleSidebar()"
-                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border-[1.5px] border-ink-200 bg-surface text-ink-600 transition-all duration-150 hover:border-ink-900 hover:bg-paper hover:text-ink-900 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500"
+                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border-[1.5px] border-ink-900 text-white transition-all duration-150 active:scale-95 shadow-sticker active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500"
+                    :class="sidebarOpen ? 'bg-ink-900 hover:bg-black' : 'bg-cobalt-500 hover:bg-cobalt-600'"
                     :aria-label="sidebarOpen ? 'Tutup sidebar' : 'Buka sidebar'"
                     :title="sidebarOpen ? 'Tutup sidebar' : 'Buka sidebar'"
                 >
                     <span x-show="sidebarOpen" class="inline-flex items-center justify-center">
-                        <x-icon name="panel-left-close" :size="18" />
+                        <x-icon name="arrow-left" :size="16" />
                     </span>
                     <span x-show="!sidebarOpen" x-cloak class="inline-flex items-center justify-center">
-                        <x-icon name="panel-left-open" :size="18" />
+                        <x-icon name="arrow-right" :size="16" />
                     </span>
                 </button>
+
+                {{-- Logo TemuKampus saat sidebar ditutup --}}
+                <div x-show="!sidebarOpen" x-cloak x-transition.opacity.duration.200ms class="flex items-center gap-4">
+                    <a href="{{ url('/') }}" class="flex items-center gap-2" aria-label="TemuKampus — ke beranda">
+                        <x-brand-mark :size="26" />
+                        <span class="font-display text-base font-extrabold tracking-[-0.03em] text-ink-900">Temu<span class="font-medium text-ink-600">Kampus</span></span>
+                    </a>
+                    <div class="h-5 w-[1.5px] bg-ink-200" aria-hidden="true"></div>
+                </div>
 
                 <div class="min-w-0">
                     <p class="text-xs font-medium text-ink-500">@yield('context', $isSuperadmin ? 'Superadmin' : ($activeOrg?->name ?? 'Panitia'))</p>
