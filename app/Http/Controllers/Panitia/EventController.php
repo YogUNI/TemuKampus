@@ -152,6 +152,12 @@ class EventController
 
         $event = $createEvent->handle($user, $organization, $request->validated());
 
+        if ($request->boolean('publish_now')) {
+            return redirect()
+                ->route('organizer.events.preview', $event)
+                ->with('status', __('event.wizard.saved_then_preview'));
+        }
+
         return redirect()
             ->route('organizer.events.edit', $event)
             ->with('status', 'Draf acara berhasil disimpan.');

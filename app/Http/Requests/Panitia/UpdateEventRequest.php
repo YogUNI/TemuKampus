@@ -65,6 +65,7 @@ class UpdateEventRequest extends FormRequest
             'registration_open_at' => ['nullable', 'date'],
             'registration_close_at' => ['nullable', 'date'],
             'quota' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'publish_now' => ['nullable', 'boolean'],
             'is_paid' => ['required', 'boolean'],
             'price' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             'use_unique_code' => ['nullable', 'boolean'],

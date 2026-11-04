@@ -27,13 +27,38 @@
     </div>
 
     {{-- Flash Status Notifikasi --}}
-    @if (session('status'))
-        <div class="mb-6 flex items-center gap-3 rounded-card border border-mint-200 bg-mint-50 p-4 text-mint-900 shadow-xs" role="alert">
+    @if (session('status') || session('success'))
+        <div class="mb-6 flex items-center gap-3 rounded-card border border-mint-200 bg-mint-50 p-4 text-mint-900 shadow-xs" role="status">
             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-mint-500 text-white">
                 <x-icon name="check" :size="18" />
             </span>
             <div>
-                <p class="font-medium">{{ session('status') }}</p>
+                <p class="font-medium">{{ session('status') ?? session('success') }}</p>
+            </div>
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="mb-6 flex items-center gap-3 rounded-card border border-danger-200 bg-danger-50 p-4 text-danger-900 shadow-xs" role="alert">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-danger-500 text-white">
+                <x-icon name="circle-x" :size="18" />
+            </span>
+            <div>
+                <p class="font-medium">{{ session('error') }}</p>
+            </div>
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div role="alert" class="mb-6 flex items-start gap-3 rounded-card border border-danger-200 bg-danger-50 p-4 text-sm text-danger-900 shadow-xs">
+            <x-icon name="triangle-alert" :size="18" class="mt-0.5 shrink-0 text-danger-700" />
+            <div>
+                <p class="font-semibold">Terjadi kesalahan pada pengisian formulir:</p>
+                <ul class="mt-1 list-inside list-disc space-y-0.5 text-xs">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         </div>
     @endif

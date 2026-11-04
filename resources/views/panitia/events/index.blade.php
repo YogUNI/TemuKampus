@@ -41,10 +41,17 @@
             </a>
         </div>
 
-        @if (session('status'))
-            <div role="status" class="flex items-start gap-2.5 rounded-[12px] border-[1.5px] border-mint-500 bg-mint-100 p-3.5 text-sm font-medium text-mint-700">
-                <x-icon name="check" :size="16" class="mt-0.5 shrink-0" />
-                <p>{{ session('status') }}</p>
+        @if (session('status') || session('success'))
+            <div role="status" class="flex items-start gap-2.5 rounded-[12px] border-[1.5px] border-mint-500 bg-mint-50 p-3.5 text-sm font-medium text-mint-900">
+                <x-icon name="check" :size="16" class="mt-0.5 shrink-0 text-mint-700" />
+                <p>{{ session('status') ?? session('success') }}</p>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div role="alert" class="flex items-start gap-2.5 rounded-[12px] border-[1.5px] border-danger-500 bg-danger-50 p-3.5 text-sm font-medium text-danger-900">
+                <x-icon name="circle-x" :size="16" class="mt-0.5 shrink-0 text-danger-700" />
+                <p>{{ session('error') }}</p>
             </div>
         @endif
 
@@ -225,9 +232,18 @@
                                         <x-icon name="users" :size="13" />
                                         Peserta
                                     </a>
+                                    @if ($event->pending_verification_count > 0)
+                                        <a href="{{ route('organizer.verification.index', $event) }}" class="inline-flex h-9 items-center gap-1.5 rounded-[9px] border-[1.5px] border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 hover:bg-amber-100">
+                                            <x-icon name="clipboard-check" :size="13" />
+                                            Verifikasi
+                                        </a>
+                                    @endif
                                     <a href="{{ route('organizer.events.edit', $event) }}" class="inline-flex h-9 items-center gap-1.5 rounded-[9px] border-[1.5px] border-ink-900 bg-ink-900 px-3 text-xs font-bold text-white hover:bg-ink-800">
                                         <x-icon name="pencil" :size="13" />
                                         Kelola
+                                    </a>
+                                    <a href="{{ route('events.show', $event) }}" target="_blank" rel="noopener" class="inline-flex h-9 items-center gap-1 rounded-[9px] border-[1.5px] border-ink-200 px-2.5 text-xs font-semibold text-ink-600 hover:border-ink-900 hover:bg-ink-100" title="Buka halaman publik">
+                                        <x-icon name="external-link" :size="13" />
                                     </a>
                                 @else
                                     <a href="{{ route('organizer.events.edit', $event) }}" class="inline-flex h-9 items-center gap-1.5 rounded-[9px] border-[1.5px] border-ink-900 bg-cobalt-500 px-3 text-xs font-bold text-white hover:bg-cobalt-600">

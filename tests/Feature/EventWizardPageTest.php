@@ -157,7 +157,7 @@ it('lists the categories from the database', function () {
         ->assertSee('Lomba');
 });
 
-it('renders save draft enabled and publish button locked until publish sub-step', function () {
+it('renders save draft and preview & publish buttons on wizard', function () {
     [$user] = organizerWithOrganization();
 
     $this->withoutVite();
@@ -165,9 +165,8 @@ it('renders save draft enabled and publish button locked until publish sub-step'
     $html = $this->actingAs($user)->get('/panitia/acara/buat')->assertOk()->getContent();
 
     expect($html)->toContain('Simpan draf')
-        ->and($html)->toContain('Publikasikan')
-        ->and($html)->toContain('Publikasi aktif di sub-step 6.7')
-        ->and($html)->toContain('disabled');
+        ->and($html)->toContain('Pratinjau & Publikasikan')
+        ->and($html)->toContain('name="publish_now"');
 });
 
 it('ships the wizard strings for the live preview and validation', function () {
