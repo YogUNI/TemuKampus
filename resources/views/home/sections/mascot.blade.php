@@ -15,20 +15,25 @@
     <span
         x-show="speaking"
         x-cloak
-        class="absolute bottom-2 right-[122px] w-[128px] -rotate-2 rounded-[12px] border-[1.5px] border-ink-900 bg-surface px-2.5 py-2 text-center shadow-sticker"
-        x-transition:enter="transition origin-bottom-right duration-200 ease-out"
-        x-transition:enter-start="scale-50 opacity-0"
-        x-transition:enter-end="scale-100 opacity-100"
-        x-transition:leave="transition origin-bottom-right duration-150 ease-in"
+        class="absolute bottom-6 right-[130px] w-[140px] rounded-[14px] border-[1.5px] border-ink-900 bg-surface px-3 py-2.5 text-center shadow-sticker sm:right-[160px] sm:w-[148px]"
+        x-transition:enter="transition origin-bottom-right duration-300 ease-out"
+        x-transition:enter-start="scale-75 opacity-0 translate-y-2"
+        x-transition:enter-end="scale-100 opacity-100 translate-y-0"
+        x-transition:leave="transition origin-bottom-right duration-200 ease-in"
         x-transition:leave-start="opacity-100 scale-100"
-        x-transition:leave-end="opacity-0 scale-75"
+        x-transition:leave-end="opacity-0 scale-90 translate-y-1"
     >
-        <span class="pointer-events-none absolute -right-[22px] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rotate-45 border-[1.5px] border-l-0 border-b-0 border-ink-900 bg-surface" aria-hidden="true"></span>
-        <span class="block font-display text-[12px] font-extrabold leading-snug text-ink-900" x-text="phrases[i]"></span>
+        {{-- Tail panah mengarah ke kucing --}}
+        <svg class="pointer-events-none absolute -right-[11px] bottom-3 h-5 w-3" viewBox="0 0 12 20" aria-hidden="true">
+            <path d="M0 0 L12 10 L0 20" fill="var(--color-surface)" stroke="var(--color-ink-900)" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M0 0 L0 20" fill="var(--color-surface)" stroke="var(--color-surface)" stroke-width="3" />
+        </svg>
+
+        <span class="block font-display text-[12px] font-extrabold leading-snug tracking-tight text-ink-900 sm:text-[13px]" x-text="phrases[i]"></span>
     </span>
 
     {{-- Kucing itu sendiri --}}
     <span x-bind:class="speaking ? 'cat-speak' : ''">
-        <x-cat-mascot class="w-20 sm:w-[104px]" />
+        <x-cat-mascot class="w-[88px] sm:w-[112px]" />
     </span>
 </span>
