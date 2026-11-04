@@ -214,8 +214,8 @@ describe('Step 9.6: Organizer Registrations CSV Export (F-25, E-43, ARCH §10.4)
         ['user' => $panitia, 'organization' => $org] = createCsvExportOrganizer();
         $event = Event::factory()->published()->for($org)->create();
 
-        $user1 = User::factory()->umb()->create(['name' => 'Zulfa Amelia', 'nim' => '41522010099']);
-        $user2 = User::factory()->umb()->create(['name' => 'Andi Pratama', 'nim' => '41522010001']);
+        $user1 = User::factory()->umb()->create(['name' => 'Zulfa Amelia', 'email' => 'zulfa.amelia@mercubuana.ac.id', 'nim' => '41522010099']);
+        $user2 = User::factory()->umb()->create(['name' => 'Andi Pratama', 'email' => 'andi.pratama@mercubuana.ac.id', 'nim' => '41522010001']);
 
         Registration::factory()->for($event)->for($user1)->confirmed()->create();
         Registration::factory()->for($event)->for($user2)->confirmed()->create();
