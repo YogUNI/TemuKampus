@@ -56,13 +56,21 @@
                 @endphp
 
                 {{-- Angka ringkas: angka menghitung naik saat masuk viewport, tanpa JS tetap terbaca. --}}
-                <dl class="mt-6 flex flex-wrap items-end gap-x-6 gap-y-3 sm:mt-7" data-reveal="200">
+                {{-- Angka ringkas ala potongan tiket: hitung naik saat masuk viewport, tanpa JS tetap terbaca. --}}
+                <dl class="mt-6 grid grid-cols-3 gap-2.5 sm:mt-7 sm:gap-3 lg:max-w-[560px]" data-reveal="200">
                     @foreach ($stats as $key => $value)
-                        <div class="flex items-baseline gap-2 border-l-[1.5px] border-ink-200 pl-6 first:border-l-0 first:pl-0">
-                            <dt class="order-2 text-[13px] text-ink-500 sm:text-sm">{{ $statLabels[$key] }}</dt>
-                            <dd class="order-1 font-display text-[22px] font-extrabold leading-none tracking-[-0.03em] tabular-nums sm:text-[26px]" data-count-to="{{ $value }}">
-                                {{ number_format($value, 0, ',', '.') }}
-                            </dd>
+                        @php($highlighted = $loop->first)
+                        <div class="relative {{ $highlighted ? 'z-10' : '' }}">
+                            <span class="pointer-events-none absolute -top-1.5 left-2 h-3 w-3 rounded-full border-[1.5px] border-ink-300 bg-paper" aria-hidden="true"></span>
+                            <span class="pointer-events-none absolute -top-1.5 right-2 h-3 w-3 rounded-full border-[1.5px] border-ink-300 bg-paper" aria-hidden="true"></span>
+                            <div class="rounded-[16px] border-[1.5px] border-ink-900 px-3 pb-2.5 pt-3 shadow-sticker-press {{ $highlighted ? 'bg-cobalt-500 text-white' : 'bg-surface text-ink-900' }}">
+                                <dd class="font-display text-[19px] font-extrabold leading-none tracking-[-0.03em] tabular-nums sm:text-[26px] {{ $highlighted ? 'text-white' : 'text-ink-900' }}" data-count-to="{{ $value }}">
+                                    {{ number_format($value, 0, ',', '.') }}
+                                </dd>
+                                <dt class="mt-1.5 text-[10px] font-semibold leading-snug sm:text-[11px] {{ $highlighted ? 'text-white/80' : 'text-ink-500' }}">
+                                    {{ $statLabels[$key] }}
+                                </dt>
+                            </div>
                         </div>
                     @endforeach
                 </dl>

@@ -749,6 +749,38 @@
         animation-play-state: paused;
     }
 
+
+    /* Maskot kucing + stiker (beranda): goyang pelan, tanpa gradien. */
+    .cat-float {
+        animation: cat-bob 3.6s ease-in-out infinite;
+    }
+
+    .cat-tail {
+        animation: cat-tail 2.8s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: bottom left;
+    }
+
+    .sticker-tilt {
+        transform: rotate(var(--tilt, 0deg));
+    }
+
+    @keyframes cat-bob {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-7px); }
+    }
+
+    @keyframes cat-tail {
+        0%, 100% { transform: rotate(0deg); }
+        50% { transform: rotate(9deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .cat-float,
+        .cat-tail {
+            animation: none;
+        }
+    }
     @keyframes marquee-scroll {
         from {
             transform: translate3d(0, 0, 0);
