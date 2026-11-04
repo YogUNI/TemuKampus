@@ -438,7 +438,7 @@ Alpine.data('talkBubble', () => ({
 }));
 
 // Demo "cara kerja": animasi browser mockup 3 langkah.
-// Auto-advance 5 dtk per step. Hanya jalan saat section terlihat di viewport.
+// Auto-advance 6 dtk per step. Hanya jalan saat section terlihat di viewport.
 Alpine.data('howDemo', () => ({
     step: 0,
     running: false,
@@ -468,7 +468,7 @@ Alpine.data('howDemo', () => ({
             this.step = (this.step + 1) % 3;
             this._updateUpload();
             if (this.running) this._advance();
-        }, 5000);
+        }, 6000);
     },
 
     _updateUpload() {
