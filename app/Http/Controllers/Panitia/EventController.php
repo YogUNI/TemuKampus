@@ -234,6 +234,12 @@ class EventController
 
         $updateEvent->handle($user, $event, $request->validated());
 
+        if ($request->boolean('publish_now')) {
+            return redirect()
+                ->route('organizer.events.preview', $event)
+                ->with('status', __('event.wizard.saved_then_preview'));
+        }
+
         return redirect()
             ->route('organizer.events.edit', $event)
             ->with('status', 'Draf acara berhasil diperbarui.');

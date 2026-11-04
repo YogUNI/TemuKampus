@@ -164,6 +164,7 @@
     <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start xl:gap-8">
 
         <form
+            id="event-wizard-form"
             method="POST"
             action="{{ $mode === 'edit' ? route('organizer.events.update', $event) : route('organizer.events.store') }}"
             enctype="multipart/form-data"
@@ -174,7 +175,35 @@
                 @method('PUT')
             @endif
 
-            @include('panitia.events.steps.info')
+                {{-- Peringatan perubahan belum disimpan --}}
+            <div
+                x-show="dirty"
+                x-cloak
+                role="alert"
+                class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[12px] border-[1.5px] border-amber-700 bg-amber-100 px-4 py-2.5"
+            >
+                <span class="flex items-center gap-1.5 text-sm font-bold text-amber-700">
+                    <x-icon name="triangle-alert" :size="15" />
+                    {{ __('event.wizard.unsaved') }}
+                </span>
+                <span class="text-[13px] text-amber-700/90">{{ __('event.wizard.unsaved_hint') }}</span>
+                <span class="ml-auto flex flex-wrap gap-2">
+                    <button
+                        type="submit"
+                        class="inline-flex min-h-9 items-center rounded-[9px] border-[1.5px] border-amber-700 bg-amber-700 px-3 text-xs font-bold text-white transition hover:bg-amber-900"
+                    >
+                        {{ isset($mode) && $mode === 'edit' ? __('event.wizard.nav.save_changes') : __('event.wizard.nav.save_draft') }}
+                    </button>
+                    <a
+                        href="{{ route('organizer.events.index') }}"
+                        class="inline-flex min-h-9 items-center rounded-[9px] px-3 text-xs font-semibold text-amber-700 underline decoration-amber-700/40 underline-offset-4 hover:text-amber-900"
+                    >
+                        {{ __('event.wizard.discard') }}
+                    </a>
+                </span>
+            </div>
+
+        @include('panitia.events.steps.info')
             @include('panitia.events.steps.schedule')
             @include('panitia.events.steps.participants')
             @include('panitia.events.steps.payment')
@@ -191,7 +220,7 @@
                         variant="secondary"
                         :disabled="isset($event) && $event->hidden_at !== null"
                     >
-                        {{ __('event.wizard.nav.save_draft') }}
+                        {{ isset($mode) && $mode === 'edit' ? __('event.wizard.nav.save_changes') : __('event.wizard.nav.save_draft') }}
                     </x-button>
 
                     <x-button type="button" x-show="step < 3" x-on:click="next()">
@@ -199,14 +228,17 @@
                     </x-button>
 
                     @if (isset($event))
-                        <a
-                            href="{{ route('organizer.events.preview', $event) }}"
+                        <button
+                            type="submit"
+                            name="publish_now"
+                            value="1"
                             x-show="step === 3"
-                            class="inline-flex min-h-11 items-center gap-1.5 rounded-control bg-cobalt-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cobalt-600 {{ $event->hidden_at !== null ? 'opacity-50 pointer-events-none' : '' }}"
+                            class="inline-flex min-h-11 items-center gap-1.5 rounded-control bg-cobalt-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cobalt-600 disabled:opacity-50 disabled:pointer-events-none"
+                            @if (isset($event) && $event->hidden_at !== null) disabled @endif
                         >
                             <x-icon name="eye" :size="16" />
                             Pratinjau & Publikasikan
-                        </a>
+                        </button>
                     @else
                         <x-button
                             type="button"
