@@ -398,19 +398,30 @@
 
     .auth-column {
         view-transition-name: auth-column;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .auth-column::-webkit-scrollbar {
+        display: none;
     }
 
     ::view-transition-group(auth-panel),
     ::view-transition-group(auth-column) {
-        animation-duration: 560ms;
-        animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+        animation-duration: 520ms;
+        animation-timing-function: cubic-bezier(0.65, 0, 0.15, 1);
     }
 
     ::view-transition-old(auth-panel),
-    ::view-transition-new(auth-panel),
+    ::view-transition-new(auth-panel) {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+
     ::view-transition-old(auth-column),
     ::view-transition-new(auth-column) {
-        animation-duration: 320ms;
+        animation-duration: 260ms;
+        animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .site-header > div {
