@@ -6,7 +6,7 @@
     Keseluruhan animasi mati pada prefers-reduced-motion (bubble tetap
     terbuka dengan kalimat pertama).
 --}}
-<span class="pointer-events-none fixed bottom-4 right-3 z-40 sm:bottom-6 sm:right-5" aria-hidden="true" x-data="talkBubble()">
+<span class="pointer-events-none fixed bottom-1 right-1 z-40 sm:bottom-2 sm:right-2" aria-hidden="true" x-data="talkBubble()">
     <script>
         window.__mascotPhrases = {!! Illuminate\Support\Js::from(__('home.mascot_talk')) !!};
     </script>
