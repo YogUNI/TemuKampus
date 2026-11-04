@@ -437,6 +437,52 @@ Alpine.data('talkBubble', () => ({
     },
 }));
 
+// Demo "cara kerja": animasi browser mockup 3 langkah.
+// Auto-advance 5 dtk per step. Hanya jalan saat section terlihat di viewport.
+Alpine.data('howDemo', () => ({
+    step: 0,
+    running: false,
+    uploadText: 'Unggah file',
+    _t: null,
+
+    start() {
+        if (this.running) return;
+        this.running = true;
+        this._advance();
+    },
+
+    stop() {
+        this.running = false;
+        clearTimeout(this._t);
+    },
+
+    goTo(s) {
+        clearTimeout(this._t);
+        this.step = s;
+        this._updateUpload();
+        if (this.running) this._advance();
+    },
+
+    _advance() {
+        this._t = setTimeout(() => {
+            this.step = (this.step + 1) % 3;
+            this._updateUpload();
+            if (this.running) this._advance();
+        }, 5000);
+    },
+
+    _updateUpload() {
+        this.uploadText = 'Unggah file';
+        if (this.step === 1) {
+            setTimeout(() => { this.uploadText = 'bukti_tf.jpg'; }, 2600);
+        }
+    },
+
+    destroy() {
+        clearTimeout(this._t);
+    },
+}));
+
 Alpine.data('eventWizard', (initial = {}, i18n = {}) => ({
         step: 0,
         dirty: false,
@@ -495,11 +541,22 @@ Alpine.data('eventWizard', (initial = {}, i18n = {}) => ({
                 this.dirty = true;
             }, { deep: true });
 
-            window.addEventListener('beforeunload', this.warnBeforeLeaving);
+            // Simpan referensi handler terikat (bind) agar removeEventListener
+            // mendapat fungsi yang sama; tanpa bind, `this` di dalam handler
+            // = window dan guard tidak pernah aktif.
+            this._leaveGuard = this.warnBeforeLeaving.bind(this);
+            window.addEventListener('beforeunload', this._leaveGuard);
+
+            // Menyimpan lewat tombol submit bukan "meninggalkan halaman":
+            // bersihkan dirty sebelum submit agar dialog tidak muncul.
+            const form = this.$el.querySelector('form');
+            form?.addEventListener('submit', () => {
+                this.dirty = false;
+            });
         },
 
         destroy() {
-            window.removeEventListener('beforeunload', this.warnBeforeLeaving);
+            window.removeEventListener('beforeunload', this._leaveGuard);
         },
 
         warnBeforeLeaving(event) {

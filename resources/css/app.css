@@ -896,6 +896,106 @@
         }
     }
 
+    /* ---------- Demo "cara kerja": cursor + UI element animations ---------- */
+
+    /* Progress bar fills over 5s (matches step interval) */
+    @keyframes demo-progress {
+        from { width: 0; }
+        to   { width: 100%; }
+    }
+
+    /* Cursor path: step 1 — browse catalog */
+    @keyframes demo-cursor-browse {
+        0%        { left: 45%; top: 8%;  opacity: 0; }
+        8%        { left: 45%; top: 8%;  opacity: 1; }
+        25%       { left: 35%; top: 22%; }
+        35%, 42%  { left: 35%; top: 22%; }
+        65%       { left: 48%; top: 62%; }
+        80%, 92%  { left: 48%; top: 62%; }
+        100%      { left: 48%; top: 62%; opacity: 0; }
+    }
+
+    /* Cursor path: step 2 — register */
+    @keyframes demo-cursor-register {
+        0%        { left: 55%; top: 18%;  opacity: 0; }
+        8%        { left: 55%; top: 18%;  opacity: 1; }
+        25%       { left: 50%; top: 52%;  }
+        35%, 48%  { left: 50%; top: 52%;  }
+        70%       { left: 50%; top: 88%;  }
+        82%, 92%  { left: 50%; top: 88%;  }
+        100%      { left: 50%; top: 88%;  opacity: 0; }
+    }
+
+    /* Search bar typing effect */
+    @keyframes demo-type {
+        0%, 10%  { width: 0; }
+        30%      { width: 7rem; }
+        100%     { width: 7rem; }
+    }
+
+    /* Filter pill highlight */
+    @keyframes demo-pill-flash {
+        0%, 25%   { background: transparent; border-color: var(--color-ink-200); color: var(--color-ink-600); }
+        32%, 60%  { background: var(--color-cobalt-500); border-color: var(--color-cobalt-500); color: white; }
+        100%      { background: var(--color-cobalt-500); border-color: var(--color-cobalt-500); color: white; }
+    }
+
+    /* Card pop on cursor hover */
+    @keyframes demo-card-pop-0 {
+        0%, 100% { transform: scale(1); }
+    }
+    @keyframes demo-card-pop-1 {
+        0%, 55%  { transform: scale(1); border-color: var(--color-ink-200); box-shadow: none; }
+        65%, 90% { transform: scale(1.04); border-color: var(--color-cobalt-500); box-shadow: 0 8px 25px -5px rgba(36,71,245,0.25); }
+        100%     { transform: scale(1.04); border-color: var(--color-cobalt-500); }
+    }
+    @keyframes demo-card-pop-2 {
+        0%, 100% { transform: scale(1); }
+    }
+
+    /* Upload zone border flash */
+    @keyframes demo-upload-flash {
+        0%, 30%  { border-color: var(--color-ink-200); }
+        45%, 60% { border-color: var(--color-cobalt-500); background: rgba(36,71,245,0.04); }
+        100%     { border-color: var(--color-mint-500); background: rgba(20,163,127,0.06); }
+    }
+
+    /* Upload text change is handled by Alpine */
+    @keyframes demo-upload-text {
+        0%, 48%  { color: var(--color-ink-400); }
+        55%      { color: var(--color-mint-700); }
+        100%     { color: var(--color-mint-700); }
+    }
+
+    /* Submit button highlight */
+    @keyframes demo-submit-pop {
+        0%, 60%  { background: var(--color-ink-200); color: var(--color-ink-500); transform: scale(1); }
+        72%, 88% { background: var(--color-cobalt-500); color: white; transform: scale(1.02); box-shadow: 0 4px 15px -3px rgba(36,71,245,0.35); }
+        100%     { background: var(--color-cobalt-500); color: white; transform: scale(1); }
+    }
+
+    /* Ticket slide in */
+    @keyframes demo-ticket-in {
+        0%       { opacity: 0; transform: translateY(30px) scale(0.9); }
+        20%      { opacity: 1; transform: translateY(0) scale(1); }
+        100%     { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Confirmed badge pop */
+    @keyframes demo-badge-pop {
+        0%, 40%  { opacity: 0; transform: scale(0.5); }
+        50%      { opacity: 1; transform: scale(1.15); }
+        60%      { opacity: 1; transform: scale(1); }
+        100%     { opacity: 1; transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [class*="demo-cursor"],
+        [class*="demo-"] {
+            animation: none !important;
+        }
+    }
+
     /* ---------- Parallax poster hero (nilai --parallax diisi JS) ---------- */
     .hero-poster {
         translate: 0 var(--parallax, 0px);
