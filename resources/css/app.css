@@ -798,6 +798,26 @@
         animation: cat-talk 1.9s linear infinite;
     }
 
+    /* Tangan kanan mengangkat/lambaian sambil bicara. */
+    .cat-arm-r {
+        transform-box: fill-box;
+        transform-origin: 50% 15%;
+    }
+
+    .cat-speak .cat-arm-r {
+        animation: cat-wave 1.5s ease-in-out infinite;
+    }
+
+    @keyframes cat-wave {
+        0%, 100% { transform: rotate(0deg); }
+        14% { transform: rotate(-40deg); }
+        30% { transform: rotate(-12deg); }
+        45% { transform: rotate(-40deg); }
+        60% { transform: rotate(-10deg); }
+        76% { transform: rotate(-36deg); }
+        88% { transform: rotate(-14deg); }
+    }
+
     @keyframes cat-talk {
         0%, 100% { transform: scaleY(0.24); }
         12% { transform: scaleY(1); }
@@ -848,7 +868,8 @@
         .cat-head,
         .cat-ear-l,
         .cat-ear-r,
-        .cat-speak .cat-mouth {
+        .cat-speak .cat-mouth,
+        .cat-speak .cat-arm-r {
             animation: none;
         }
     }

@@ -35,7 +35,7 @@ class HomeController
          * (kelas belum ter-autoload ketika unserialize berjalan).
          */
         $heroHtml = Cache::remember(
-            'home.hero.v4.'.$audience,
+            'home.hero.v5.'.$audience,
             self::CACHE_TTL_SECONDS,
             fn (): string => view('home.sections.hero', ['events' => $this->heroEvents()])->render(),
         );

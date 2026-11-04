@@ -30,9 +30,8 @@
         <ellipse cx="118" cy="152" rx="62" ry="46" fill="var(--color-signal-500)" />
         <ellipse cx="118" cy="166" rx="40" ry="30" fill="var(--color-amber-100)" />
 
-        {{-- Cakar kiri & kanan di atas tiket --}}
+        {{-- Cakar di atas tiket: kiri diam, kanan berada di grup `cat-arm-r` (lambaian). --}}
         <ellipse cx="86" cy="140" rx="13" ry="24" fill="var(--color-signal-500)" transform="rotate(18 86 140)" />
-        <ellipse cx="150" cy="140" rx="13" ry="24" fill="var(--color-signal-500)" transform="rotate(-18 150 140)" />
 
         {{-- Tiket cobalt dengan takik & barcode --}}
         <g transform="rotate(-7 118 152)">
@@ -51,9 +50,12 @@
             <circle cx="97" cy="176" r="7" fill="var(--color-surface)" stroke="var(--color-ink-900)" stroke-width="1.5" />
         </g>
 
-        {{-- Bola cakar menutup tepi tiket --}}
+        {{-- Bola cakar menutup tepi tiket: tangan kiri diam, kanan bisa lambai (`cat-arm-r`). --}}
         <circle cx="88" cy="172" r="11" fill="var(--color-signal-500)" stroke="var(--color-signal-700)" stroke-width="2" />
-        <circle cx="144" cy="172" r="11" fill="var(--color-signal-500)" stroke="var(--color-signal-700)" stroke-width="2" />
+        <g class="cat-arm-r">
+            <ellipse cx="150" cy="140" rx="13" ry="24" fill="var(--color-signal-500)" transform="rotate(-18 150 140)" />
+            <circle cx="144" cy="172" r="11" fill="var(--color-signal-500)" stroke="var(--color-signal-700)" stroke-width="2" />
+        </g>
 
         {{-- Kepala: seluruh wajah satu grup agar bisa menoleh; telinga kedut per sisi. --}}
         <g class="cat-head">

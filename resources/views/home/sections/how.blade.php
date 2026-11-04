@@ -7,9 +7,7 @@
         {{-- Aksen geometris: lingkaran signal + garis perforasi, bukan gradien. --}}
         <span class="pointer-events-none absolute -right-16 -top-16 h-[190px] w-[190px] rounded-full bg-signal-500/90" aria-hidden="true"></span>
         <span class="pointer-events-none absolute -bottom-10 right-24 h-[90px] w-[90px] rounded-[18px] border-[3px] border-white/20" aria-hidden="true"></span>
-        <span class="pointer-events-none absolute -bottom-3 right-5 z-10 rotate-3">
-            <x-cat-mascot class="w-[86px]" />
-        </span>
+
 
         <div class="relative">
             <h2 id="judul-cara-kerja" class="font-display text-2xl font-extrabold tracking-[-0.02em] sm:text-[32px]">

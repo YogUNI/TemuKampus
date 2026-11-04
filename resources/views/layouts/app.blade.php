@@ -175,6 +175,8 @@
 
 <main id="konten" class="flex-1">
     @yield('content')
+
+    @include('home.sections.mascot')
 </main>
 
 <footer class="mt-16 border-t border-ink-200 bg-surface">
