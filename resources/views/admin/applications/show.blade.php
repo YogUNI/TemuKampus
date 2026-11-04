@@ -22,7 +22,7 @@
     {{-- Header --}}
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="font-heading text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
+            <h1 class="font-display text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
                 Pengajuan Penyelenggara #{{ $application->id }}
             </h1>
             <p class="mt-1 text-sm text-ink-600">
@@ -81,7 +81,7 @@
         <div class="space-y-6 lg:col-span-2">
             {{-- Data Organisasi --}}
             <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-card">
-                <h2 class="font-heading text-base font-bold text-ink-900 border-b border-ink-200 pb-3">
+                <h2 class="font-display text-base font-bold text-ink-900 border-b border-ink-200 pb-3">
                     Organisasi yang Dituju / Diusulkan
                 </h2>
 
@@ -114,7 +114,7 @@
 
                 <div class="mt-5 border-t border-ink-100 pt-4">
                     <span class="block text-xs font-medium text-ink-500">Alasan & Peran Pemohon di Organisasi:</span>
-                    <div class="mt-2 rounded-control bg-surface-100 p-4 text-sm leading-relaxed text-ink-800 whitespace-pre-line border border-ink-200">
+                    <div class="mt-2 rounded-control bg-ink-100 p-4 text-sm leading-relaxed text-ink-800 whitespace-pre-line border border-ink-200">
                         {{ $application->reason }}
                     </div>
                 </div>
@@ -123,7 +123,7 @@
             {{-- Riwayat Pengajuan Pemohon Sebelumnya --}}
             @if ($previousApplications->isNotEmpty())
                 <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-card">
-                    <h2 class="font-heading text-base font-bold text-ink-900 border-b border-ink-200 pb-3">
+                    <h2 class="font-display text-base font-bold text-ink-900 border-b border-ink-200 pb-3">
                         Riwayat Pengajuan Pemohon Sebelumnya
                     </h2>
 
@@ -161,14 +161,14 @@
                 <div class="space-y-6" x-data="{ actionTab: 'approve', note: '' }">
                     <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-card">
                         <div class="border-b border-ink-200 pb-3 flex items-center justify-between">
-                            <h2 class="font-heading text-base font-bold text-ink-900">
+                            <h2 class="font-display text-base font-bold text-ink-900">
                                 Keputusan Peninjauan Superadmin
                             </h2>
                             <div class="flex gap-2">
                                 <button
                                     type="button"
                                     x-on:click="actionTab = 'approve'"
-                                    x-bind:class="actionTab === 'approve' ? 'bg-mint-600 text-white shadow-sticker' : 'bg-surface-200 text-ink-700 hover:bg-surface-300'"
+                                    x-bind:class="actionTab === 'approve' ? 'bg-mint-600 text-white shadow-sticker' : 'bg-ink-100 text-ink-700 hover:bg-ink-200'"
                                     class="inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-xs font-semibold transition-colors duration-150"
                                 >
                                     <x-icon name="check" :size="16" /> Setujui
@@ -176,7 +176,7 @@
                                 <button
                                     type="button"
                                     x-on:click="actionTab = 'reject'"
-                                    x-bind:class="actionTab === 'reject' ? 'bg-danger-600 text-white shadow-sticker' : 'bg-surface-200 text-ink-700 hover:bg-surface-300'"
+                                    x-bind:class="actionTab === 'reject' ? 'bg-danger-600 text-white shadow-sticker' : 'bg-ink-100 text-ink-700 hover:bg-ink-200'"
                                     class="inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-xs font-semibold transition-colors duration-150"
                                 >
                                     <x-icon name="x" :size="16" /> Tolak
@@ -232,7 +232,7 @@
                                     </div>
                                 @endif
 
-                                <div class="rounded-control bg-surface-100 p-4 text-xs text-ink-700 border border-ink-200">
+                                <div class="rounded-control bg-ink-100 p-4 text-xs text-ink-700 border border-ink-200">
                                     <p>
                                         Dengan menyetujui pengajuan ini, akun <strong>{{ $application->user->name }}</strong> akan otomatis menjadi panitia (admin) dan terdaftar sebagai <strong>{{ $application->organization ? 'staf' : 'pemilik (owner)' }}</strong> di organisasi terkait. Notifikasi email M10 akan dikirimkan secara otomatis.
                                     </p>
@@ -259,21 +259,21 @@
                                         <button
                                             type="button"
                                             x-on:click="note = 'Data organisasi belum jelas. Harap lengkapi struktur kepengurusan dan kontak resmi.'"
-                                            class="inline-flex min-h-11 items-center rounded-control border border-ink-300 bg-surface px-3 py-1.5 text-xs text-ink-700 hover:bg-surface-100"
+                                            class="inline-flex min-h-11 items-center rounded-control border border-ink-300 bg-surface px-3 py-1.5 text-xs text-ink-700 hover:bg-ink-100"
                                         >
                                             Data organisasi belum jelas
                                         </button>
                                         <button
                                             type="button"
                                             x-on:click="note = 'Sudah ada organisasi serupa yang terdaftar. Silakan pilih opsi bergabung ke organisasi yang ada.'"
-                                            class="inline-flex min-h-11 items-center rounded-control border border-ink-300 bg-surface px-3 py-1.5 text-xs text-ink-700 hover:bg-surface-100"
+                                            class="inline-flex min-h-11 items-center rounded-control border border-ink-300 bg-surface px-3 py-1.5 text-xs text-ink-700 hover:bg-ink-100"
                                         >
                                             Sudah ada organisasi serupa
                                         </button>
                                         <button
                                             type="button"
                                             x-on:click="note = 'Perlu surat tugas pengurus atau SK organisasi resmi untuk membuktikan peranmu.'"
-                                            class="inline-flex min-h-11 items-center rounded-control border border-ink-300 bg-surface px-3 py-1.5 text-xs text-ink-700 hover:bg-surface-100"
+                                            class="inline-flex min-h-11 items-center rounded-control border border-ink-300 bg-surface px-3 py-1.5 text-xs text-ink-700 hover:bg-ink-100"
                                         >
                                             Perlu surat tugas pengurus
                                         </button>
@@ -308,7 +308,7 @@
         {{-- Kolom Kanan: Profil Pemohon (1 kolom) --}}
         <div class="space-y-6">
             <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-card">
-                <h2 class="font-heading text-base font-bold text-ink-900 border-b border-ink-200 pb-3">
+                <h2 class="font-display text-base font-bold text-ink-900 border-b border-ink-200 pb-3">
                     Profil Pemohon
                 </h2>
 

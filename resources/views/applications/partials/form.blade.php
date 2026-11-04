@@ -21,7 +21,7 @@
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label
                 class="relative flex cursor-pointer items-start gap-3 rounded-control border-[1.5px] p-4 transition-all duration-150"
-                x-bind:class="mode === 'existing' ? 'border-cobalt-500 bg-cobalt-50/40 text-cobalt-950 shadow-sticker' : 'border-surface-200 bg-surface hover:border-ink-300 text-ink-800'"
+                x-bind:class="mode === 'existing' ? 'border-cobalt-500 bg-cobalt-50/40 text-cobalt-950 shadow-sticker' : 'border-ink-200 bg-surface hover:border-ink-300 text-ink-800'"
             >
                 <input
                     type="radio"
@@ -41,7 +41,7 @@
 
             <label
                 class="relative flex cursor-pointer items-start gap-3 rounded-control border-[1.5px] p-4 transition-all duration-150"
-                x-bind:class="mode === 'new' ? 'border-cobalt-500 bg-cobalt-50/40 text-cobalt-950 shadow-sticker' : 'border-surface-200 bg-surface hover:border-ink-300 text-ink-800'"
+                x-bind:class="mode === 'new' ? 'border-cobalt-500 bg-cobalt-50/40 text-cobalt-950 shadow-sticker' : 'border-ink-200 bg-surface hover:border-ink-300 text-ink-800'"
             >
                 <input
                     type="radio"
@@ -168,7 +168,7 @@
     </div>
 
     {{-- Info Callout Tinjauan Admin --}}
-    <div class="flex items-start gap-3 rounded-control border border-ink-200 bg-surface-100 p-3.5 text-xs text-ink-700">
+    <div class="flex items-start gap-3 rounded-control border border-ink-200 bg-ink-100 p-3.5 text-xs text-ink-700">
         <x-icon name="shield-check" :size="16" class="mt-0.5 shrink-0 text-cobalt-600" />
         <p>
             Pengajuan ditinjau admin TemuKampus. Biasanya membutuhkan <strong>1–2 hari kerja</strong>. Pastikan data yang kamu kirimkan valid.
