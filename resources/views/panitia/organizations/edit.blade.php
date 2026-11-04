@@ -3,7 +3,7 @@
 @section('title', 'Ubah Profil ' . $organization->name)
 
 @section('content')
-<div id="konten" class="mx-auto w-full max-w-4xl p-4 sm:p-6 lg:p-8">
+<div class="mx-auto w-full max-w-4xl p-4 sm:p-6 lg:p-8">
 
     {{-- Breadcrumb & Back Link --}}
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">

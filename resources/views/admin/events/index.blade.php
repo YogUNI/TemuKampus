@@ -274,7 +274,8 @@
                                 {{-- Kolom Aksi --}}
                                 <td class="px-6 py-4 whitespace-nowrap text-right">
                                     <div class="flex items-center justify-end gap-2">
-                                        <a
+                                        @if (! ($event->isCancelled() && $event->registrations()->active()->doesntExist()))
+                                            <a
                                             href="{{ route('events.show', $event->slug) }}"
                                             target="_blank"
                                             rel="noopener noreferrer"
@@ -283,7 +284,8 @@
                                         >
                                             <x-icon name="external-link" :size="14" class="mr-1 text-ink-500" />
                                             Lihat
-                                        </a>
+                                            </a>
+                                        @endif
 
                                         @if ($event->hidden_at)
                                             <button
@@ -355,7 +357,8 @@
                         </div>
 
                         <div class="flex items-center justify-end gap-2 pt-2 border-t border-ink-100">
-                            <a
+                            @if (! ($event->isCancelled() && $event->registrations()->active()->doesntExist()))
+                                <a
                                 href="{{ route('events.show', $event->slug) }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -363,7 +366,8 @@
                             >
                                 <x-icon name="external-link" :size="14" class="mr-1 text-ink-500" />
                                 Pratinjau
-                            </a>
+                                </a>
+                            @endif
 
                             @if ($event->hidden_at)
                                 <button

@@ -335,7 +335,7 @@ class EventController
         $deleteEvent->handle($user, $event);
 
         return redirect()
-            ->route('panitia.events.create')
+            ->route('organizer.events.index')
             ->with('status', 'Draf acara berhasil dihapus.');
     }
 }

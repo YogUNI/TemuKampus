@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\RegistrationStatus;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
@@ -51,6 +52,44 @@ describe('Step 8.1b: UniqueCodeGenerator (reserve, claim, release)', function ()
 
         expect($code)->toBeGreaterThanOrEqual(1)
             ->and($code)->toBeLessThanOrEqual(999);
+    });
+
+    it('keeps the code shown in the form (preferred code) even when the reserve cache expired', function () {
+        $event = Event::factory()->published()->paid(50_000)->create([
+            'use_unique_code' => true,
+        ]);
+        $user = User::factory()->umb()->create();
+
+        $code = $this->generator->reserve($event, $user);
+        expect($code)->toBeGreaterThanOrEqual(1);
+
+        // Skenario nyata: form dibuka, lalu TTL cache habis sebelum submit.
+        Cache::flush();
+
+        expect($this->generator->claim($event, $user, $code))->toBe($code);
+    });
+
+    it('ignores a preferred code that another active registration already uses', function () {
+        $event = Event::factory()->published()->paid(50_000)->create([
+            'use_unique_code' => true,
+        ]);
+        $userA = User::factory()->umb()->create();
+        $userB = User::factory()->umb()->create();
+
+        $codeA = $this->generator->reserve($event, $userA);
+
+        Registration::factory()->create([
+            'event_id' => $event->id,
+            'user_id' => $userA->id,
+            'unique_code' => $codeA,
+            'amount_due' => 50_000 + $codeA,
+            'status' => RegistrationStatus::Confirmed,
+        ]);
+
+        $claimedB = $this->generator->claim($event, $userB, $codeA);
+
+        expect($claimedB)->not->toBe($codeA)
+            ->and($claimedB)->toBeGreaterThanOrEqual(0);
     });
 
     it('is idempotent: returns the same code on subsequent reserve calls for the same user', function () {

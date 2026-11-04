@@ -497,7 +497,7 @@ test('Journey 6: Pembersihan Berkas saat Draf Tanpa Pendaftar Dihapus', function
     ]);
 
     $response = $this->actingAs($env['panitiaA'])->delete(route('organizer.events.destroy', $event));
-    $response->assertRedirect(route('panitia.events.create'))
+    $response->assertRedirect(route('organizer.events.index'))
         ->assertSessionHas('status', 'Draf acara berhasil dihapus.');
 
     expect(Event::find($event->id))->toBeNull();

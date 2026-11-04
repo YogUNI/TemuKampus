@@ -71,7 +71,7 @@ class DashboardController
         $totalEventsCount = $organization->events()->count();
 
         $recentEvents = $organization->events()
-            ->with('category')
+            ->with(['category', 'organization'])
             ->withCount([
                 'registrations as active_registrations_count' => fn ($q) => $q->active(),
                 'registrations as pending_verification_count' => fn ($q) => $q->whereIn('status', [

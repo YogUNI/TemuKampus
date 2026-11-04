@@ -116,7 +116,7 @@
 
                         <div class="mt-3.5 grid gap-5 sm:grid-cols-[minmax(0,1fr)_200px]">
                             <div>
-                                <p class="text-sm text-ink-500">Total transfer tepat sebesar</p>
+                                <p class="text-sm text-ink-500">{{ __('registration.form.total_amount') }}</p>
                                 <p class="mt-1 font-display text-[38px] font-extrabold leading-[1.1] tracking-[-0.02em] tabular sm:text-[46px]">
                                     {{ \App\Support\Rupiah::format($amountDue) }}
                                 </p>
@@ -126,6 +126,8 @@
                                         {{ __('registration.form.unique_code_help', ['code' => $uniqueCode]) }}
                                     </p>
                                 @endif
+
+                                <input type="hidden" name="unique_code" value="{{ $uniqueCode > 0 ? $uniqueCode : '' }}">
 
                                 {{-- Rekening tujuan + salin --}}
                                 <div class="mt-3.5 flex items-center gap-2 rounded-[12px] border-[1.5px] border-ink-200 bg-paper px-4 py-2.5">

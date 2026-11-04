@@ -213,6 +213,68 @@ test('POST pendaftaran event berbayar sukses dengan bukti valid dan tersimpan di
         ->assertSessionHas('success', __('registration.flash.registration_submitted'));
 });
 
+test('kode unik yang ditampilkan di form ikut dikirim dan dipakai meski cache reserve kedaluwarsa (E-fix)', function () {
+    // 1. Buka form: kode unik di-reserve + dirender sebagai hidden field
+    $html = $this->actingAs($this->user)
+        ->get(route('registrations.create', $this->paidEvent->slug))
+        ->assertOk()
+        ->getContent();
+
+    preg_match('/name="unique_code" value="(\d+)"/', $html, $m);
+    expect($m[1] ?? null)->not->toBeNull('hidden unique_code tidak dirender');
+
+    $displayedCode = (int) $m[1];
+    expect($displayedCode)->toBeGreaterThanOrEqual(1);
+
+    // 2. Simulasikan TTL kedaluwarsa antara buka form dan submit
+    Cache::flush();
+
+    // 3. Submit dengan kode dari form — nominal tidak boleh bergeser
+    $proof = UploadedFile::fake()->image('bukti.jpg', 400, 400)->size(1500);
+    $response = $this->actingAs($this->user)
+        ->post(route('registrations.store', $this->paidEvent->slug), [
+            'consent' => '1',
+            'payment_proof' => $proof,
+            'unique_code' => (string) $displayedCode,
+        ]);
+
+    $registration = Registration::where('event_id', $this->paidEvent->id)
+        ->where('user_id', $this->user->id)
+        ->first();
+
+    expect($registration)->not->toBeNull()
+        ->and((int) $registration->unique_code)->toBe($displayedCode)
+        ->and($registration->amount_due)->toBe(50000 + $displayedCode);
+
+    $response->assertRedirect(route('tickets.show', $registration->ticket_code));
+});
+
+test('POST pendaftaran ditolak lapisan validasi saat kuota sudah penuh (BR-06, E-fix)', function () {
+    $other = User::factory()->umb()->create(['email_verified_at' => now()]);
+
+    // Penuhi kuota lewat registrasi orang lain
+    $this->paidEvent->update(['quota' => 1]);
+    Registration::factory()->create([
+        'event_id' => $this->paidEvent->id,
+        'user_id' => $other->id,
+        'status' => RegistrationStatus::Confirmed,
+        'unique_code' => 1,
+        'amount_due' => 50001,
+    ]);
+
+    $proof = UploadedFile::fake()->image('bukti.jpg', 400, 400)->size(1500);
+    $response = $this->actingAs($this->user)
+        ->post(route('registrations.store', $this->paidEvent->slug), [
+            'consent' => '1',
+            'payment_proof' => $proof,
+        ]);
+
+    $response->assertSessionHasErrors('quota');
+
+    expect(Registration::where('event_id', $this->paidEvent->id)->where('user_id', $this->user->id)->exists())
+        ->toBeFalse();
+});
+
 test('POST pendaftaran menangani double submit dan mengarahkan ke tiket yang sudah ada (F-19, E-25)', function () {
     // Daftarkan pertama kali
     $this->actingAs($this->user)

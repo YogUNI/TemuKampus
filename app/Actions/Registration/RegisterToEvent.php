@@ -46,6 +46,7 @@ class RegisterToEvent
         ?UploadedFile $proof = null,
         array $answers = [],
         bool $consent = true,
+        ?int $preferredCode = null,
     ): Registration {
         // 0. Guard persetujuan awal (F-19)
         throw_unless($consent, RegistrationException::consentRequired());
@@ -54,7 +55,7 @@ class RegisterToEvent
         $stored = $proof ? $this->proofs->store($proof, $event) : null;
 
         try {
-            return DB::transaction(function () use ($user, $event, $stored, $answers): Registration {
+            return DB::transaction(function () use ($user, $event, $stored, $answers, $preferredCode): Registration {
                 // 2. Kunci baris event: serialisasi pendaftar paralel untuk event ini (ARCH §7.4 #1).
                 /** @var Event $lockedEvent */
                 $lockedEvent = Event::query()
@@ -115,7 +116,7 @@ class RegisterToEvent
                 if ($lockedEvent->is_paid) {
                     throw_unless($stored !== null, RegistrationException::proofRequired());
 
-                    $claimedCode = $lockedEvent->use_unique_code ? $this->codes->claim($lockedEvent, $user) : 0;
+                    $claimedCode = $lockedEvent->use_unique_code ? $this->codes->claim($lockedEvent, $user, $preferredCode) : 0;
                     $uniqueCode = $claimedCode > 0 ? $claimedCode : null;
                     $amountDue = $this->codes->calculateAmountDue($lockedEvent, $claimedCode);
                     $status = RegistrationStatus::PendingVerification;

@@ -243,13 +243,15 @@
                                             >
                                                 Peserta
                                             </a>
-                                            <a
+                                            @can('update', $event)
+                                                <a
                                                 href="{{ route('organizer.events.edit', $event) }}"
                                                 class="inline-flex h-9 items-center gap-1 rounded-[9px] border-[1.5px] border-ink-200 px-2.5 text-xs font-semibold text-ink-800 transition-colors duration-150 hover:border-ink-900 hover:bg-ink-100"
                                                 title="Ubah event"
                                             >
                                                 Ubah
-                                            </a>
+                                                </a>
+                                            @endcan
                                         </div>
                                     </td>
                                 </tr>

@@ -92,6 +92,10 @@ return [
         'proof_transfer' => 'Bukti Transfer',
         'proof_uploaded' => 'Diunggah pada :time',
         'amount_transferred' => 'Total Pembayaran',
+        'transferred' => 'Ditransfer',
+        'event_cancelled_title' => 'Acara ini dibatalkan oleh penyelenggara',
+        'event_cancelled_default' => 'Mohon maaf atas ketidaknyamanannya.',
+        'event_cancelled_note' => 'Tiket tidak berlaku lagi. Panitia sudah mengabari lewat email.',
         'unique_code' => 'Termasuk kode unik :code',
         'verified_within' => 'Biasanya panitia memverifikasi dalam 1×24 jam.',
         'verifying_title' => 'Menunggu verifikasi',
@@ -121,11 +125,5 @@ return [
 
     'cancel_success' => 'Pendaftaran berhasil dibatalkan.',
     'resubmit_success' => 'Bukti baru terkirim.',
-
-    'placeholder' => [
-        'title' => 'Halaman tiket lengkap segera hadir',
-        'body' => 'Stepper status, tombol gabung grup WhatsApp, dan pembatalan pendaftaran dibangun di fase pendaftaran (F-20).',
-        'back' => 'Kembali ke tiket saya',
-    ],
 
 ];

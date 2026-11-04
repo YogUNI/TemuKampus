@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -149,6 +150,19 @@ class FacultyController extends Controller
             return redirect()
                 ->back()
                 ->withErrors(['faculty' => 'Fakultas tidak dapat dihapus karena masih terkait dengan organisasi.']);
+        }
+
+        // F-32: pivot event_faculties punya FK cascade — menghapus fakultas di sini
+        // akan melenyapkan sasaran eligibilitas event secara senyap (eligibility
+        // berubah jadi 'semua mahasiswa UMB'). Blokir bila event mengacu padanya.
+        $referencedByEvents = DB::table('event_faculties')
+            ->where('faculty_id', $faculty->id)
+            ->exists();
+
+        if ($referencedByEvents) {
+            return redirect()
+                ->back()
+                ->withErrors(['faculty' => 'Fakultas tidak dapat dihapus karena masih dipakai sebagai sasaran eligibilitas acara.']);
         }
 
         $facultyName = $faculty->name;

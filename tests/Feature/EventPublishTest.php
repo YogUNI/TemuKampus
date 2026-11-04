@@ -398,7 +398,7 @@ describe('Sub-step 6.7: Preview, Publish, Unpublish, Cancel, and Delete Event (F
         $response = $this->actingAs($data['user'])
             ->delete(route('organizer.events.destroy', $event));
 
-        $response->assertRedirect(route('panitia.events.create'))
+        $response->assertRedirect(route('organizer.events.index'))
             ->assertSessionHas('status', 'Draf acara berhasil dihapus.');
 
         // Soft deleted

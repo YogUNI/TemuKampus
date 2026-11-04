@@ -490,26 +490,10 @@
                                     </a>
                                 @endif
 
-                                @if ($registration->status === \App\Enums\RegistrationStatus::Confirmed)
-                                    <a
-                                        href="{{ route('tickets.show', $registration->ticket_code) }}"
-                                        target="_blank"
-                                        class="inline-flex min-h-9 items-center gap-1 rounded-control border border-ink-300 bg-surface px-2.5 py-1 text-xs font-semibold text-ink-800 transition hover:bg-ink-100"
-                                        title="Buka Halaman Tiket Peserta"
-                                    >
-                                        <x-icon name="ticket" :size="13" />
-                                        <span>Tiket</span>
-                                    </a>
-                                @elseif ($registration->status === \App\Enums\RegistrationStatus::PendingVerification || $registration->status === \App\Enums\RegistrationStatus::NeedsRevision)
-                                    <a
-                                        href="{{ route('organizer.verification.index', ['event' => $event, 'selected' => $registration->id]) }}"
-                                        class="inline-flex min-h-9 items-center gap-1 rounded-control border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
-                                        title="Tinjau Pembayaran di Antrean Verifikasi"
-                                    >
-                                        <x-icon name="check-circle" :size="13" />
-                                        <span>Verifikasi</span>
-                                    </a>
-                                @else
+                                @if (in_array($registration->status, [
+                                        \App\Enums\RegistrationStatus::PendingVerification,
+                                        \App\Enums\RegistrationStatus::NeedsRevision,
+                                    ], true))                                @else
                                     <span class="text-xs text-ink-400">-</span>
                                 @endif
                             </div>

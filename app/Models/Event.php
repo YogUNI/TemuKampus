@@ -6,6 +6,7 @@ use App\Enums\AccountType;
 use App\Enums\Audience;
 use App\Enums\EventFormat;
 use App\Enums\EventStatus;
+use App\Enums\OrganizationStatus;
 use App\Support\EligibilitySummary;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -215,7 +216,10 @@ class Event extends Model
     #[Scope]
     protected function visible(Builder $query): void
     {
-        $query->where('status', EventStatus::Published)->whereNull('hidden_at');
+        $query->where('status', EventStatus::Published)
+            ->whereNull('hidden_at')
+            // Organisasi yang ditangguhkan ikut tidak menampilkan acaranya (FR-SA-005)
+            ->whereHas('organization', fn (Builder $org) => $org->where('status', OrganizationStatus::Active));
     }
 
     /**

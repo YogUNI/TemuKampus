@@ -33,6 +33,8 @@ class OrganizationProfileController extends Controller
         Organization $organization,
         UpdateOrganizationProfile $updater
     ): RedirectResponse {
+        Gate::authorize('update', $organization);
+
         $updater->handle(
             $organization,
             $request->validated(),

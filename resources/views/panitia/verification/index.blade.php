@@ -809,7 +809,7 @@
                                         type="button"
                                         disabled
                                         class="inline-flex min-h-11 items-center gap-2 rounded-control bg-mint-600 px-5 py-2.5 text-xs font-bold text-white opacity-80"
-                                        title="Aksi eksekusi Setujui akan diaktifkan di Step 9.4"
+                                        title="Aksi tidak tersedia untuk registrasi ini."
                                     >
                                         <x-icon name="check" :size="16" />
                                         <span>Setujui Pembayaran</span>
@@ -967,7 +967,7 @@
                                                     type="button"
                                                     disabled
                                                     class="rounded-control bg-amber-500 px-4 py-2 text-xs font-bold text-white opacity-80"
-                                                    title="Eksekusi backend aksi akan diaktifkan di Step 9.4"
+                                                    title="Aksi tidak tersedia untuk registrasi ini."
                                                 >
                                                     Kirim Permintaan Revisi
                                                 </button>
@@ -1107,7 +1107,7 @@
                                                     type="button"
                                                     disabled
                                                     class="rounded-control bg-danger-600 px-4 py-2 text-xs font-bold text-white opacity-80"
-                                                    title="Eksekusi backend aksi akan diaktifkan di Step 9.4"
+                                                    title="Aksi tidak tersedia untuk registrasi ini."
                                                 >
                                                     Tolak Pendaftaran Secara Permanen
                                                 </button>

@@ -90,10 +90,18 @@ class UniqueCodeGenerator
      *
      * @return int Mengembalikan kode unik (1–999) atau 0 jika tidak ada kode unik.
      */
-    public function claim(Event $event, User $user): int
+    public function claim(Event $event, User $user, ?int $preferredCode = null): int
     {
         if (! $event->is_paid || ! $event->use_unique_code) {
             return 0;
+        }
+
+        // Kode yang ditampilkan di form (hidden field) diutamakan: peserta sudah
+        // melihat nominal itu, jadi jangan diam-diam ganti kode saat submit.
+        if ($preferredCode !== null && $preferredCode > 0 && ! $this->isCodeUsedInDb($event, $preferredCode)) {
+            $this->release($event, $preferredCode, $user);
+
+            return $preferredCode;
         }
 
         $userKey = $this->userKey($event, $user);

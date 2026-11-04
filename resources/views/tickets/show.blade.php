@@ -11,6 +11,7 @@
         $isRevision = $status === \App\Enums\RegistrationStatus::NeedsRevision;
         $isRejected = $status === \App\Enums\RegistrationStatus::Rejected;
         $isCancelled = $status === \App\Enums\RegistrationStatus::Cancelled;
+        $eventCancelled = $event->isCancelled();
 
         $hasProof = filled($registration->payment_proof_path);
         $proofUrl = $hasProof ? route('tickets.proof.show', $registration->ticket_code) : null;
@@ -238,7 +239,22 @@
                 {{-- Kartu aksi utama --}}
                 <div class="rounded-[16px] border-[1.5px] border-ink-900 bg-surface p-5">
 
-                    @if ($isConfirmed)
+                    @if ($eventCancelled)
+                        {{-- Acara batal oleh penyelenggara: link WA/online dimatikan (BR-15). --}}
+                        <div class="rounded-[12px] border-[1.5px] border-danger-500 bg-danger-100 p-3.5">
+                            <p class="flex items-center gap-1.5 text-sm font-bold text-danger-700">
+                                <x-icon name="ban" :size="16" />
+                                {{ __('ticket.detail.event_cancelled_title') }}
+                            </p>
+                            <p class="mt-1 text-[13px] leading-relaxed text-danger-700/90">
+                                {{ $event->cancellation_reason ?? __('ticket.detail.event_cancelled_default') }}
+                            </p>
+                        </div>
+
+                        @if ($isConfirmed)
+                            <p class="mt-3 text-[13px] leading-relaxed text-ink-500">{{ __('ticket.detail.event_cancelled_note') }}</p>
+                        @endif
+                    @elseif ($isConfirmed)
                         @php
                             // Bila tidak ada grup WA maupun sesi online, kalender naik jadi aksi utama.
                             $hasPrimaryAction = filled($event->wa_group_link)
@@ -299,7 +315,7 @@
                         @if ($event->is_paid)
                             <dl class="mt-4 grid gap-2 rounded-[12px] border-[1.5px] border-ink-200 bg-paper px-4 py-3 text-sm">
                                 <div class="flex items-center justify-between gap-3">
-                                    <dt class="text-ink-500">Ditransfer</dt>
+                                    <dt class="text-ink-500">{{ __('ticket.detail.transferred') }}</dt>
                                     <dd class="font-bold tabular text-ink-900">{{ \App\Support\Rupiah::format($registration->amount_due) }}</dd>
                                 </div>
 

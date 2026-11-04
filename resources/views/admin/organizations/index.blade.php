@@ -252,7 +252,8 @@
                                 {{-- Kolom Aksi --}}
                                 <td class="px-6 py-4 whitespace-nowrap text-right">
                                     <div class="flex items-center justify-end gap-2">
-                                        <a
+                                        @if (! $org->isSuspended())
+                                            <a
                                             href="{{ route('organizations.show', $org->slug) }}"
                                             target="_blank"
                                             rel="noopener noreferrer"
@@ -261,7 +262,8 @@
                                         >
                                             <x-icon name="external-link" :size="14" class="mr-1 text-ink-500" />
                                             Lihat
-                                        </a>
+                                            </a>
+                                        @endif
 
                                         @if ($org->isSuspended())
                                             <button

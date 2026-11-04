@@ -29,6 +29,13 @@ class PublishEvent
             ]);
         }
 
+        // BR-15: pembatalan permanent — event yang dibatalkan tidak boleh terbit lagi
+        if ($event->status === EventStatus::Cancelled) {
+            throw ValidationException::withMessages([
+                'event' => 'Acara yang sudah dibatalkan tidak dapat dipublikasikan kembali.',
+            ]);
+        }
+
         if ($event->organization->isSuspended()) {
             throw ValidationException::withMessages([
                 'event' => 'Organisasi ini sedang ditangguhkan sehingga tidak dapat mempublikasikan acara.',

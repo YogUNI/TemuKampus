@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Event;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class StoreRegistrationRequest extends FormRequest
 {
@@ -39,11 +40,38 @@ class StoreRegistrationRequest extends FormRequest
                 'mimes:jpeg,jpg,png,webp',
                 'max:4096', // 4 MB (ProofStorage::MAX_KB)
             ];
+
+            // Kode unik yang di-reserve saat form dibuka (lihat GET create).
+            if ($event->use_unique_code) {
+                $rules['unique_code'] = ['nullable', 'integer', 'min:1', 'max:999'];
+            }
         } else {
             $rules['payment_proof'] = ['nullable'];
         }
 
         return $rules;
+    }
+
+    /**
+     * Kuota penuh ditolak sedini mungkin (defense-in-depth; cek final di dalam
+     * transaksi RegisterToEvent tetap sumber kebenaran, BR-06).
+     */
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            /** @var Event|null $event */
+            $event = $this->route('event');
+
+            if (! $event instanceof Event || $event->quota === null) {
+                return;
+            }
+
+            $activeCount = $event->registrations()->active()->count();
+
+            if ($activeCount >= $event->quota) {
+                $validator->errors()->add('quota', __('registration.errors.FULL'));
+            }
+        });
     }
 
     /**

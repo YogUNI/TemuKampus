@@ -33,7 +33,7 @@ class CancelEvent
             ]);
         }
 
-        return DB::transaction(function () use ($user, $event, $trimmedReason): Event {
+        $lockedEvent = DB::transaction(function () use ($user, $event, $trimmedReason): Event {
             /** @var Event $lockedEvent */
             $lockedEvent = Event::query()->lockForUpdate()->findOrFail($event->id);
 
@@ -43,19 +43,22 @@ class CancelEvent
             $lockedEvent->cancelled_by = $user->id;
             $lockedEvent->save();
 
-            // Kirim notifikasi email ke semua pendaftar aktif (queued)
-            $activeRegistrations = $lockedEvent->registrations()
-                ->active()
-                ->with(['user', 'event.organization'])
-                ->get();
-
-            foreach ($activeRegistrations as $registration) {
-                if ($registration->user) {
-                    $registration->user->notify(new EventCancelledNotification($lockedEvent, $trimmedReason));
-                }
-            }
-
             return $lockedEvent;
         });
+
+        // Notifikasi DILUAR transaksi: kalau transaksi di-rollback, email tidak
+        // pernah terkirim; kalau sukses, worker tidak membaca data setengah jalan.
+        $activeRegistrations = $lockedEvent->registrations()
+            ->active()
+            ->with(['user', 'event.organization'])
+            ->get();
+
+        foreach ($activeRegistrations as $registration) {
+            if ($registration->user) {
+                $registration->user->notify(new EventCancelledNotification($lockedEvent, $trimmedReason));
+            }
+        }
+
+        return $lockedEvent;
     }
 }

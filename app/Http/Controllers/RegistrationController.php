@@ -109,6 +109,7 @@ class RegistrationController extends Controller
                 proof: $request->file('payment_proof'),
                 answers: (array) $request->input('answers', []),
                 consent: (bool) $request->boolean('consent'),
+                preferredCode: (int) $request->integer('unique_code') ?: null,
             );
         } catch (RegistrationException $e) {
             // Bila peserta sudah terdaftar aktif, arahkan langsung ke tiket yang ada

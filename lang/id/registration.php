@@ -54,6 +54,7 @@ return [
         'registration_cancelled' => 'Pendaftaran dibatalkan.',
         'proof_resubmitted' => 'Bukti baru terkirim.',
         'registration_approved' => 'Disetujui.',
+        'bulk_approved' => '%d pendaftaran berhasil disetujui sekaligus.',
         'registration_revision' => 'Revisi diminta.',
         'registration_rejected' => 'Ditolak.',
         'link_copied' => 'Link disalin.',

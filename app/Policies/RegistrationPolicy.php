@@ -58,6 +58,11 @@ class RegistrationPolicy
             return true;
         }
 
+        // Organisasi ditangguhkan: verifikasi & check-in dimatikan (FR-SA-005)
+        if ($registration->event->organization->isSuspended()) {
+            return false;
+        }
+
         return $user->organizations()
             ->where('organizations.id', $registration->event->organization_id)
             ->exists();
@@ -77,6 +82,11 @@ class RegistrationPolicy
         }
 
         if (! in_array($user->role, [Role::Admin, Role::Superadmin], true)) {
+            return false;
+        }
+
+        // Organisasi ditangguhkan: verifikasi & check-in dimatikan (FR-SA-005)
+        if ($registration->event->organization->isSuspended()) {
             return false;
         }
 

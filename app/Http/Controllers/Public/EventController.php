@@ -114,6 +114,11 @@ class EventController
             abort(404);
         }
 
+        // Organisasi ditangguhkan: detail acaranya tidak dibuka ke publik (FR-SA-005)
+        if ($event->organization->isSuspended()) {
+            abort(404);
+        }
+
         if ($event->status === EventStatus::Cancelled && $event->registrations()->active()->doesntExist()) {
             abort(404);
         }

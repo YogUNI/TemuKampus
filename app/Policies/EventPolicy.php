@@ -139,6 +139,11 @@ class EventPolicy
             return false;
         }
 
+        // Pembatalan bersifat permanen (BR-15): event yang dibatalkan tidak bisa diedit lagi
+        if ($event->status === EventStatus::Cancelled) {
+            return false;
+        }
+
         if ($event->organization->isSuspended()) {
             return false;
         }
@@ -159,7 +164,7 @@ class EventPolicy
             return true;
         }
 
-        if ($event->hidden_at !== null || $event->organization->isSuspended()) {
+        if ($event->hidden_at !== null || $event->status === EventStatus::Cancelled || $event->organization->isSuspended()) {
             return false;
         }
 

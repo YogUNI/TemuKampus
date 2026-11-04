@@ -296,9 +296,15 @@ class RegistrationController
                 ->get();
         }
 
+        // Sidebar panel: badge & tautan Verifikasi memakai antrean yang sudah dimuat (0 query tambahan).
+        $panelPendingVerifications = $queue->count();
+        $panelVerificationHref = route('organizer.verification.index', $event);
+
         return view('panitia.verification.index', [
             'event' => $event,
             'organization' => $event->organization,
+            'panelPendingVerifications' => $panelPendingVerifications,
+            'panelVerificationHref' => $panelVerificationHref,
             'queue' => $queue,
             'selected' => $selected,
             'currentIndex' => $currentIndex,
@@ -338,7 +344,7 @@ class RegistrationController
         if ($returnTo === 'peserta') {
             return redirect()
                 ->route('organizer.registrations.index', $event)
-                ->with('success', 'Disetujui.');
+                ->with('success', __('registration.flash.registration_approved'));
         }
 
         $redirectParams = ['event' => $event];
@@ -348,7 +354,7 @@ class RegistrationController
 
         return redirect()
             ->route('organizer.verification.index', $redirectParams)
-            ->with('success', 'Disetujui.');
+            ->with('success', __('registration.flash.registration_approved'));
     }
 
     /**
@@ -379,7 +385,7 @@ class RegistrationController
         if ($returnTo === 'peserta') {
             return redirect()
                 ->route('organizer.registrations.index', $event)
-                ->with('success', 'Revisi diminta.');
+                ->with('success', __('registration.flash.registration_revision'));
         }
 
         $redirectParams = ['event' => $event];
@@ -389,7 +395,7 @@ class RegistrationController
 
         return redirect()
             ->route('organizer.verification.index', $redirectParams)
-            ->with('success', 'Revisi diminta.');
+            ->with('success', __('registration.flash.registration_revision'));
     }
 
     /**
@@ -420,7 +426,7 @@ class RegistrationController
         if ($returnTo === 'peserta') {
             return redirect()
                 ->route('organizer.registrations.index', $event)
-                ->with('success', 'Ditolak.');
+                ->with('success', __('registration.flash.registration_rejected'));
         }
 
         $redirectParams = ['event' => $event];
@@ -430,7 +436,7 @@ class RegistrationController
 
         return redirect()
             ->route('organizer.verification.index', $redirectParams)
-            ->with('success', 'Ditolak.');
+            ->with('success', __('registration.flash.registration_rejected'));
     }
 
     /**
@@ -517,7 +523,7 @@ class RegistrationController
         $result = $action->handle($event, $selectedIds, $actor);
 
         $msg = sprintf(
-            '%d pendaftaran berhasil disetujui sekaligus.%s',
+            __('registration.flash.bulk_approved').'%2$s',
             $result['approved_count'],
             $result['skipped_count'] > 0 ? " ({$result['skipped_count']} dilewati karena status bukan pending)" : ''
         );

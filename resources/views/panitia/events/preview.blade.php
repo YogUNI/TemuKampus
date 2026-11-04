@@ -262,7 +262,9 @@
                                 <button
                                     type="button"
                                     disabled
-                                    title="Acara tidak dapat dikembalikan ke draf karena sudah ada pendaftaran aktif (BR-28)."
+                                    title="{{ $event->hidden_at !== null
+                                        ? 'Acara disembunyikan Superadmin sehingga tidak bisa diubah statusnya.'
+                                        : 'Acara tidak dapat dikembalikan ke draf karena sudah ada pendaftaran aktif (BR-28).' }}"
                                     class="inline-flex min-h-11 cursor-not-allowed items-center gap-1.5 rounded-control border-[1.5px] border-ink-200 bg-surface px-3 py-1.5 text-sm font-semibold text-ink-400 opacity-60"
                                 >
                                     <x-icon name="undo" :size="16" />
@@ -481,15 +483,17 @@
                         </div>
                     </dl>
 
-                    <div class="mt-6 border-t border-ink-100 pt-4">
-                        <a
-                            href="{{ route('organizer.events.edit', $event) }}"
-                            class="flex min-h-11 w-full items-center justify-center gap-2 rounded-control border-[1.5px] border-ink-900 bg-surface px-4 py-2 text-sm font-semibold text-ink-900 transition hover:bg-ink-50"
-                        >
-                            <x-icon name="pencil" :size="16" />
-                            Ubah Pengaturan Acara
-                        </a>
-                    </div>
+                    @can('update', $event)
+                        <div class="mt-6 border-t border-ink-100 pt-4">
+                            <a
+                                href="{{ route('organizer.events.edit', $event) }}"
+                                class="flex min-h-11 w-full items-center justify-center gap-2 rounded-control border-[1.5px] border-ink-900 bg-surface px-4 py-2 text-sm font-semibold text-ink-900 transition hover:bg-ink-50"
+                            >
+                                <x-icon name="pencil" :size="16" />
+                                Ubah Pengaturan Acara
+                            </a>
+                        </div>
+                    @endcan
                 </div>
             </aside>
         </div>
