@@ -100,17 +100,172 @@
                     >
                 </div>
 
-                <label for="filter-format" class="sr-only">Saring format</label>
-                <select
-                    id="filter-format"
-                    name="format"
-                    class="h-11 rounded-[12px] border-[1.5px] border-ink-200 bg-surface px-3 text-sm font-medium text-ink-900 focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-cobalt-500 sm:w-44"
+                {{-- Custom Animated Dropdown Format Acara --}}
+                <div
+                    class="relative sm:w-56"
+                    x-data="{
+                        open: false,
+                        selected: @js($format),
+                        select(val) {
+                            this.selected = val;
+                            this.open = false;
+                            this.$nextTick(() => {
+                                $el.closest('form').submit();
+                            });
+                        }
+                    }"
+                    x-on:click.outside="open = false"
+                    x-on:keydown.escape.window="open = false"
                 >
-                    <option value="semua" @selected($format === 'semua')>Semua format</option>
-                    <option value="offline" @selected($format === 'offline')>Tatap muka</option>
-                    <option value="online" @selected($format === 'online')>Daring</option>
-                    <option value="hybrid" @selected($format === 'hybrid')>Hibrida</option>
-                </select>
+                    <input type="hidden" name="format" :value="selected" value="{{ $format }}">
+
+                    {{-- Trigger Button --}}
+                    <button
+                        type="button"
+                        x-on:click="open = !open"
+                        class="inline-flex h-11 w-full items-center justify-between gap-2.5 rounded-[12px] border-[1.5px] border-ink-200 bg-surface px-3 text-sm font-semibold text-ink-900 shadow-xs transition-all duration-150 hover:border-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500"
+                        :class="open ? 'border-ink-900 ring-2 ring-cobalt-500/20 shadow-sm' : ''"
+                        aria-haspopup="listbox"
+                        :aria-expanded="open"
+                    >
+                        <span class="flex items-center gap-2 truncate">
+                            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-cobalt-50 text-cobalt-600">
+                                <span x-show="selected === 'offline'"><x-icon name="map-pin" :size="13" /></span>
+                                <span x-show="selected === 'online'" x-cloak><x-icon name="video" :size="13" /></span>
+                                <span x-show="selected === 'hybrid'" x-cloak><x-icon name="layers" :size="13" /></span>
+                                <span x-show="selected === 'semua'" x-cloak><x-icon name="filter" :size="13" /></span>
+                            </span>
+                            <span class="truncate">
+                                <span x-show="selected === 'offline'">Tatap muka</span>
+                                <span x-show="selected === 'online'" x-cloak>Daring</span>
+                                <span x-show="selected === 'hybrid'" x-cloak>Hibrida</span>
+                                <span x-show="selected === 'semua'" x-cloak>Semua format</span>
+                            </span>
+                        </span>
+
+                        <span class="shrink-0 text-ink-400 transition-transform duration-200" :class="open ? 'rotate-180 text-ink-900' : ''">
+                            <x-icon name="chevron-down" :size="14" />
+                        </span>
+                    </button>
+
+                    {{-- Menu Popover dengan Animasi Halus & Desain Elegan --}}
+                    <div
+                        x-show="open"
+                        x-cloak
+                        x-transition:enter="transition ease-out duration-200"
+                        x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                        x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                        x-transition:leave="transition ease-in duration-150"
+                        x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                        x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                        class="absolute right-0 top-full z-50 mt-1.5 w-72 rounded-[16px] border-[1.5px] border-ink-900 bg-surface p-1.5 shadow-[4px_4px_0_0_var(--color-ink-900)]"
+                        role="listbox"
+                        aria-label="Pilih format acara"
+                    >
+                        <div class="px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-ink-400">
+                            Pilih Format Acara
+                        </div>
+
+                        <div class="space-y-1">
+                            {{-- Opsi: Semua format --}}
+                            <button
+                                type="button"
+                                x-on:click="select('semua')"
+                                class="flex w-full items-center gap-3 rounded-[10px] p-2 text-left transition-colors duration-150 hover:bg-ink-100"
+                                :class="selected === 'semua' ? 'bg-cobalt-50 text-cobalt-900 font-semibold' : 'text-ink-800'"
+                                role="option"
+                                :aria-selected="selected === 'semua'"
+                            >
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border-[1.5px] transition-colors"
+                                    :class="selected === 'semua' ? 'border-cobalt-500 bg-white text-cobalt-600 shadow-xs' : 'border-ink-200 bg-paper text-ink-600'">
+                                    <x-icon name="filter" :size="15" />
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-[13px] font-bold leading-tight">Semua format</p>
+                                    <p class="text-[11px] text-ink-500">Tampilkan seluruh kategori format</p>
+                                </div>
+                                <span x-show="selected === 'semua'" x-cloak class="shrink-0 text-cobalt-600 font-bold">
+                                    <x-icon name="check" :size="16" />
+                                </span>
+                            </button>
+
+                            {{-- Opsi 1: Tatap muka (Offline) --}}
+                            <button
+                                type="button"
+                                x-on:click="select('offline')"
+                                class="flex w-full items-center gap-3 rounded-[10px] p-2 text-left transition-colors duration-150 hover:bg-ink-100"
+                                :class="selected === 'offline' ? 'bg-cobalt-50 text-cobalt-900 font-semibold' : 'text-ink-800'"
+                                role="option"
+                                :aria-selected="selected === 'offline'"
+                            >
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border-[1.5px] transition-colors"
+                                    :class="selected === 'offline' ? 'border-cobalt-500 bg-white text-cobalt-600 shadow-xs' : 'border-ink-200 bg-signal-50 text-signal-600'">
+                                    <x-icon name="map-pin" :size="15" />
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <p class="text-[13px] font-bold leading-tight">Tatap muka</p>
+                                        <span class="rounded-[5px] bg-ink-100 px-1.5 py-0.5 text-[10px] font-bold text-ink-600">Offline</span>
+                                    </div>
+                                    <p class="text-[11px] text-ink-500">Hadir langsung di lokasi kampus</p>
+                                </div>
+                                <span x-show="selected === 'offline'" x-cloak class="shrink-0 text-cobalt-600 font-bold">
+                                    <x-icon name="check" :size="16" />
+                                </span>
+                            </button>
+
+                            {{-- Opsi 2: Daring (Online) --}}
+                            <button
+                                type="button"
+                                x-on:click="select('online')"
+                                class="flex w-full items-center gap-3 rounded-[10px] p-2 text-left transition-colors duration-150 hover:bg-ink-100"
+                                :class="selected === 'online' ? 'bg-cobalt-50 text-cobalt-900 font-semibold' : 'text-ink-800'"
+                                role="option"
+                                :aria-selected="selected === 'online'"
+                            >
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border-[1.5px] transition-colors"
+                                    :class="selected === 'online' ? 'border-cobalt-500 bg-white text-cobalt-600 shadow-xs' : 'border-ink-200 bg-mint-50 text-mint-700'">
+                                    <x-icon name="video" :size="15" />
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <p class="text-[13px] font-bold leading-tight">Daring</p>
+                                        <span class="rounded-[5px] bg-ink-100 px-1.5 py-0.5 text-[10px] font-bold text-ink-600">Online</span>
+                                    </div>
+                                    <p class="text-[11px] text-ink-500">Via Zoom, Google Meet, YouTube</p>
+                                </div>
+                                <span x-show="selected === 'online'" x-cloak class="shrink-0 text-cobalt-600 font-bold">
+                                    <x-icon name="check" :size="16" />
+                                </span>
+                            </button>
+
+                            {{-- Opsi 3: Hibrida (Hybrid) --}}
+                            <button
+                                type="button"
+                                x-on:click="select('hybrid')"
+                                class="flex w-full items-center gap-3 rounded-[10px] p-2 text-left transition-colors duration-150 hover:bg-ink-100"
+                                :class="selected === 'hybrid' ? 'bg-cobalt-50 text-cobalt-900 font-semibold' : 'text-ink-800'"
+                                role="option"
+                                :aria-selected="selected === 'hybrid'"
+                            >
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border-[1.5px] transition-colors"
+                                    :class="selected === 'hybrid' ? 'border-cobalt-500 bg-white text-cobalt-600 shadow-xs' : 'border-ink-200 bg-cobalt-50 text-cobalt-600'">
+                                    <x-icon name="layers" :size="15" />
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <p class="text-[13px] font-bold leading-tight">Hibrida</p>
+                                        <span class="rounded-[5px] bg-ink-100 px-1.5 py-0.5 text-[10px] font-bold text-ink-600">Hybrid</span>
+                                    </div>
+                                    <p class="text-[11px] text-ink-500">Gabungan tatap muka & daring</p>
+                                </div>
+                                <span x-show="selected === 'hybrid'" x-cloak class="shrink-0 text-cobalt-600 font-bold">
+                                    <x-icon name="check" :size="16" />
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
                 <button type="submit" class="inline-flex h-11 items-center justify-center gap-2 rounded-[12px] border-[1.5px] border-ink-900 bg-surface px-4 text-sm font-bold text-ink-900 transition-colors duration-150 hover:bg-ink-100">
                     Terapkan
