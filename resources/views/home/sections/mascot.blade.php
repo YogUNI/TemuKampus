@@ -6,7 +6,7 @@
     Keseluruhan animasi mati pada prefers-reduced-motion (bubble tetap
     terbuka dengan kalimat pertama).
 --}}
-<span class="pointer-events-none fixed bottom-[104px] right-3 z-40 sm:bottom-16 sm:right-5" aria-hidden="true" x-data="talkBubble()">
+<span class="pointer-events-none fixed bottom-4 right-3 z-40 sm:bottom-6 sm:right-5" aria-hidden="true" x-data="talkBubble()">
     <script>
         window.__mascotPhrases = {!! Illuminate\Support\Js::from(__('home.mascot_talk')) !!};
     </script>
@@ -15,7 +15,7 @@
     <span
         x-show="speaking"
         x-cloak
-        class="absolute bottom-6 right-[130px] w-[140px] rounded-[14px] border-[1.5px] border-ink-900 bg-surface px-3 py-2.5 text-center shadow-sticker sm:right-[160px] sm:w-[148px]"
+        class="absolute bottom-10 right-[92px] w-[136px] rounded-[14px] border-[1.5px] border-ink-900 bg-surface px-3 py-2.5 text-center shadow-sticker sm:right-[116px] sm:w-[148px]"
         x-transition:enter="transition origin-bottom-right duration-300 ease-out"
         x-transition:enter-start="scale-75 opacity-0 translate-y-2"
         x-transition:enter-end="scale-100 opacity-100 translate-y-0"
