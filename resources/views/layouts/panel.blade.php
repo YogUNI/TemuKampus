@@ -58,10 +58,20 @@
 
 <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-[12px] focus:bg-ink-900 focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-white">Lewati ke konten</a>
 
-<div x-data="{ drawer: false }" x-on:keydown.escape.window="drawer = false">
+<div
+    x-data="{
+        drawer: false,
+        sidebarOpen: localStorage.getItem('panel_sidebar_open') !== 'false',
+        toggleSidebar() {
+            this.sidebarOpen = !this.sidebarOpen;
+            localStorage.setItem('panel_sidebar_open', this.sidebarOpen);
+        }
+    }"
+    x-on:keydown.escape.window="drawer = false"
+>
 
     {{-- Topbar mobile --}}
-    <div class="sticky top-0 z-30 flex h-16 items-center gap-2 border-b-[1.5px] border-ink-900 bg-ink-900 px-4 lg:hidden">
+    <div class="sticky top-0 z-30 flex h-16 items-center gap-2 border-b-[1.5px] border-cobalt-700 bg-cobalt-600 px-4 lg:hidden">
         <button
             type="button"
             x-on:click="drawer = true"
@@ -74,38 +84,45 @@
 
         <a href="{{ url('/') }}" class="flex min-h-11 items-center gap-2" aria-label="TemuKampus — ke beranda">
             <x-brand-mark :size="26" variant="invert" />
-            <span class="font-display text-base font-extrabold tracking-[-0.03em] text-white">Temu<span class="font-medium">Kampus</span></span>
+            <span class="font-display text-base font-extrabold tracking-[-0.03em] text-white">Temu<span class="font-medium text-white/80">Kampus</span></span>
         </a>
 
-        <a href="{{ url('/') }}" class="ml-auto inline-flex min-h-11 items-center px-2 text-sm font-medium text-white/70 hover:text-white">Lihat situs</a>
+        <a href="{{ url('/') }}" class="ml-auto inline-flex min-h-11 items-center px-2 text-sm font-medium text-white/80 hover:text-white">Lihat situs</a>
     </div>
 
     <div class="flex w-full">
 
         {{-- Sidebar desktop --}}
-        <aside class="hidden w-[248px] shrink-0 lg:block">
-            <div class="sticky top-0 flex h-dvh flex-col bg-ink-900 px-3 py-4 text-white">
+        <aside
+            class="hidden shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] lg:block"
+            :class="sidebarOpen ? 'w-[248px]' : 'w-0'"
+            aria-label="Sidebar navigasi"
+        >
+            <div
+                class="w-[248px] sticky top-0 flex h-dvh flex-col bg-cobalt-600 px-3 py-4 text-white transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
+                :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+            >
 
                 <a href="{{ url('/') }}" class="flex items-center gap-2 px-2 py-1" aria-label="TemuKampus — ke beranda">
                     <x-brand-mark :size="30" variant="invert" />
-                    <span class="font-display text-[19px] font-extrabold tracking-[-0.03em] text-white">Temu<span class="font-medium">Kampus</span></span>
+                    <span class="font-display text-[19px] font-extrabold tracking-[-0.03em] text-white">Temu<span class="font-medium text-white/80">Kampus</span></span>
                 </a>
 
                 {{-- Identitas organisasi aktif + pemilih --}}
                 @if ($isSuperadmin)
-                    <div class="mt-5 rounded-[12px] border border-white/10 bg-white/5 px-3 py-2.5">
-                        <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-white/50">Mode</p>
+                    <div class="mt-5 rounded-[12px] border border-white/20 bg-white/10 px-3 py-2.5">
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-white/70">Mode</p>
                         <p class="mt-0.5 text-sm font-bold text-white">Superadmin</p>
                     </div>
                 @elseif ($activeOrg)
-                    <div class="mt-5 rounded-[12px] border border-white/10 bg-white/5 px-3 py-2.5">
+                    <div class="mt-5 rounded-[12px] border border-white/20 bg-white/10 px-3 py-2.5">
                         <div class="flex items-center gap-2.5">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-white/20 bg-cobalt-500 font-display text-[11px] font-extrabold text-white" aria-hidden="true">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-white/30 bg-white font-display text-[11px] font-extrabold text-cobalt-600 shadow-xs" aria-hidden="true">
                                 {{ $activeOrg->initials() }}
                             </span>
                             <div class="min-w-0">
                                 <p class="truncate text-[13px] font-bold leading-tight text-white">{{ $activeOrg->name }}</p>
-                                <p class="truncate text-[11px] text-white/50">{{ $activeOrg->type->label() }}</p>
+                                <p class="truncate text-[11px] text-white/70">{{ $activeOrg->type->label() }}</p>
                             </div>
                         </div>
 
@@ -118,15 +135,15 @@
                                         id="org-switcher-desktop"
                                         name="organization_id"
                                         onchange="this.form.submit()"
-                                        class="block min-h-9 w-full appearance-none rounded-[8px] border border-white/15 bg-ink-800 py-1 pl-2.5 pr-7 text-[12px] font-semibold text-white focus:border-white/40 focus:outline-none"
+                                        class="block min-h-9 w-full appearance-none rounded-[8px] border border-white/20 bg-cobalt-700/90 py-1 pl-2.5 pr-7 text-[12px] font-semibold text-white focus:border-white/50 focus:outline-none"
                                     >
                                         @foreach ($userOrganizations as $org)
-                                            <option value="{{ $org->id }}" @selected($org->id === $activeOrg->id)>
-                                            {{ $org->name }} ({{ ($org->pivot->role === 'owner' || $org->pivot->role === \App\Enums\OrganizationRole::Owner) ? 'Owner' : 'Staff' }})
-                                        </option>
+                                            <option value="{{ $org->id }}" @selected($org->id === $activeOrg->id) class="bg-cobalt-700 text-white">
+                                                {{ $org->name }} ({{ ($org->pivot->role === 'owner' || $org->pivot->role === \App\Enums\OrganizationRole::Owner) ? 'Owner' : 'Staff' }})
+                                            </option>
                                         @endforeach
                                     </select>
-                                    <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-white/50">
+                                    <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-white/70">
                                         <x-icon name="chevron-down" :size="13" />
                                     </span>
                                 </div>
@@ -140,13 +157,13 @@
                         <a
                             href="{{ $item['href'] }}"
                             @if ($item['active']) aria-current="page" @endif
-                            class="{{ $navClass }} {{ $item['active'] ? 'bg-white text-ink-900 shadow-[0_2px_0_0_rgba(0,0,0,0.35)]' : 'text-white/70 hover:bg-white/10 hover:text-white' }}"
+                            class="{{ $navClass }} {{ $item['active'] ? 'bg-white text-cobalt-700 shadow-[0_2px_0_0_rgba(0,0,0,0.25)]' : 'text-white/80 hover:bg-white/10 hover:text-white' }}"
                         >
-                            <x-icon :name="$item['icon']" :size="17" class="{{ $item['active'] ? 'text-ink-900' : 'text-white/50 group-hover:text-white' }}" />
+                            <x-icon :name="$item['icon']" :size="17" class="{{ $item['active'] ? 'text-cobalt-700' : 'text-white/70 group-hover:text-white' }}" />
                             <span>{{ $item['label'] }}</span>
 
                             @if (! empty($item['badge']))
-                                <span class="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-signal-500 px-1.5 py-0.5 text-[11px] font-bold tabular text-ink-900">
+                                <span class="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-signal-500 px-1.5 py-0.5 text-[11px] font-bold tabular text-ink-900 shadow-xs">
                                     {{ $item['badge'] }}
                                 </span>
                             @endif
@@ -154,29 +171,29 @@
                     @endforeach
                 </nav>
 
-                <div class="mt-auto space-y-2 border-t border-white/10 pt-3">
-                    <a href="{{ url('/') }}" class="flex min-h-10 items-center gap-2.5 rounded-[10px] px-2 text-[13px] font-medium text-white/60 hover:bg-white/10 hover:text-white">
+                <div class="mt-auto space-y-2 border-t border-white/15 pt-3">
+                    <a href="{{ url('/') }}" class="flex min-h-10 items-center gap-2.5 rounded-[10px] px-2 text-[13px] font-medium text-white/75 hover:bg-white/10 hover:text-white">
                         <x-icon name="external-link" :size="15" />
                         Lihat situs
                     </a>
 
                     <div class="flex items-center gap-2.5 rounded-[10px] px-2 py-1.5">
                         @if ($user?->avatar_path)
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->avatar_path) }}" alt="" class="h-8 w-8 shrink-0 rounded-full border border-white/20 object-cover">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->avatar_path) }}" alt="" class="h-8 w-8 shrink-0 rounded-full border border-white/30 object-cover">
                         @else
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-[11px] font-bold uppercase text-white" aria-hidden="true">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20 text-[11px] font-bold uppercase text-white" aria-hidden="true">
                                 {{ mb_substr((string) $user?->name, 0, 2) }}
                             </span>
                         @endif
                         <div class="min-w-0">
                             <p class="truncate text-[12.5px] font-semibold text-white">{{ $user?->name }}</p>
-                            <p class="truncate text-[11px] text-white/45">{{ $user?->email }}</p>
+                            <p class="truncate text-[11px] text-white/60">{{ $user?->email }}</p>
                         </div>
                     </div>
 
                     <form method="post" action="{{ url('/logout') }}">
                         @csrf
-                        <button type="submit" class="flex min-h-10 w-full items-center gap-2.5 rounded-[10px] px-2 text-[13px] font-medium text-white/60 hover:bg-white/10 hover:text-white">
+                        <button type="submit" class="flex min-h-10 w-full items-center gap-2.5 rounded-[10px] px-2 text-[13px] font-medium text-white/75 hover:bg-white/10 hover:text-white">
                             <x-icon name="log-out" :size="15" />
                             Keluar
                         </button>
@@ -190,7 +207,7 @@
             <div class="absolute inset-0 bg-ink-900/60" x-on:click="drawer = false" aria-hidden="true"></div>
 
             <aside
-                class="absolute inset-y-0 left-0 flex w-[268px] max-w-[85%] flex-col bg-ink-900 px-3 py-4 text-white"
+                class="absolute inset-y-0 left-0 flex w-[268px] max-w-[85%] flex-col bg-cobalt-600 px-3 py-4 text-white"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Menu panel"
@@ -198,28 +215,28 @@
                 <div class="flex items-center justify-between px-1">
                     <a href="{{ url('/') }}" class="flex items-center gap-2">
                         <x-brand-mark :size="26" variant="invert" />
-                        <span class="font-display text-base font-extrabold tracking-[-0.03em] text-white">Temu<span class="font-medium">Kampus</span></span>
+                        <span class="font-display text-base font-extrabold tracking-[-0.03em] text-white">Temu<span class="font-medium text-white/80">Kampus</span></span>
                     </a>
 
                     <button
                         type="button"
                         x-on:click="drawer = false"
                         aria-label="Tutup menu"
-                        class="inline-flex h-11 w-11 items-center justify-center rounded-[10px] text-white/70 hover:bg-white/10 hover:text-white"
+                        class="inline-flex h-11 w-11 items-center justify-center rounded-[10px] text-white/80 hover:bg-white/10 hover:text-white"
                     >
                         <x-icon name="x" />
                     </button>
                 </div>
 
                 @if ($activeOrg)
-                    <div class="mt-4 rounded-[12px] border border-white/10 bg-white/5 px-3 py-2.5">
+                    <div class="mt-4 rounded-[12px] border border-white/20 bg-white/10 px-3 py-2.5">
                         <div class="flex items-center gap-2.5">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-white/20 bg-cobalt-500 font-display text-[11px] font-extrabold text-white" aria-hidden="true">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-white/30 bg-white font-display text-[11px] font-extrabold text-cobalt-600 shadow-xs" aria-hidden="true">
                                 {{ $activeOrg->initials() }}
                             </span>
                             <div class="min-w-0">
                                 <p class="truncate text-[13px] font-bold text-white">{{ $activeOrg->name }}</p>
-                                <p class="truncate text-[11px] text-white/50">{{ $activeOrg->type->label() }}</p>
+                                <p class="truncate text-[11px] text-white/70">{{ $activeOrg->type->label() }}</p>
                             </div>
                         </div>
 
@@ -231,10 +248,10 @@
                                     id="org-switcher-mobile"
                                     name="organization_id"
                                     onchange="this.form.submit()"
-                                    class="block min-h-9 w-full rounded-[8px] border border-white/15 bg-ink-800 px-2 text-[12px] font-semibold text-white focus:border-white/40 focus:outline-none"
+                                    class="block min-h-9 w-full rounded-[8px] border border-white/20 bg-cobalt-700/90 px-2 text-[12px] font-semibold text-white focus:border-white/50 focus:outline-none"
                                 >
                                     @foreach ($userOrganizations as $org)
-                                        <option value="{{ $org->id }}" @selected($org->id === $activeOrg->id)>
+                                        <option value="{{ $org->id }}" @selected($org->id === $activeOrg->id) class="bg-cobalt-700 text-white">
                                             {{ $org->name }} ({{ ($org->pivot->role === 'owner' || $org->pivot->role === \App\Enums\OrganizationRole::Owner) ? 'Owner' : 'Staff' }})
                                         </option>
                                     @endforeach
@@ -249,20 +266,20 @@
                         <a
                             href="{{ $item['href'] }}"
                             @if ($item['active']) aria-current="page" @endif
-                            class="{{ $navClass }} {{ $item['active'] ? 'bg-white text-ink-900' : 'text-white/70 hover:bg-white/10 hover:text-white' }}"
+                            class="{{ $navClass }} {{ $item['active'] ? 'bg-white text-cobalt-700 shadow-[0_2px_0_0_rgba(0,0,0,0.25)]' : 'text-white/80 hover:bg-white/10 hover:text-white' }}"
                         >
-                            <x-icon :name="$item['icon']" :size="17" class="{{ $item['active'] ? 'text-ink-900' : 'text-white/50' }}" />
+                            <x-icon :name="$item['icon']" :size="17" class="{{ $item['active'] ? 'text-cobalt-700' : 'text-white/70' }}" />
                             <span>{{ $item['label'] }}</span>
                             @if (! empty($item['badge']))
-                                <span class="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-signal-500 px-1.5 py-0.5 text-[11px] font-bold tabular text-ink-900">{{ $item['badge'] }}</span>
+                                <span class="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-signal-500 px-1.5 py-0.5 text-[11px] font-bold tabular text-ink-900 shadow-xs">{{ $item['badge'] }}</span>
                             @endif
                         </a>
                     @endforeach
                 </nav>
 
-                <form method="post" action="{{ url('/logout') }}" class="mt-auto border-t border-white/10 pt-3">
+                <form method="post" action="{{ url('/logout') }}" class="mt-auto border-t border-white/15 pt-3">
                     @csrf
-                    <button type="submit" class="flex min-h-11 w-full items-center gap-2.5 rounded-[10px] px-2 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white">
+                    <button type="submit" class="flex min-h-11 w-full items-center gap-2.5 rounded-[10px] px-2 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white">
                         <x-icon name="log-out" :size="16" /> Keluar
                     </button>
                 </form>
@@ -272,6 +289,21 @@
         {{-- Konten --}}
         <div class="min-w-0 flex-1">
             <header class="hidden items-center gap-4 border-b border-ink-200 bg-surface px-8 py-3.5 lg:flex">
+                <button
+                    type="button"
+                    x-on:click="toggleSidebar()"
+                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border-[1.5px] border-ink-200 bg-surface text-ink-600 transition-all duration-150 hover:border-ink-900 hover:bg-paper hover:text-ink-900 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500"
+                    :aria-label="sidebarOpen ? 'Tutup sidebar' : 'Buka sidebar'"
+                    :title="sidebarOpen ? 'Tutup sidebar' : 'Buka sidebar'"
+                >
+                    <span x-show="sidebarOpen" class="inline-flex items-center justify-center">
+                        <x-icon name="panel-left-close" :size="18" />
+                    </span>
+                    <span x-show="!sidebarOpen" x-cloak class="inline-flex items-center justify-center">
+                        <x-icon name="panel-left-open" :size="18" />
+                    </span>
+                </button>
+
                 <div class="min-w-0">
                     <p class="text-xs font-medium text-ink-500">@yield('context', $isSuperadmin ? 'Superadmin' : ($activeOrg?->name ?? 'Panitia'))</p>
                     <h1 class="truncate font-display text-lg font-extrabold tracking-[-0.02em]">@yield('title', 'Panel')</h1>
