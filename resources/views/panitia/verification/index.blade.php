@@ -81,22 +81,28 @@
         {{-- Navigasi & Breadcrumb --}}
         <div class="flex flex-wrap items-center justify-between gap-4">
             <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-ink-500">
-                <a href="{{ route('organizer.events.index') }}" class="transition hover:text-ink-900">
-                    Acara Saya
+                <a href="{{ route('organizer.verification.hub') }}" class="font-medium transition hover:text-ink-900">
+                    Verifikasi
                 </a>
                 <span aria-hidden="true">/</span>
                 <a href="{{ route('organizer.events.preview', $event) }}" class="max-w-[160px] truncate transition hover:text-ink-900 sm:max-w-[260px]">
                     {{ $event->title }}
                 </a>
                 <span aria-hidden="true">/</span>
-                <a href="{{ route('organizer.registrations.index', $event) }}" class="transition hover:text-ink-900">
-                    Peserta
-                </a>
-                <span aria-hidden="true">/</span>
                 <span class="font-semibold text-ink-900">Antrean Verifikasi</span>
             </nav>
 
             <div class="flex items-center gap-2">
+                <a
+                    href="{{ route('organizer.verification.hub') }}"
+                    class="inline-flex min-h-11 items-center gap-1.5 rounded-control border-[1.5px] border-ink-300 bg-surface px-3 py-2 text-xs font-semibold text-ink-800 transition hover:border-ink-900 hover:bg-ink-100"
+                    title="Kembali ke Daftar Acara Verifikasi"
+                >
+                    <x-icon name="arrow-left" :size="14" />
+                    <span class="hidden sm:inline">Daftar Acara Verifikasi</span>
+                    <span class="sm:hidden">Daftar</span>
+                </a>
+
                 <button
                     type="button"
                     x-on:click="showShortcutsModal = true"

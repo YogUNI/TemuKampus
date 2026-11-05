@@ -65,10 +65,10 @@ it('marks only Verifikasi active on verification page without activating Acara s
     // Di menu sidebar, 'Acara saya' tidak boleh aktif, dan 'Verifikasi' harus aktif
     $content = $response->getContent();
     expect($content)->not->toMatch('/href="[^"]*\/panitia\/acara"\s+aria-current="page"/');
-    expect($content)->toMatch('/href="[^"]*\/panitia\/acara\/\d+\/verifikasi"\s+aria-current="page"/');
+    expect($content)->toMatch('/href="[^"]*\/panitia\/verifikasi"\s+aria-current="page"/');
 });
 
-it('redirects /panitia/verifikasi hub to the event with pending verifications', function () {
+it('renders /panitia/verifikasi hub with events list', function () {
     $user = User::factory()->umb()->admin()->create();
     $org = Organization::factory()->create();
     OrganizationMember::create([
@@ -83,7 +83,10 @@ it('redirects /panitia/verifikasi hub to the event with pending verifications', 
 
     $response = $this->actingAs($user)->get(route('organizer.verification.hub'));
 
-    $response->assertRedirect(route('organizer.verification.index', $eventB));
+    $response->assertOk()
+        ->assertSee('Verifikasi Pembayaran')
+        ->assertSee($eventB->title)
+        ->assertSee(route('organizer.verification.index', $eventB));
 });
 
 it('provides functional verification link and badge on Acara saya page', function () {
