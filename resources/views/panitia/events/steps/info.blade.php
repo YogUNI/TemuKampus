@@ -335,5 +335,10 @@
         @error('poster')
             <p class="mt-2 text-sm text-danger-600">{{ $message }}</p>
         @enderror
+
+        {{-- Pratinjau & unggah poster khusus tampilan mobile (xl:hidden) --}}
+        <div class="mt-6 xl:hidden">
+            @include('panitia.events.partials.poster-preview')
+        </div>
     </div>
 </section>

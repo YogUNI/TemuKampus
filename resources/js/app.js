@@ -492,6 +492,23 @@ Alpine.data('eventWizard', (initial = {}, i18n = {}) => ({
         // di ekspresi template Alpine.
         hasActiveRegistrations: !!(initial && initial.has_active_registrations),
         initialAudience: (initial && initial.audience) || 'public',
+
+        /* ---------------- State Pemotongan Poster (4:5 Cropper) ---------------- */
+        cropModalOpen: false,
+        cropImageSrc: null,
+        cropOriginalFile: null,
+        cropNaturalWidth: 0,
+        cropNaturalHeight: 0,
+        cropZoom: 1,
+        cropPanX: 0,
+        cropPanY: 0,
+        cropIsDragging: false,
+        cropDragStartX: 0,
+        cropDragStartY: 0,
+        cropInitialPanX: 0,
+        cropInitialPanY: 0,
+        cropProcessing: false,
+
         form: {
             title: '',
             slug: '',
@@ -774,7 +791,7 @@ Alpine.data('eventWizard', (initial = {}, i18n = {}) => ({
                 .join('');
         },
 
-        /* ---------------- Poster (pratinjau lokal) ---------------- */
+        /* ---------------- Poster & Pemotongan Interaktif 4:5 (Solusi 1) ---------------- */
 
         pickPoster(event) {
             const file = event.target.files?.[0];
@@ -782,13 +799,237 @@ Alpine.data('eventWizard', (initial = {}, i18n = {}) => ({
                 return;
             }
 
-            if (this.form.posterUrl && this.form.posterUrl.startsWith('blob:')) {
-                URL.revokeObjectURL(this.form.posterUrl);
+            const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!validTypes.includes(file.type)) {
+                alert('Format berkas tidak didukung. Harap pilih gambar bertipe JPG, PNG, atau WebP.');
+                event.target.value = '';
+                return;
             }
 
-            this.form.posterUrl = URL.createObjectURL(file);
-            this.form.posterName = file.name;
-            this.form.posterRemoved = false;
+            if (file.size > 8 * 1024 * 1024) {
+                alert('Ukuran berkas terlalu besar (maksimal 8 MB).');
+                event.target.value = '';
+                return;
+            }
+
+            this.cropOriginalFile = file;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    this.cropNaturalWidth = img.naturalWidth;
+                    this.cropNaturalHeight = img.naturalHeight;
+                    this.cropImageSrc = e.target.result;
+                    this.cropZoom = 1;
+                    this.cropPanX = 0;
+                    this.cropPanY = 0;
+                    this.cropModalOpen = true;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        },
+
+        startCropDrag(e) {
+            if (!this.cropImageSrc) return;
+            e.preventDefault();
+            this.cropIsDragging = true;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            this.cropDragStartX = clientX;
+            this.cropDragStartY = clientY;
+            this.cropInitialPanX = this.cropPanX;
+            this.cropInitialPanY = this.cropPanY;
+
+            const onMove = (moveEvent) => {
+                if (!this.cropIsDragging) return;
+                if (moveEvent.touches) moveEvent.preventDefault();
+                const curX = moveEvent.touches ? moveEvent.touches[0].clientX : moveEvent.clientX;
+                const curY = moveEvent.touches ? moveEvent.touches[0].clientY : moveEvent.clientY;
+                const dx = curX - this.cropDragStartX;
+                const dy = curY - this.cropDragStartY;
+                this.setCropPan(this.cropInitialPanX + dx, this.cropInitialPanY + dy);
+            };
+
+            const onUp = () => {
+                this.cropIsDragging = false;
+                window.removeEventListener('mousemove', onMove);
+                window.removeEventListener('mouseup', onUp);
+                window.removeEventListener('touchmove', onMove);
+                window.removeEventListener('touchend', onUp);
+                window.removeEventListener('touchcancel', onUp);
+            };
+
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onUp);
+            window.addEventListener('touchcancel', onUp);
+        },
+
+        setCropPan(newX, newY) {
+            const vpEl = this.$refs.cropViewport;
+            const vpWidth = vpEl ? vpEl.clientWidth : 300;
+            const vpHeight = vpEl ? vpEl.clientHeight : 375;
+
+            if (!this.cropNaturalWidth || !this.cropNaturalHeight) {
+                this.cropPanX = newX;
+                this.cropPanY = newY;
+                return;
+            }
+
+            const sCover = Math.max(vpWidth / this.cropNaturalWidth, vpHeight / this.cropNaturalHeight);
+            const zoom = Math.max(1, this.cropZoom || 1);
+            const dispW = this.cropNaturalWidth * sCover * zoom;
+            const dispH = this.cropNaturalHeight * sCover * zoom;
+
+            const maxPanX = Math.max(0, (dispW - vpWidth) / 2);
+            const maxPanY = Math.max(0, (dispH - vpHeight) / 2);
+
+            this.cropPanX = Math.min(maxPanX, Math.max(-maxPanX, newX));
+            this.cropPanY = Math.min(maxPanY, Math.max(-maxPanY, newY));
+        },
+
+        onZoomSliderInput() {
+            this.setCropPan(this.cropPanX, this.cropPanY);
+        },
+
+        zoomIn() {
+            this.cropZoom = Math.min(3, +(this.cropZoom + 0.15).toFixed(2));
+            this.setCropPan(this.cropPanX, this.cropPanY);
+        },
+
+        zoomOut() {
+            this.cropZoom = Math.max(1, +(this.cropZoom - 0.15).toFixed(2));
+            this.setCropPan(this.cropPanX, this.cropPanY);
+        },
+
+        resetCropPosition() {
+            this.cropZoom = 1;
+            this.cropPanX = 0;
+            this.cropPanY = 0;
+        },
+
+        onCropWheel(e) {
+            const delta = e.deltaY < 0 ? 0.1 : -0.1;
+            this.cropZoom = Math.min(3, Math.max(1, +(this.cropZoom + delta).toFixed(2)));
+            this.setCropPan(this.cropPanX, this.cropPanY);
+        },
+
+        get cropTransformStyle() {
+            const vpEl = this.$refs.cropViewport;
+            const vpWidth = vpEl ? vpEl.clientWidth : 300;
+            const vpHeight = vpEl ? vpEl.clientHeight : 375;
+
+            if (!this.cropNaturalWidth || !this.cropNaturalHeight) {
+                return '';
+            }
+
+            const sCover = Math.max(vpWidth / this.cropNaturalWidth, vpHeight / this.cropNaturalHeight);
+            const zoom = Math.max(1, this.cropZoom || 1);
+            const dispW = this.cropNaturalWidth * sCover * zoom;
+            const dispH = this.cropNaturalHeight * sCover * zoom;
+
+            const left = (vpWidth / 2) + this.cropPanX - (dispW / 2);
+            const top = (vpHeight / 2) + this.cropPanY - (dispH / 2);
+
+            return `position: absolute; left: ${left}px; top: ${top}px; width: ${dispW}px; height: ${dispH}px; max-width: none; max-height: none;`;
+        },
+
+        cancelCrop() {
+            this.cropModalOpen = false;
+            if (!this.form.posterUrl && this.$refs.poster) {
+                this.$refs.poster.value = '';
+            }
+        },
+
+        applyCrop() {
+            if (!this.cropImageSrc) {
+                this.cropModalOpen = false;
+                return;
+            }
+
+            this.cropProcessing = true;
+
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                // Resolusi standar 4:5 kualitas tinggi
+                const targetWidth = 1080;
+                const targetHeight = 1350;
+                canvas.width = targetWidth;
+                canvas.height = targetHeight;
+                const ctx = canvas.getContext('2d');
+
+                if (!ctx) {
+                    this.cropProcessing = false;
+                    this.cropModalOpen = false;
+                    return;
+                }
+
+                const vpEl = this.$refs.cropViewport;
+                const vpWidth = vpEl ? vpEl.clientWidth : 300;
+                const vpHeight = vpEl ? vpEl.clientHeight : 375;
+
+                const sCover = Math.max(vpWidth / img.naturalWidth, vpHeight / img.naturalHeight);
+                const zoom = Math.max(1, this.cropZoom || 1);
+                const dispW = img.naturalWidth * sCover * zoom;
+                const dispH = img.naturalHeight * sCover * zoom;
+
+                const imgX = (vpWidth / 2) + this.cropPanX - (dispW / 2);
+                const imgY = (vpHeight / 2) + this.cropPanY - (dispH / 2);
+
+                const scaleRatio = 1 / (sCover * zoom);
+                const sx = Math.max(0, (-imgX) * scaleRatio);
+                const sy = Math.max(0, (-imgY) * scaleRatio);
+                const sw = Math.min(img.naturalWidth - sx, vpWidth * scaleRatio);
+                const sh = Math.min(img.naturalHeight - sy, vpHeight * scaleRatio);
+
+                ctx.fillStyle = '#1E40AF';
+                ctx.fillRect(0, 0, targetWidth, targetHeight);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
+
+                canvas.toBlob((blob) => {
+                    this.cropProcessing = false;
+                    if (!blob) {
+                        this.cropModalOpen = false;
+                        return;
+                    }
+
+                    const baseName = (this.cropOriginalFile?.name || 'poster').replace(/\.[^.]+$/, '');
+                    const croppedFile = new File([blob], `${baseName}-cropped.jpg`, {
+                        type: 'image/jpeg',
+                        lastModified: Date.now(),
+                    });
+
+                    try {
+                        const dt = new DataTransfer();
+                        dt.items.add(croppedFile);
+                        if (this.$refs.poster) {
+                            this.$refs.poster.files = dt.files;
+                        }
+                    } catch (err) {
+                        console.warn('DataTransfer files assignment:', err);
+                    }
+
+                    if (this.form.posterUrl && this.form.posterUrl.startsWith('blob:')) {
+                        URL.revokeObjectURL(this.form.posterUrl);
+                    }
+
+                    this.form.posterUrl = URL.createObjectURL(blob);
+                    this.form.posterName = croppedFile.name;
+                    this.form.posterRemoved = false;
+                    this.dirty = true;
+                    if (this.errors) {
+                        delete this.errors['s0.poster'];
+                    }
+                    this.cropModalOpen = false;
+                }, 'image/jpeg', 0.92);
+            };
+            img.src = this.cropImageSrc;
         },
 
         removePoster() {
@@ -798,6 +1039,8 @@ Alpine.data('eventWizard', (initial = {}, i18n = {}) => ({
             this.form.posterUrl = null;
             this.form.posterName = '';
             this.form.posterRemoved = true;
+            this.cropImageSrc = null;
+            this.cropOriginalFile = null;
             if (this.$refs.poster) {
                 this.$refs.poster.value = '';
             }

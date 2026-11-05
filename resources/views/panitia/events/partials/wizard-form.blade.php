@@ -288,5 +288,8 @@
     <x-modal name="pratinjau-event" :title="__('event.wizard.nav.preview_label')">
         @include('panitia.events.partials.preview')
     </x-modal>
+
+    {{-- Modal Sesuaikan Potongan Poster (4:5) --}}
+    @include('panitia.events.partials.poster-cropper-modal')
 </div>
 
