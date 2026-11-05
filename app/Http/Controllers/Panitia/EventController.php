@@ -127,7 +127,7 @@ class EventController
 
         return view('panitia.events.create', [
             'organization' => $organization,
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::query()->orderBy('name')->get(['id', 'name', 'slug']),
             'faculties' => Faculty::query()->orderBy('name')->get(['id', 'name']),
             'programs' => StudyProgram::query()
                 ->with('faculty:id,name')
@@ -223,7 +223,7 @@ class EventController
         return view('panitia.events.edit', [
             'event' => $event,
             'organization' => $organization,
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::query()->orderBy('name')->get(['id', 'name', 'slug']),
             'faculties' => Faculty::query()->orderBy('name')->get(['id', 'name']),
             'programs' => StudyProgram::query()
                 ->with('faculty:id,name')
