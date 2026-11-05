@@ -14,6 +14,7 @@ if ($phpVersion -lt $minimum) {
 Write-Host "==> composer install"; composer install --no-interaction
 Write-Host "==> npm install";      npm install
 Write-Host "==> migrate";          php artisan migrate --ansi
+Write-Host "==> storage:link";     php artisan storage:link 2>$null
 Write-Host "==> optimize:clear";   php artisan optimize:clear --ansi
 
 Write-Host ""

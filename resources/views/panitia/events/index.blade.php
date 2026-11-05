@@ -317,9 +317,24 @@
                         <article class="flex h-full flex-col rounded-[20px] border-[1.5px] border-ink-200 bg-surface transition-colors duration-150 hover:border-ink-400">
                             <div class="flex gap-4 p-4 sm:p-5">
                                 {{-- Poster / fallback geometris --}}
-                                <div class="relative h-[104px] w-[84px] shrink-0 overflow-hidden rounded-[12px] border-[1.5px] border-ink-900 {{ $isCancelled || $isHidden ? 'opacity-60' : '' }}">
+                                <div
+                                    class="relative h-[104px] w-[84px] shrink-0 overflow-hidden rounded-[12px] border-[1.5px] border-ink-900 bg-cobalt-500 {{ $isCancelled || $isHidden ? 'opacity-60' : '' }}"
+                                    x-data="{ imgFailed: false }"
+                                >
                                     @if ($event->poster_path)
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($event->poster_path) }}" alt="" class="h-full w-full object-cover">
+                                        <img
+                                            src="{{ $event->posterUrl() ?? \Illuminate\Support\Facades\Storage::disk('public')->url($event->poster_path) }}"
+                                            alt="{{ $event->posterAlt() }}"
+                                            class="h-full w-full object-cover"
+                                            loading="lazy"
+                                            x-show="!imgFailed"
+                                            x-on:error="imgFailed = true"
+                                        >
+                                        <div x-show="imgFailed" x-cloak class="flex h-full w-full flex-col justify-end bg-cobalt-500 p-2">
+                                            <span class="font-display text-[10px] font-extrabold leading-tight text-white/90">
+                                                {{ \Illuminate\Support\Str::limit($event->title, 22) }}
+                                            </span>
+                                        </div>
                                     @else
                                         <div class="flex h-full w-full flex-col justify-end bg-cobalt-500 p-2">
                                             <span class="font-display text-[10px] font-extrabold leading-tight text-white/90">
