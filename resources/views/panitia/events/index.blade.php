@@ -95,8 +95,8 @@
                         type="search"
                         name="q"
                         value="{{ $search }}"
-                        placeholder="Cari judul event"
-                        class="h-11 w-full rounded-[12px] border-[1.5px] border-ink-200 bg-surface pl-10 pr-3 text-sm text-ink-900 placeholder:text-ink-500 focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                        placeholder="Cari judul event..."
+                        class="h-11 w-full rounded-[12px] border-[1.5px] border-ink-200 bg-surface pl-10 pr-3 text-sm text-ink-900 placeholder:text-ink-400 shadow-xs transition-colors duration-150 focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-cobalt-500/20"
                     >
                 </div>
 
@@ -123,7 +123,7 @@
                     <button
                         type="button"
                         x-on:click="open = !open"
-                        class="inline-flex h-11 w-full items-center justify-between gap-2.5 rounded-[12px] border-[1.5px] border-ink-200 bg-surface px-3 text-sm font-semibold text-ink-900 shadow-xs transition-all duration-150 hover:border-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500"
+                        class="inline-flex h-11 w-full items-center justify-between gap-2.5 rounded-[12px] border-[1.5px] border-ink-200 bg-surface px-3 text-sm font-semibold text-ink-900 shadow-xs transition-all duration-150 hover:border-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500/20"
                         :class="open ? 'border-ink-900 ring-2 ring-cobalt-500/20 shadow-sm' : ''"
                         aria-haspopup="listbox"
                         :aria-expanded="open"
@@ -267,13 +267,17 @@
                     </div>
                 </div>
 
-                <button type="submit" class="inline-flex h-11 items-center justify-center gap-2 rounded-[12px] border-[1.5px] border-ink-900 bg-surface px-4 text-sm font-bold text-ink-900 transition-colors duration-150 hover:bg-ink-100">
-                    Terapkan
-                </button>
+                {{-- Hidden submit button for seamless Enter key submission in search field --}}
+                <button type="submit" class="sr-only" aria-hidden="true" tabindex="-1">Cari</button>
 
                 @if ($hasFilter)
-                    <a href="{{ route('organizer.events.index') }}" class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-cobalt-600 hover:text-cobalt-700">
-                        Reset
+                    <a
+                        href="{{ route('organizer.events.index') }}"
+                        class="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[12px] border-[1.5px] border-ink-200 bg-surface px-3.5 text-xs font-bold text-ink-600 shadow-xs transition-colors duration-150 hover:border-danger-300 hover:bg-danger-50 hover:text-danger-700"
+                        title="Reset semua filter"
+                    >
+                        <x-icon name="rotate-ccw" :size="13" />
+                        <span>Reset</span>
                     </a>
                 @endif
             </form>
