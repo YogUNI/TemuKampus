@@ -18,6 +18,7 @@ use App\Models\Category;
 use App\Models\Event;
 use App\Models\Faculty;
 use App\Models\Organization;
+use App\Models\Registration;
 use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\EventPublishValidator;
@@ -100,6 +101,16 @@ class EventController
             ->orderBy('name')
             ->get();
 
+        $panelPendingVerifications = (int) Registration::query()
+            ->whereIn('event_id', $organization->events()->select('id'))
+            ->awaitingVerification()
+            ->count();
+
+        $queueEvent = $events->first(fn (Event $event) => (int) $event->getAttribute('pending_verification_count') > 0);
+        $panelVerificationHref = $queueEvent instanceof Event
+            ? route('organizer.verification.index', $queueEvent)
+            : route('organizer.verification.hub');
+
         return view('panitia.events.index', [
             'organization' => $organization,
             'events' => $events,
@@ -108,6 +119,8 @@ class EventController
             'format' => $format,
             'counts' => $counts,
             'userOrganizations' => $userOrganizations,
+            'panelPendingVerifications' => $panelPendingVerifications,
+            'panelVerificationHref' => $panelVerificationHref,
         ]);
     }
 

@@ -16,6 +16,7 @@ use App\Exceptions\RegistrationException;
 use App\Http\Requests\Panitia\RejectRegistrationRequest;
 use App\Http\Requests\Panitia\RequestRevisionRequest;
 use App\Models\Event;
+use App\Models\Organization;
 use App\Models\Registration;
 use App\Models\User;
 use App\Services\ProofStorage;
@@ -202,6 +203,68 @@ class RegistrationController
         }
 
         return $storage->response($registration->payment_proof_path);
+    }
+
+    /**
+     * Hub navigasi antrean verifikasi panitia (F-26).
+     *
+     * Mengarahkan panitia ke antrean verifikasi acara milik organisasi aktif:
+     * 1. Acara yang memiliki pendaftaran pending verification atau needs revision.
+     * 2. Acara berbayar terbaru milik organisasi.
+     * 3. Acara terbaru apapun milik organisasi.
+     * 4. Jika belum ada acara sama sekali: dialihkan ke daftar acara dengan pesan informatif.
+     */
+    public function queueHub(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        if (! in_array($user->role, [Role::Admin, Role::Superadmin], true)) {
+            abort(403, 'Hanya panitia atau superadmin yang dapat mengakses rute ini.');
+        }
+
+        $organization = $user->activeOrganization();
+
+        if (! $organization instanceof Organization) {
+            if ($user->role === Role::Superadmin) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            return redirect()->route('organizer.events.index');
+        }
+
+        // 1. Acara yang memiliki pendaftaran awaiting verification (FIFO)
+        $eventWithQueue = $organization->events()
+            ->whereHas('registrations', fn (Builder $q) => $q->whereIn('status', [
+                RegistrationStatus::PendingVerification->value,
+                RegistrationStatus::NeedsRevision->value,
+            ]))
+            ->first();
+
+        if ($eventWithQueue instanceof Event) {
+            return redirect()->route('organizer.verification.index', $eventWithQueue);
+        }
+
+        // 2. Acara berbayar terbaru milik organisasi
+        $paidEvent = $organization->events()
+            ->where('price', '>', 0)
+            ->latest('created_at')
+            ->first();
+
+        if ($paidEvent instanceof Event) {
+            return redirect()->route('organizer.verification.index', $paidEvent);
+        }
+
+        // 3. Acara terbaru apapun milik organisasi
+        $latestEvent = $organization->events()->latest('created_at')->first();
+
+        if ($latestEvent instanceof Event) {
+            return redirect()->route('organizer.verification.index', $latestEvent);
+        }
+
+        // 4. Jika belum ada acara sama sekali
+        return redirect()->route('organizer.events.index')
+            ->with('status', 'Organisasi belum memiliki acara untuk diverifikasi.');
     }
 
     /**

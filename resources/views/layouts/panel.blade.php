@@ -16,8 +16,10 @@
 
     // Badge + tujuan "Verifikasi" dikirim controller yang sudah punya datanya,
     // supaya layout tidak menambah query di setiap halaman panel.
-    $pendingVerifications = $panelPendingVerifications ?? 0;
-    $verificationHref = $panelVerificationHref ?? url('/panitia/acara');
+    $pendingVerifications = $panelPendingVerifications ?? ($activeOrg instanceof \App\Models\Organization
+        ? \App\Models\Registration::query()->whereIn('event_id', $activeOrg->events()->select('id'))->awaitingVerification()->count()
+        : 0);
+    $verificationHref = $panelVerificationHref ?? (Route::has('organizer.verification.hub') ? route('organizer.verification.hub') : url('/panitia/verifikasi'));
 
     $items = $isSuperadmin
         ? [
@@ -31,9 +33,9 @@
         ]
         : [
             ['label' => 'Dashboard', 'href' => url('/panitia'), 'icon' => 'gauge', 'active' => request()->is('panitia')],
-            ['label' => 'Acara saya', 'href' => url('/panitia/acara'), 'icon' => 'calendar', 'active' => request()->is('panitia/acara') || (request()->is('panitia/acara/*') && ! request()->is('panitia/acara/buat'))],
+            ['label' => 'Acara saya', 'href' => url('/panitia/acara'), 'icon' => 'calendar', 'active' => request()->is('panitia/acara') || (request()->is('panitia/acara/*') && ! request()->is('panitia/acara/buat') && ! request()->is('panitia/acara/*/verifikasi*'))],
             ['label' => 'Buat event', 'href' => url('/panitia/acara/buat'), 'icon' => 'plus', 'active' => request()->is('panitia/acara/buat')],
-            ['label' => 'Verifikasi', 'href' => $verificationHref, 'icon' => 'clipboard-check', 'active' => request()->is('panitia/acara/*/verifikasi'), 'badge' => $pendingVerifications ?: null],
+            ['label' => 'Verifikasi', 'href' => $verificationHref, 'icon' => 'clipboard-check', 'active' => request()->is('panitia/verifikasi*') || request()->is('panitia/acara/*/verifikasi*'), 'badge' => $pendingVerifications ?: null],
         ];
 
         // Menu pengaturan organisasi hanya untuk pengurus yang boleh mengubah profil org.
