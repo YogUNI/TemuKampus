@@ -48,9 +48,16 @@
     --color-ink-900: #12162b;
 
     /* Semantik */
+    --color-mint-50: #f0fbf7;
     --color-mint-100: #d8f5ec;
+    --color-mint-200: #b5eedc;
+    --color-mint-300: #85dfc4;
+    --color-mint-400: #4ec9a6;
     --color-mint-500: #14a37f;
+    --color-mint-600: #0e8768;
     --color-mint-700: #0b6b54;
+    --color-mint-800: #095543;
+    --color-mint-900: #074637;
     --color-amber-100: #fff1cc;
     --color-amber-700: #8a5a00;
     --color-danger-100: #fde3e3;

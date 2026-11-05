@@ -834,11 +834,11 @@
                                         <button
                                             id="btn-approve"
                                             type="submit"
-                                            class="inline-flex min-h-11 items-center gap-2 rounded-control bg-mint-600 px-5 py-2.5 text-xs font-bold text-white shadow-sticker transition hover:bg-mint-700 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2"
+                                            class="inline-flex min-h-11 items-center gap-2 rounded-control bg-mint-700 px-5 py-2.5 text-xs font-bold text-white shadow-sticker transition hover:bg-mint-800 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2 active:translate-x-0.5 active:translate-y-0.5 active:shadow-sticker-press"
                                         >
-                                            <x-icon name="check" :size="16" />
-                                            <span>Setujui Pembayaran</span>
-                                            <kbd class="hidden sm:inline-block rounded border border-mint-400 bg-mint-700/70 px-1.5 py-0.5 text-[10px] font-mono text-white shadow-xs">A</kbd>
+                                            <x-icon name="check" :size="16" class="text-white shrink-0" />
+                                            <span class="text-white">Setujui Pembayaran</span>
+                                            <kbd class="hidden sm:inline-block rounded border border-mint-500 bg-mint-800/80 px-1.5 py-0.5 text-[10px] font-mono text-white shadow-xs">A</kbd>
                                         </button>
                                     </form>
                                 @else
@@ -846,12 +846,12 @@
                                         id="btn-approve"
                                         type="button"
                                         disabled
-                                        class="inline-flex min-h-11 items-center gap-2 rounded-control bg-mint-600 px-5 py-2.5 text-xs font-bold text-white opacity-80"
+                                        class="inline-flex min-h-11 items-center gap-2 rounded-control bg-mint-700 px-5 py-2.5 text-xs font-bold text-white opacity-60 cursor-not-allowed"
                                         title="Aksi tidak tersedia untuk registrasi ini."
                                     >
-                                        <x-icon name="check" :size="16" />
-                                        <span>Setujui Pembayaran</span>
-                                        <kbd class="hidden sm:inline-block rounded border border-mint-400 bg-mint-700/70 px-1.5 py-0.5 text-[10px] font-mono text-white shadow-xs">A</kbd>
+                                        <x-icon name="check" :size="16" class="text-white shrink-0" />
+                                        <span class="text-white">Setujui Pembayaran</span>
+                                        <kbd class="hidden sm:inline-block rounded border border-mint-500 bg-mint-800/80 px-1.5 py-0.5 text-[10px] font-mono text-white shadow-xs">A</kbd>
                                     </button>
                                 @endif
 
@@ -1220,7 +1220,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="inline-flex items-center gap-1.5 rounded-control bg-mint-600 px-4 py-2 text-xs font-bold text-white shadow-sticker transition hover:bg-mint-700 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2"
+                            class="inline-flex items-center gap-1.5 rounded-control bg-mint-700 px-4 py-2 text-xs font-bold text-white shadow-sticker transition hover:bg-mint-800 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2 active:translate-x-0.5 active:translate-y-0.5"
                         >
                             <x-icon name="check-check" :size="15" />
                             <span>Ya, Setujui Semua Terpilih</span>
