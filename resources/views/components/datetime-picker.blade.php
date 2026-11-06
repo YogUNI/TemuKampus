@@ -154,62 +154,156 @@
                 </template>
             </div>
 
-            {{-- Bagian Pilihan Waktu: Ultra-Ramping 1 Baris --}}
-            <div class="mt-1.5 border-t border-ink-100 pt-1.5 flex items-center justify-between gap-1">
-                <div class="flex items-center gap-1">
-                    <x-icon name="clock" :size="11" class="text-cobalt-600 shrink-0" />
-                    <div class="flex items-center gap-0.5 font-bold text-ink-900 text-[11px]">
-                        <select
-                            x-model="selectedHour"
-                            @change="updateTime()"
-                            class="h-5 rounded-[4px] border border-ink-200 bg-paper px-0.5 text-[10px] font-bold text-ink-900 focus:border-cobalt-500 focus:outline-none"
+            {{-- Bagian Pilihan Waktu Elegan & Menarik (Tanpa Native Select) --}}
+            <div class="mt-2 rounded-[10px] border border-ink-100 bg-ink-50/60 p-1.5">
+                <div class="flex items-center justify-between pb-1 border-b border-ink-100/70">
+                    <span class="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-ink-500">
+                        <x-icon name="clock" :size="10" class="text-cobalt-600" />
+                        Waktu Acara
+                    </span>
+                    <span class="rounded bg-cobalt-50 px-1 py-0.2 text-[8.5px] font-extrabold text-cobalt-600">
+                        WIB
+                    </span>
+                </div>
+
+                {{-- Digital Time Steppers & Custom Selectors --}}
+                <div class="mt-1.5 flex items-center justify-center gap-1.5">
+                    {{-- Jam Selector Box --}}
+                    <div class="relative flex items-center rounded-[7px] border border-ink-200 bg-surface p-0.5 shadow-2xs">
+                        <button
+                            type="button"
+                            @click="stepHour(-1)"
+                            class="flex h-5 w-5 items-center justify-center rounded-[4px] text-ink-400 hover:bg-ink-100 hover:text-ink-900 active:scale-90 font-bold text-xs transition"
+                            title="Kurang 1 jam"
                         >
-                            @foreach (range(0, 23) as $h)
-                                @php $hStr = sprintf('%02d', $h); @endphp
-                                <option value="{{ $hStr }}">{{ $hStr }}</option>
-                            @endforeach
-                        </select>
-                        <span class="text-ink-400">:</span>
-                        <select
-                            x-model="selectedMinute"
-                            @change="updateTime()"
-                            class="h-5 rounded-[4px] border border-ink-200 bg-paper px-0.5 text-[10px] font-bold text-ink-900 focus:border-cobalt-500 focus:outline-none"
+                            −
+                        </button>
+                        <button
+                            type="button"
+                            @click="hourMenuOpen = !hourMenuOpen; minuteMenuOpen = false"
+                            class="flex h-5 min-w-7 items-center justify-center gap-0.5 px-1 rounded-[4px] font-display text-[11.5px] font-extrabold transition"
+                            :class="hourMenuOpen ? 'bg-cobalt-600 text-white' : 'text-ink-900 hover:bg-cobalt-50 hover:text-cobalt-600'"
+                            title="Pilih jam"
                         >
-                            @foreach (['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'] as $mStr)
-                                <option value="{{ $mStr }}">{{ $mStr }}</option>
-                            @endforeach
-                        </select>
-                        <span class="text-[9px] text-ink-500 font-bold">WIB</span>
+                            <span x-text="selectedHour"></span>
+                            <span class="text-[8px] opacity-60">▼</span>
+                        </button>
+                        <button
+                            type="button"
+                            @click="stepHour(1)"
+                            class="flex h-5 w-5 items-center justify-center rounded-[4px] text-ink-400 hover:bg-ink-100 hover:text-ink-900 active:scale-90 font-bold text-xs transition"
+                            title="Tambah 1 jam"
+                        >
+                            +
+                        </button>
+
+                        {{-- Flyout Grid Jam (4 Kolom x 6 Baris, 100% Elegan & Custom) --}}
+                        <div
+                            x-show="hourMenuOpen"
+                            x-cloak
+                            @click.outside="hourMenuOpen = false"
+                            x-transition:enter="transition ease-out duration-150"
+                            x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                            class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-30 w-[184px] rounded-[12px] border-[1.5px] border-ink-900 bg-surface p-1.5 shadow-[0_10px_25px_-5px_rgba(15,23,42,0.25)]"
+                        >
+                            <div class="px-1 pb-1 mb-1 border-b border-ink-100 flex items-center justify-between text-[8.5px] font-bold text-ink-500">
+                                <span>PILIH JAM (00 - 23)</span>
+                                <button type="button" @click="hourMenuOpen = false" class="text-ink-400 hover:text-ink-700">✕</button>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1">
+                                <template x-for="h in allHours" :key="h">
+                                    <button
+                                        type="button"
+                                        @click="setHour(h)"
+                                        class="h-5.5 rounded-[4px] text-[10px] font-bold text-center transition active:scale-95"
+                                        :class="selectedHour === h ? 'bg-cobalt-600 text-white font-extrabold shadow-2xs' : 'text-ink-800 hover:bg-cobalt-50 hover:text-cobalt-600'"
+                                        x-text="h"
+                                    ></button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <span class="font-display text-[12px] font-extrabold text-ink-400">:</span>
+
+                    {{-- Menit Selector Box --}}
+                    <div class="relative flex items-center rounded-[7px] border border-ink-200 bg-surface p-0.5 shadow-2xs">
+                        <button
+                            type="button"
+                            @click="stepMinute(-5)"
+                            class="flex h-5 w-5 items-center justify-center rounded-[4px] text-ink-400 hover:bg-ink-100 hover:text-ink-900 active:scale-90 font-bold text-xs transition"
+                            title="Kurang 5 menit"
+                        >
+                            −
+                        </button>
+                        <button
+                            type="button"
+                            @click="minuteMenuOpen = !minuteMenuOpen; hourMenuOpen = false"
+                            class="flex h-5 min-w-7 items-center justify-center gap-0.5 px-1 rounded-[4px] font-display text-[11.5px] font-extrabold transition"
+                            :class="minuteMenuOpen ? 'bg-cobalt-600 text-white' : 'text-ink-900 hover:bg-cobalt-50 hover:text-cobalt-600'"
+                            title="Pilih menit"
+                        >
+                            <span x-text="selectedMinute"></span>
+                            <span class="text-[8px] opacity-60">▼</span>
+                        </button>
+                        <button
+                            type="button"
+                            @click="stepMinute(5)"
+                            class="flex h-5 w-5 items-center justify-center rounded-[4px] text-ink-400 hover:bg-ink-100 hover:text-ink-900 active:scale-90 font-bold text-xs transition"
+                            title="Tambah 5 menit"
+                        >
+                            +
+                        </button>
+
+                        {{-- Flyout Grid Menit (4 Kolom x 3 Baris) --}}
+                        <div
+                            x-show="minuteMenuOpen"
+                            x-cloak
+                            @click.outside="minuteMenuOpen = false"
+                            x-transition:enter="transition ease-out duration-150"
+                            x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                            class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-30 w-[184px] rounded-[12px] border-[1.5px] border-ink-900 bg-surface p-1.5 shadow-[0_10px_25px_-5px_rgba(15,23,42,0.25)]"
+                        >
+                            <div class="px-1 pb-1 mb-1 border-b border-ink-100 flex items-center justify-between text-[8.5px] font-bold text-ink-500">
+                                <span>PILIH MENIT</span>
+                                <button type="button" @click="minuteMenuOpen = false" class="text-ink-400 hover:text-ink-700">✕</button>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1">
+                                <template x-for="m in allMinutes" :key="m">
+                                    <button
+                                        type="button"
+                                        @click="setMinute(m)"
+                                        class="h-5.5 rounded-[4px] text-[10px] font-bold text-center transition active:scale-95"
+                                        :class="selectedMinute === m ? 'bg-cobalt-600 text-white font-extrabold shadow-2xs' : 'text-ink-800 hover:bg-cobalt-50 hover:text-cobalt-600'"
+                                        x-text="m"
+                                    ></button>
+                                </template>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <button
-                    type="button"
-                    @click="apply()"
-                    class="rounded-[5px] bg-ink-900 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs transition hover:bg-black active:scale-95"
-                >
-                    Pilih
-                </button>
+                {{-- Preset Pilihan Cepat --}}
+                <div class="mt-1.5 flex items-center justify-between gap-0.5">
+                    @foreach (['08:00', '09:00', '13:00', '16:00', '19:00'] as $preset)
+                        @php [$ph, $pm] = explode(':', $preset); @endphp
+                        <button
+                            type="button"
+                            @click="setTime('{{ $ph }}', '{{ $pm }}')"
+                            class="flex-1 rounded-[3px] border py-0.5 text-center text-[8.5px] font-bold transition active:scale-95"
+                            :class="selectedHour === '{{ $ph }}' && selectedMinute === '{{ $pm }}'
+                                ? 'border-cobalt-500 bg-cobalt-600 text-white'
+                                : 'border-ink-200 bg-surface text-ink-600 hover:border-cobalt-400 hover:text-cobalt-600'"
+                        >
+                            {{ $preset }}
+                        </button>
+                    @endforeach
+                </div>
             </div>
 
-            {{-- Preset Pilihan Cepat --}}
-            <div class="mt-1 flex items-center justify-between gap-0.5">
-                @foreach (['08:00', '09:00', '13:00', '16:00', '19:00'] as $preset)
-                    @php [$ph, $pm] = explode(':', $preset); @endphp
-                    <button
-                        type="button"
-                        @click="setTime('{{ $ph }}', '{{ $pm }}')"
-                        class="flex-1 rounded-[3px] border py-0.5 text-center text-[8.5px] font-bold transition active:scale-95"
-                        :class="selectedHour === '{{ $ph }}' && selectedMinute === '{{ $pm }}'
-                            ? 'border-cobalt-500 bg-cobalt-50 text-cobalt-600'
-                            : 'border-ink-200 bg-ink-50/70 text-ink-600 hover:bg-ink-100'"
-                    >
-                        {{ $preset }}
-                    </button>
-                @endforeach
-            </div>
-
-            {{-- Footer: Hari Ini & Hapus --}}
+            {{-- Footer: Hari Ini, Hapus, dan Pilih --}}
             <div class="mt-1 flex items-center justify-between border-t border-ink-100 pt-1 text-[9.5px]">
                 <button
                     type="button"
@@ -219,14 +313,23 @@
                     Hari Ini
                 </button>
 
-                <button
-                    type="button"
-                    x-show="value"
-                    @click="clear()"
-                    class="font-semibold text-danger-600 hover:underline"
-                >
-                    Hapus
-                </button>
+                <div class="flex items-center gap-1.5">
+                    <button
+                        type="button"
+                        x-show="value"
+                        @click="clear()"
+                        class="font-semibold text-danger-600 hover:underline"
+                    >
+                        Hapus
+                    </button>
+                    <button
+                        type="button"
+                        @click="apply()"
+                        class="rounded-[5px] bg-ink-900 px-2.5 py-0.5 text-[9.5px] font-bold text-white shadow-xs transition hover:bg-black active:scale-95"
+                    >
+                        Pilih
+                    </button>
+                </div>
             </div>
         </div>
     </div>

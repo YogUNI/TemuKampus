@@ -170,6 +170,8 @@ document.addEventListener('alpine:init', () => {
      */
     Alpine.data('datetimePicker', ({ field = '', initialValue = '' } = {}) => ({
         open: false,
+        hourMenuOpen: false,
+        minuteMenuOpen: false,
         field,
         value: initialValue || '',
         viewYear: new Date().getFullYear(),
@@ -233,6 +235,8 @@ document.addEventListener('alpine:init', () => {
 
         toggle() {
             this.open = !this.open;
+            this.hourMenuOpen = false;
+            this.minuteMenuOpen = false;
             if (this.open && this.selectedDate) {
                 const parts = this.selectedDate.split('-');
                 if (parts.length === 3) {
@@ -416,8 +420,46 @@ document.addEventListener('alpine:init', () => {
             this.$dispatch('change', '');
         },
 
+        stepHour(delta) {
+            let h = parseInt(this.selectedHour, 10) + delta;
+            if (h < 0) h = 23;
+            if (h > 23) h = 0;
+            this.selectedHour = String(h).padStart(2, '0');
+            this.updateTime();
+        },
+
+        stepMinute(delta) {
+            let m = parseInt(this.selectedMinute, 10) + delta;
+            if (m < 0) m = 55;
+            if (m > 55) m = 0;
+            this.selectedMinute = String(m).padStart(2, '0');
+            this.updateTime();
+        },
+
+        setHour(h) {
+            this.selectedHour = String(h).padStart(2, '0');
+            this.hourMenuOpen = false;
+            this.updateTime();
+        },
+
+        setMinute(m) {
+            this.selectedMinute = String(m).padStart(2, '0');
+            this.minuteMenuOpen = false;
+            this.updateTime();
+        },
+
+        get allHours() {
+            return Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+        },
+
+        get allMinutes() {
+            return ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
+        },
+
         apply() {
             this.commit();
+            this.hourMenuOpen = false;
+            this.minuteMenuOpen = false;
             this.open = false;
         },
     }));
