@@ -99,6 +99,7 @@
                 :label="__('event.wizard.schedule.start_at')"
                 :required="true"
                 align="left"
+                drop="down"
             />
 
             <x-datetime-picker
@@ -107,6 +108,7 @@
                 :label="__('event.wizard.schedule.end_at')"
                 :required="true"
                 align="right"
+                drop="down"
             />
         </div>
 
@@ -126,6 +128,7 @@
                 id="registration_open_at"
                 :label="__('event.wizard.schedule.registration_open')"
                 align="left"
+                drop="up"
             />
 
             <x-datetime-picker
@@ -133,6 +136,7 @@
                 id="registration_close_at"
                 :label="__('event.wizard.schedule.registration_close')"
                 align="right"
+                drop="up"
             />
         </div>
 

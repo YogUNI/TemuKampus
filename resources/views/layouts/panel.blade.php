@@ -92,7 +92,7 @@
         <a href="{{ url('/') }}" class="ml-auto inline-flex min-h-11 items-center px-2 text-sm font-medium text-white/80 hover:text-white">Lihat situs</a>
     </div>
 
-    <div class="flex w-full items-start">
+    <div class="flex w-full min-h-dvh">
 
         {{-- Sidebar desktop --}}
         <aside
