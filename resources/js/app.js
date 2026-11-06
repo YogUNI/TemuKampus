@@ -162,6 +162,266 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    /*
+     * Pemilih tanggal & waktu elegan (Kalender TemuKampus):
+     * UI kalender modern, simpel, dan rapi dalam bahasa Indonesia
+     * dengan pemilih jam/menit, preset waktu cepat, navigasi bulan/tahun,
+     * serta sinkronisasi otomatis ke form wizard acara.
+     */
+    Alpine.data('datetimePicker', ({ field = '', initialValue = '' } = {}) => ({
+        open: false,
+        field,
+        value: initialValue || '',
+        viewYear: new Date().getFullYear(),
+        viewMonth: new Date().getMonth(),
+        selectedDate: '',
+        selectedHour: '09',
+        selectedMinute: '00',
+        monthNames: [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+        ],
+
+        init() {
+            if (this.form && this.field && this.form[this.field]) {
+                this.value = this.form[this.field];
+            }
+
+            if (this.value) {
+                this.parseValue(this.value);
+            } else {
+                const now = new Date();
+                this.viewYear = now.getFullYear();
+                this.viewMonth = now.getMonth();
+            }
+
+            if (this.form && this.field) {
+                this.$watch(`form.${this.field}`, (newVal) => {
+                    if (newVal !== this.value) {
+                        this.value = newVal || '';
+                        if (this.value) {
+                            this.parseValue(this.value);
+                        } else {
+                            this.selectedDate = '';
+                        }
+                    }
+                });
+            }
+        },
+
+        parseValue(val) {
+            if (!val || typeof val !== 'string') return;
+            const parts = val.replace(' ', 'T').split('T');
+            if (parts[0]) {
+                const dateParts = parts[0].split('-');
+                if (dateParts.length === 3) {
+                    this.selectedDate = parts[0];
+                    const y = parseInt(dateParts[0], 10);
+                    const m = parseInt(dateParts[1], 10) - 1;
+                    if (!Number.isNaN(y) && !Number.isNaN(m)) {
+                        this.viewYear = y;
+                        this.viewMonth = m;
+                    }
+                }
+            }
+            if (parts[1]) {
+                const timeParts = parts[1].split(':');
+                this.selectedHour = timeParts[0] ? timeParts[0].padStart(2, '0') : '09';
+                this.selectedMinute = timeParts[1] ? timeParts[1].padStart(2, '0') : '00';
+            }
+        },
+
+        toggle() {
+            this.open = !this.open;
+            if (this.open && this.selectedDate) {
+                const parts = this.selectedDate.split('-');
+                if (parts.length === 3) {
+                    this.viewYear = parseInt(parts[0], 10);
+                    this.viewMonth = parseInt(parts[1], 10) - 1;
+                }
+            }
+        },
+
+        get formattedDate() {
+            if (!this.selectedDate) return '';
+            const parts = this.selectedDate.split('-');
+            if (parts.length !== 3) return '';
+            const y = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10) - 1;
+            const d = parseInt(parts[2], 10);
+            const dt = new Date(y, m, d);
+            if (Number.isNaN(dt.getTime())) return '';
+            const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            return `${dayNames[dt.getDay()]}, ${d} ${this.monthNames[m]} ${y}`;
+        },
+
+        get formattedTime() {
+            return `${this.selectedHour}:${this.selectedMinute}`;
+        },
+
+        get monthYearLabel() {
+            return `${this.monthNames[this.viewMonth]} ${this.viewYear}`;
+        },
+
+        get availableYears() {
+            const currentYear = new Date().getFullYear();
+            const years = [];
+            for (let y = currentYear - 1; y <= currentYear + 6; y++) {
+                years.push(y);
+            }
+            return years;
+        },
+
+        get calendarDays() {
+            const days = [];
+            const firstDayOfMonth = new Date(this.viewYear, this.viewMonth, 1);
+            const lastDayOfMonth = new Date(this.viewYear, this.viewMonth + 1, 0);
+
+            const startDay = firstDayOfMonth.getDay();
+            const prevDaysCount = (startDay + 6) % 7;
+
+            const prevMonthLastDate = new Date(this.viewYear, this.viewMonth, 0).getDate();
+            const prevMonth = this.viewMonth === 0 ? 11 : this.viewMonth - 1;
+            const prevYear = this.viewMonth === 0 ? this.viewYear - 1 : this.viewYear;
+
+            for (let i = prevDaysCount - 1; i >= 0; i--) {
+                const dayNum = prevMonthLastDate - i;
+                const iso = `${prevYear}-${String(prevMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+                days.push({
+                    day: dayNum,
+                    iso,
+                    isCurrentMonth: false,
+                    isToday: this.isTodayIso(iso),
+                    isSelected: this.selectedDate === iso,
+                });
+            }
+
+            const todayIso = this.getTodayIso();
+            for (let d = 1; d <= lastDayOfMonth.getDate(); d++) {
+                const iso = `${this.viewYear}-${String(this.viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                days.push({
+                    day: d,
+                    iso,
+                    isCurrentMonth: true,
+                    isToday: iso === todayIso,
+                    isSelected: this.selectedDate === iso,
+                });
+            }
+
+            const totalCells = days.length > 35 ? 42 : 35;
+            const nextDaysCount = totalCells - days.length;
+            const nextMonth = this.viewMonth === 11 ? 0 : this.viewMonth + 1;
+            const nextYear = this.viewMonth === 11 ? this.viewYear + 1 : this.viewYear;
+
+            for (let d = 1; d <= nextDaysCount; d++) {
+                const iso = `${nextYear}-${String(nextMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                days.push({
+                    day: d,
+                    iso,
+                    isCurrentMonth: false,
+                    isToday: this.isTodayIso(iso),
+                    isSelected: this.selectedDate === iso,
+                });
+            }
+
+            return days;
+        },
+
+        getTodayIso() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        },
+
+        isTodayIso(iso) {
+            return iso === this.getTodayIso();
+        },
+
+        prevMonth() {
+            if (this.viewMonth === 0) {
+                this.viewMonth = 11;
+                this.viewYear--;
+            } else {
+                this.viewMonth--;
+            }
+        },
+
+        nextMonth() {
+            if (this.viewMonth === 11) {
+                this.viewMonth = 0;
+                this.viewYear++;
+            } else {
+                this.viewMonth++;
+            }
+        },
+
+        selectDate(iso) {
+            this.selectedDate = iso;
+            const parts = iso.split('-');
+            this.viewYear = parseInt(parts[0], 10);
+            this.viewMonth = parseInt(parts[1], 10) - 1;
+            this.commit();
+        },
+
+        setTime(hour, minute) {
+            this.selectedHour = String(hour).padStart(2, '0');
+            this.selectedMinute = String(minute).padStart(2, '0');
+            if (!this.selectedDate) {
+                this.selectedDate = this.getTodayIso();
+            }
+            this.commit();
+        },
+
+        updateTime() {
+            if (!this.selectedDate) {
+                this.selectedDate = this.getTodayIso();
+            }
+            this.commit();
+        },
+
+        commit() {
+            if (!this.selectedDate) {
+                this.value = '';
+            } else {
+                this.value = `${this.selectedDate}T${this.selectedHour}:${this.selectedMinute}`;
+            }
+
+            if (this.form && this.field) {
+                this.form[this.field] = this.value;
+                if (typeof this.clearError === 'function') {
+                    this.clearError(this.field);
+                }
+            }
+
+            this.$dispatch('input', this.value);
+            this.$dispatch('change', this.value);
+        },
+
+        selectToday() {
+            const now = new Date();
+            this.viewYear = now.getFullYear();
+            this.viewMonth = now.getMonth();
+            this.selectedDate = this.getTodayIso();
+            this.selectedHour = String(now.getHours()).padStart(2, '0');
+            this.selectedMinute = String(Math.floor(now.getMinutes() / 5) * 5).padStart(2, '0');
+            this.commit();
+        },
+
+        clear() {
+            this.selectedDate = '';
+            this.value = '';
+            if (this.form && this.field) {
+                this.form[this.field] = '';
+            }
+            this.$dispatch('input', '');
+            this.$dispatch('change', '');
+        },
+
+        apply() {
+            this.commit();
+            this.open = false;
+        },
+    }));
+
         /*
          * Pemotong foto profil (F-05) dengan angka / zoom slider, geser untuk
          * mengatur posisi, ekspor persegi 512×512 WebP ke POST /profil/avatar.
