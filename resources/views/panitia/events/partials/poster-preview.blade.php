@@ -25,14 +25,11 @@
             <div class="absolute inset-0">
                 <span class="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-signal-500"></span>
                 <span class="absolute left-3.5 top-4 h-11 w-11 rounded-[12px] border-[3px] border-white"></span>
-                <span class="absolute inset-x-3.5 bottom-4 font-display text-[22px] font-extrabold leading-none tracking-[-0.02em] text-white" x-text="previewInitials"></span>
+                <div class="pointer-events-none absolute inset-x-3.5 bottom-3.5 flex items-end justify-between gap-3">
+                    <p class="font-display text-[22px] font-extrabold leading-snug tracking-normal text-white line-clamp-3" x-text="form.title || 'Judul event'"></p>
+                </div>
             </div>
         </template>
-
-        {{-- Judul selalu tampil di bawah, seperti kartu event publik --}}
-        <div class="pointer-events-none absolute inset-x-3.5 bottom-3.5 flex items-end justify-between gap-3">
-            <p class="font-display text-[22px] font-extrabold leading-[1.05] tracking-[-0.02em] text-white" x-text="form.title || 'Judul event'"></p>
-        </div>
     </div>
 
     <p class="mt-2.5 text-[13px] leading-relaxed text-ink-500">
