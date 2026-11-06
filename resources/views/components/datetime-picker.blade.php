@@ -89,11 +89,11 @@
             @if ($required) required @endif
         >
 
-        {{-- Dropdown Kalender Elegan & Ramping --}}
+        {{-- Dropdown Kalender Ramping, Minimalis, & Elegan --}}
         <div
             x-show="open"
             x-cloak
-            class="absolute z-50 mt-1.5 w-[290px] sm:w-[305px] rounded-[16px] border border-ink-200 bg-surface p-3.5 shadow-[0_12px_36px_-6px_rgba(15,23,42,0.18)] {{ $align === 'right' ? 'right-0' : 'left-0' }}"
+            class="absolute z-50 mt-1 w-[245px] sm:w-[255px] rounded-[14px] border border-ink-200 bg-surface p-2.5 shadow-[0_10px_30px_-5px_rgba(15,23,42,0.18)] {{ $align === 'right' ? 'right-0' : 'left-0' }}"
             x-transition:enter="transition ease-out duration-150"
             x-transition:enter-start="opacity-0 scale-95 translate-y-1"
             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
@@ -101,49 +101,47 @@
             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
             x-transition:leave-end="opacity-0 scale-95 translate-y-1"
         >
-            {{-- Header Bulan & Tahun: Bersih, Ramping, & Presisi --}}
-            <div class="flex items-center justify-between pb-2 border-b border-ink-100">
+            {{-- Header Bulan & Tahun --}}
+            <div class="flex items-center justify-between pb-1.5 border-b border-ink-100">
                 <button
                     type="button"
                     @click="prevMonth()"
-                    class="flex h-7 w-7 items-center justify-center rounded-[7px] text-ink-500 hover:bg-ink-100 hover:text-ink-900 transition active:scale-95"
+                    class="flex h-6 w-6 items-center justify-center rounded-[6px] text-ink-500 hover:bg-ink-100 hover:text-ink-900 transition active:scale-90"
                     title="Bulan sebelumnya"
                 >
-                    <x-icon name="chevron-left" :size="15" />
+                    <x-icon name="chevron-left" :size="13" />
                 </button>
 
-                <div class="flex items-center gap-1 font-display text-[13px] font-extrabold text-ink-900">
-                    <span x-text="monthYearLabel"></span>
-                </div>
+                <span class="font-display text-[12px] font-extrabold tracking-tight text-ink-900" x-text="monthYearLabel"></span>
 
                 <button
                     type="button"
                     @click="nextMonth()"
-                    class="flex h-7 w-7 items-center justify-center rounded-[7px] text-ink-500 hover:bg-ink-100 hover:text-ink-900 transition active:scale-95"
+                    class="flex h-6 w-6 items-center justify-center rounded-[6px] text-ink-500 hover:bg-ink-100 hover:text-ink-900 transition active:scale-90"
                     title="Bulan berikutnya"
                 >
-                    <x-icon name="chevron-right" :size="15" />
+                    <x-icon name="chevron-right" :size="13" />
                 </button>
             </div>
 
             {{-- Nama Hari (Senin - Minggu) --}}
-            <div class="mt-2 grid grid-cols-7 text-center">
+            <div class="mt-1.5 grid grid-cols-7 text-center">
                 <template x-for="dayName in ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']">
-                    <span class="py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-400" x-text="dayName"></span>
+                    <span class="py-0.5 text-[9px] font-bold uppercase tracking-wider text-ink-400" x-text="dayName"></span>
                 </template>
             </div>
 
             {{-- Grid Hari --}}
-            <div class="grid grid-cols-7 gap-0.5 text-center mt-1">
+            <div class="grid grid-cols-7 gap-0.5 text-center mt-0.5">
                 <template x-for="(d, idx) in calendarDays" :key="idx">
                     <button
                         type="button"
                         @click="selectDate(d.iso)"
-                        class="group relative flex h-7.5 w-7.5 sm:h-8 sm:w-8 mx-auto items-center justify-center rounded-[8px] text-[12px] font-semibold transition-all duration-150 active:scale-95"
+                        class="group relative flex h-6.5 w-6.5 sm:h-7 sm:w-7 mx-auto items-center justify-center rounded-[6px] text-[11px] font-semibold transition-all duration-150 active:scale-90"
                         :class="{
                             'bg-cobalt-500 text-white font-extrabold shadow-xs scale-105 z-10': d.isSelected,
                             'text-ink-900 hover:bg-cobalt-50 hover:text-cobalt-600': d.isCurrentMonth && !d.isSelected,
-                            'text-ink-300 hover:text-ink-500 hover:bg-ink-100/60': !d.isCurrentMonth && !d.isSelected,
+                            'text-ink-300 hover:text-ink-500': !d.isCurrentMonth && !d.isSelected,
                             'border border-cobalt-500 text-cobalt-600 font-bold': d.isToday && !d.isSelected
                         }"
                     >
@@ -155,19 +153,19 @@
                 </template>
             </div>
 
-            {{-- Bagian Pilihan Waktu: Ringkas & Elegan dalam 1 Baris --}}
-            <div class="mt-2.5 border-t border-ink-100 pt-2.5">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-ink-700">
-                        <x-icon name="clock" :size="12" class="text-cobalt-500" />
-                        <span>Jam & Menit</span>
+            {{-- Bagian Pilihan Waktu: Ringkas 1 Baris --}}
+            <div class="mt-2 border-t border-ink-100 pt-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                    <div class="flex items-center gap-1 font-semibold text-ink-600">
+                        <x-icon name="clock" :size="11" class="text-cobalt-500" />
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-ink-400">Waktu</span>
                     </div>
 
-                    <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-0.5">
                         <select
                             x-model="selectedHour"
                             @change="updateTime()"
-                            class="h-7 rounded-[6px] border border-ink-200 bg-surface px-1.5 text-[12px] font-bold text-ink-900 focus:border-cobalt-500 focus:outline-none"
+                            class="h-6 rounded-[5px] border border-ink-200 bg-surface px-1 text-[11px] font-bold text-ink-900 focus:border-cobalt-500 focus:outline-none"
                         >
                             @foreach (range(0, 23) as $h)
                                 @php $hStr = sprintf('%02d', $h); @endphp
@@ -178,27 +176,27 @@
                         <select
                             x-model="selectedMinute"
                             @change="updateTime()"
-                            class="h-7 rounded-[6px] border border-ink-200 bg-surface px-1.5 text-[12px] font-bold text-ink-900 focus:border-cobalt-500 focus:outline-none"
+                            class="h-6 rounded-[5px] border border-ink-200 bg-surface px-1 text-[11px] font-bold text-ink-900 focus:border-cobalt-500 focus:outline-none"
                         >
                             @foreach (['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'] as $mStr)
                                 <option value="{{ $mStr }}">{{ $mStr }}</option>
                             @endforeach
                         </select>
-                        <span class="ml-0.5 text-[10px] font-bold text-ink-500">WIB</span>
+                        <span class="ml-0.5 text-[9px] font-bold text-ink-500">WIB</span>
                     </div>
                 </div>
 
-                {{-- Preset Pilihan Cepat (Pas 1 Baris Tanpa Scrollbar) --}}
-                <div class="mt-2 flex items-center justify-between gap-1 text-[10px]">
+                {{-- Preset Pilihan Cepat --}}
+                <div class="mt-1.5 flex items-center justify-between gap-1 text-[9px]">
                     @foreach (['08:00', '09:00', '13:00', '16:00', '19:00'] as $preset)
                         @php [$ph, $pm] = explode(':', $preset); @endphp
                         <button
                             type="button"
                             @click="setTime('{{ $ph }}', '{{ $pm }}')"
-                            class="flex-1 rounded-[5px] border py-0.5 text-center font-bold transition active:scale-95"
+                            class="flex-1 rounded-[4px] border py-0.5 text-center font-bold transition active:scale-95"
                             :class="selectedHour === '{{ $ph }}' && selectedMinute === '{{ $pm }}'
                                 ? 'border-cobalt-500 bg-cobalt-50 text-cobalt-600'
-                                : 'border-ink-200 bg-ink-50/60 text-ink-600 hover:border-ink-300 hover:bg-ink-100'"
+                                : 'border-ink-200 bg-ink-50/70 text-ink-600 hover:bg-ink-100'"
                         >
                             {{ $preset }}
                         </button>
@@ -207,32 +205,30 @@
             </div>
 
             {{-- Footer: Hari Ini, Hapus, dan Pilih --}}
-            <div class="mt-2.5 flex items-center justify-between border-t border-ink-100 pt-2.5">
+            <div class="mt-2 flex items-center justify-between border-t border-ink-100 pt-1.5">
                 <button
                     type="button"
                     @click="selectToday()"
-                    class="inline-flex items-center gap-1 text-[11px] font-bold text-cobalt-600 hover:text-cobalt-700"
+                    class="text-[10px] font-bold text-cobalt-600 hover:text-cobalt-700 hover:underline"
                 >
-                    <x-icon name="rotate-ccw" :size="11" />
-                    <span>Hari Ini</span>
+                    Hari Ini
                 </button>
 
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1">
                     <button
                         type="button"
                         x-show="value"
                         @click="clear()"
-                        class="rounded-[6px] px-2 py-0.5 text-[11px] font-semibold text-danger-600 hover:bg-danger-50 transition"
+                        class="rounded px-1.5 py-0.5 text-[10px] font-semibold text-danger-600 hover:bg-danger-50 transition"
                     >
                         Hapus
                     </button>
                     <button
                         type="button"
                         @click="apply()"
-                        class="inline-flex items-center gap-1 rounded-[7px] bg-ink-900 px-3 py-1 text-[11px] font-bold text-white shadow-xs transition hover:bg-ink-800 active:scale-95"
+                        class="rounded-[5px] bg-ink-900 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs transition hover:bg-ink-800 active:scale-95"
                     >
-                        <x-icon name="check" :size="12" />
-                        <span>Pilih</span>
+                        Pilih
                     </button>
                 </div>
             </div>

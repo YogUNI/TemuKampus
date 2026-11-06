@@ -101,71 +101,72 @@
             aria-label="Sidebar navigasi"
         >
             <div
-                class="w-[248px] h-full flex flex-col bg-cobalt-600 px-3 py-4 text-white overflow-y-auto transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
+                class="w-[248px] h-full flex flex-col bg-cobalt-600 px-3 py-3 text-white transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
                 :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
             >
+                <div class="shrink-0">
+                    <a href="{{ url('/') }}" class="flex items-center gap-2 px-2 py-0.5" aria-label="TemuKampus — ke beranda">
+                        <x-brand-mark :size="28" variant="invert" />
+                        <span class="font-display text-[18px] font-extrabold tracking-[-0.03em] text-white">Temu<span class="font-medium text-white/80">Kampus</span></span>
+                    </a>
 
-                <a href="{{ url('/') }}" class="flex items-center gap-2 px-2 py-1" aria-label="TemuKampus — ke beranda">
-                    <x-brand-mark :size="30" variant="invert" />
-                    <span class="font-display text-[19px] font-extrabold tracking-[-0.03em] text-white">Temu<span class="font-medium text-white/80">Kampus</span></span>
-                </a>
-
-                {{-- Identitas organisasi aktif + pemilih --}}
-                @if ($isSuperadmin)
-                    <div class="mt-5 rounded-[12px] border border-white/20 bg-white/10 px-3 py-2.5">
-                        <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-white/70">Mode</p>
-                        <p class="mt-0.5 text-sm font-bold text-white">Superadmin</p>
-                    </div>
-                @elseif ($activeOrg)
-                    <div class="mt-5 rounded-[12px] border border-white/20 bg-white/10 px-3 py-2.5">
-                        <div class="flex items-center gap-2.5">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-white/30 bg-white font-display text-[11px] font-extrabold text-cobalt-600 shadow-xs" aria-hidden="true">
-                                {{ $activeOrg->initials() }}
-                            </span>
-                            <div class="min-w-0">
-                                <p class="truncate text-[13px] font-bold leading-tight text-white">{{ $activeOrg->name }}</p>
-                                <p class="truncate text-[11px] text-white/70">{{ $activeOrg->type->label() }}</p>
-                            </div>
+                    {{-- Identitas organisasi aktif + pemilih --}}
+                    @if ($isSuperadmin)
+                        <div class="mt-3 rounded-[10px] border border-white/20 bg-white/10 px-2.5 py-2">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-white/70">Mode</p>
+                            <p class="mt-0.5 text-sm font-bold text-white">Superadmin</p>
                         </div>
-
-                        @if ($userOrganizations->count() > 1)
-                            <form method="POST" action="{{ route('organizer.switch') }}" class="mt-2.5">
-                                @csrf
-                                <label for="org-switcher-desktop" class="sr-only">Ganti organisasi aktif</label>
-                                <div class="relative">
-                                    <select
-                                        id="org-switcher-desktop"
-                                        name="organization_id"
-                                        onchange="this.form.submit()"
-                                        class="block min-h-9 w-full appearance-none rounded-[8px] border border-white/20 bg-cobalt-700/90 py-1 pl-2.5 pr-7 text-[12px] font-semibold text-white focus:border-white/50 focus:outline-none"
-                                    >
-                                        @foreach ($userOrganizations as $org)
-                                            <option value="{{ $org->id }}" @selected($org->id === $activeOrg->id) class="bg-cobalt-700 text-white">
-                                                {{ $org->name }} ({{ ($org->pivot->role === 'owner' || $org->pivot->role === \App\Enums\OrganizationRole::Owner) ? 'Owner' : 'Staff' }})
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-white/70">
-                                        <x-icon name="chevron-down" :size="13" />
-                                    </span>
+                    @elseif ($activeOrg)
+                        <div class="mt-3 rounded-[10px] border border-white/20 bg-white/10 px-2.5 py-2">
+                            <div class="flex items-center gap-2">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-white/30 bg-white font-display text-[11px] font-extrabold text-cobalt-600 shadow-xs" aria-hidden="true">
+                                    {{ $activeOrg->initials() }}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="truncate text-[12px] font-bold leading-tight text-white">{{ $activeOrg->name }}</p>
+                                    <p class="truncate text-[10px] text-white/70">{{ $activeOrg->type->label() }}</p>
                                 </div>
-                            </form>
-                        @endif
-                    </div>
-                @endif
+                            </div>
 
-                <nav aria-label="Navigasi panel" class="mt-4 flex flex-col gap-0.5">
+                            @if ($userOrganizations->count() > 1)
+                                <form method="POST" action="{{ route('organizer.switch') }}" class="mt-2">
+                                    @csrf
+                                    <label for="org-switcher-desktop" class="sr-only">Ganti organisasi aktif</label>
+                                    <div class="relative">
+                                        <select
+                                            id="org-switcher-desktop"
+                                            name="organization_id"
+                                            onchange="this.form.submit()"
+                                            class="block min-h-8 w-full appearance-none rounded-[7px] border border-white/20 bg-cobalt-700/90 py-1 pl-2 pr-6 text-[11px] font-semibold text-white focus:border-white/50 focus:outline-none"
+                                        >
+                                            @foreach ($userOrganizations as $org)
+                                                <option value="{{ $org->id }}" @selected($org->id === $activeOrg->id) class="bg-cobalt-700 text-white">
+                                                    {{ $org->name }} ({{ ($org->pivot->role === 'owner' || $org->pivot->role === \App\Enums\OrganizationRole::Owner) ? 'Owner' : 'Staff' }})
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-white/70">
+                                            <x-icon name="chevron-down" :size="12" />
+                                        </span>
+                                    </div>
+                                </form>
+                            @endif
+                        </div>
+                    @endif
+                </div>
+
+                <nav aria-label="Navigasi panel" class="mt-3 flex-1 flex flex-col gap-0.5 overflow-y-auto pr-0.5">
                     @foreach ($items as $item)
                         <a
                             href="{{ $item['href'] }}"
                             @if ($item['active']) aria-current="page" @endif
                             class="{{ $navClass }} {{ $item['active'] ? 'bg-white text-cobalt-700 shadow-[0_2px_0_0_rgba(0,0,0,0.25)] font-bold' : 'text-white hover:bg-white/15' }}"
                         >
-                            <x-icon :name="$item['icon']" :size="17" class="{{ $item['active'] ? 'text-cobalt-700' : 'text-white' }}" />
+                            <x-icon :name="$item['icon']" :size="16" class="{{ $item['active'] ? 'text-cobalt-700' : 'text-white' }}" />
                             <span class="{{ $item['active'] ? 'text-cobalt-700 font-bold' : 'text-white font-semibold' }}">{{ $item['label'] }}</span>
 
                             @if (! empty($item['badge']))
-                                <span class="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-signal-500 px-1.5 py-0.5 text-[11px] font-bold tabular text-ink-900 shadow-xs">
+                                <span class="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-signal-500 px-1.5 py-0.5 text-[10px] font-bold tabular text-ink-900 shadow-xs">
                                     {{ $item['badge'] }}
                                 </span>
                             @endif
@@ -173,31 +174,31 @@
                     @endforeach
                 </nav>
 
-                <div class="mt-auto space-y-2 border-t border-white/20 pt-3">
-                    <a href="{{ url('/') }}" class="flex min-h-10 items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-semibold text-white hover:bg-white/15 transition-colors">
-                        <x-icon name="external-link" :size="15" class="text-white" />
+                <div class="shrink-0 space-y-1.5 border-t border-white/20 pt-2 mt-auto">
+                    <a href="{{ url('/') }}" class="flex min-h-9 items-center gap-2 rounded-[9px] px-2 text-[12px] font-semibold text-white hover:bg-white/15 transition-colors">
+                        <x-icon name="external-link" :size="14" class="text-white" />
                         <span>Lihat situs</span>
                     </a>
 
                     {{-- Profil Panitia dengan Shape Putih & Font/Icon Biru --}}
-                    <div class="flex items-center gap-2.5 rounded-[12px] bg-white p-2.5 shadow-[0_2px_0_0_rgba(0,0,0,0.15)]">
+                    <div class="flex items-center gap-2 rounded-[12px] bg-white p-2 shadow-[0_2px_0_0_rgba(0,0,0,0.15)]">
                         @if ($user?->avatar_path)
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->avatar_path) }}" alt="" class="h-9 w-9 shrink-0 rounded-full border-[1.5px] border-cobalt-500 object-cover">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->avatar_path) }}" alt="" class="h-8 w-8 shrink-0 rounded-full border-[1.5px] border-cobalt-500 object-cover">
                         @else
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cobalt-500 font-display text-[12px] font-extrabold uppercase text-white shadow-xs" aria-hidden="true">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cobalt-500 font-display text-[11px] font-extrabold uppercase text-white shadow-xs" aria-hidden="true">
                                 {{ mb_substr((string) $user?->name, 0, 2) }}
                             </span>
                         @endif
                         <div class="min-w-0 flex-1">
-                            <p class="truncate font-display text-[13px] font-extrabold leading-tight text-ink-900" title="{{ $user?->name }}">{{ $user?->name }}</p>
-                            <p class="truncate text-[11px] font-semibold text-cobalt-600" title="{{ $user?->email }}">{{ $user?->email }}</p>
+                            <p class="truncate font-display text-[12px] font-extrabold leading-tight text-ink-900" title="{{ $user?->name }}">{{ $user?->name }}</p>
+                            <p class="truncate text-[10px] font-semibold text-cobalt-600" title="{{ $user?->email }}">{{ $user?->email }}</p>
                         </div>
                     </div>
 
                     <form method="post" action="{{ url('/logout') }}">
                         @csrf
-                        <button type="submit" class="flex min-h-10 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-semibold text-white hover:bg-white/15 transition-colors">
-                            <x-icon name="log-out" :size="15" class="text-white" />
+                        <button type="submit" class="flex min-h-9 w-full items-center gap-2 rounded-[9px] px-2 text-[12px] font-semibold text-white hover:bg-white/15 transition-colors">
+                            <x-icon name="log-out" :size="14" class="text-white" />
                             <span>Keluar</span>
                         </button>
                     </form>
