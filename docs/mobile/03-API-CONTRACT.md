@@ -479,3 +479,4 @@ Menyertakan seluruh deskripsi (Markdown), syarat fakultas/prodi, info rekening/Q
   "message": "Kode tiket tidak valid atau bukan terdaftar untuk acara ini."
 }
 ```
+

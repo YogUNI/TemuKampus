@@ -273,3 +273,4 @@ class ImageCompressor {
 Agar mahasiswa tetap bisa menunjukkan tiket di meja registrasi kampus meski sinyal internet di basement/aula lemah:
 1. Saat halaman `/my-tickets` dibuka, simpan daftar tiket aktif (beserta string `ticket_code` dan data acara) ke cache lokal (`Hive` atau `SharedPreferences`).
 2. Generator QR (`qr_flutter`) berjalan **secara lokal di HP** menggunakan string `ticket_code` (e.g., `TK-7F3KQ9`). QR Code tidak diunduh sebagai gambar dari internet, melainkan digambar langsung oleh engine vektor Flutter. Mahasiswa dijamin 100% bisa membuka QR code tiket walau sedang *Airplane Mode*!
+

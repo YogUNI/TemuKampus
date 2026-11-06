@@ -45,3 +45,4 @@ Antigravity langsung mengetahui:
 4. Arsitektur folder Flutter Clean Architecture (Riverpod + Dio + GoRouter).
 
 Semuanya langsung berada dalam **1 alur (1 jalur) dan 100% konsisten dengan versi web!**
+

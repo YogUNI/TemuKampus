@@ -68,3 +68,4 @@ The mobile app connects to the **TemuKampus Laravel 13 REST API backend** (`http
 3. **Form Validation:** All validation errors returned from Laravel (HTTP 422 `{ "errors": { "field": [...] } }`) must be cleanly attached to the respective form input fields.
 4. **Token Expiry (HTTP 401):** Intercept 401 Unauthenticated globally, clear secure storage, and route smoothly to `/login` with a clear message: *"Sesi Anda telah berakhir, silakan masuk kembali."*
 5. **Indonesian Language:** All user-facing strings (labels, alerts, toasts, error messages) MUST be in Indonesian (casual yet polite, consistent with web `lang/id`). Code and comments must be in English.
+

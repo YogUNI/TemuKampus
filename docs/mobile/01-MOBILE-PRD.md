@@ -252,3 +252,4 @@ Meskipun web TemuKampus sudah *mobile-first*, aplikasi native memberikan keunggu
 - **BR-09 (Kunci Kuota):** Server mengunci baris event (`lockForUpdate`) saat pendaftaran; aplikasi mobile harus siap menerima respon jika kuota habis di detik terakhir.
 - **BR-13 (Privasi Tautan Grup WA & Meeting):** Tautan tidak boleh dikirimkan ke aplikasi mobile sebelum status pendaftaran mencapai `confirmed`.
 - **BR-23 (Immutability NIM):** User tidak boleh bisa mengedit NIM-nya sendiri di aplikasi mobile.
+
