@@ -284,23 +284,6 @@
                         </div>
                     </div>
                 </div>
-
-                {{-- Preset Pilihan Cepat --}}
-                <div class="mt-1.5 flex items-center justify-between gap-0.5">
-                    @foreach (['08:00', '09:00', '13:00', '16:00', '19:00'] as $preset)
-                        @php [$ph, $pm] = explode(':', $preset); @endphp
-                        <button
-                            type="button"
-                            @click="setTime('{{ $ph }}', '{{ $pm }}')"
-                            class="flex-1 rounded-[3px] border py-0.5 text-center text-[8.5px] font-bold transition active:scale-95"
-                            :class="selectedHour === '{{ $ph }}' && selectedMinute === '{{ $pm }}'
-                                ? 'border-cobalt-500 bg-cobalt-600 text-white'
-                                : 'border-ink-200 bg-surface text-ink-600 hover:border-cobalt-400 hover:text-cobalt-600'"
-                        >
-                            {{ $preset }}
-                        </button>
-                    @endforeach
-                </div>
             </div>
 
             {{-- Footer: Hari Ini, Hapus, dan Pilih --}}

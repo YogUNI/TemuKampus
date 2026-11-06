@@ -99,7 +99,7 @@
                 :label="__('event.wizard.schedule.start_at')"
                 :required="true"
                 align="left"
-                drop="down"
+                drop="up"
             />
 
             <x-datetime-picker
@@ -108,7 +108,7 @@
                 :label="__('event.wizard.schedule.end_at')"
                 :required="true"
                 align="right"
-                drop="down"
+                drop="up"
             />
         </div>
 
