@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\EventController;
 use Illuminate\Support\Facades\Route;
@@ -17,9 +18,17 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::prefix('v1')->name('api.v1.')->group(function (): void {
+Route::prefix('v1')->name('api.v1.')->middleware('throttle:60,1')->group(function (): void {
     // Katalog publik (tanpa autentikasi)
     Route::get('events', [EventController::class, 'index'])->name('events.index');
     Route::get('events/{event:slug}', [EventController::class, 'show'])->name('events.show');
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
+
+    // Autentikasi
+    Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
+
+    Route::middleware('auth:sanctum')->group(function (): void {
+        Route::get('auth/me', [AuthController::class, 'me'])->name('auth.me');
+        Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+    });
 });
