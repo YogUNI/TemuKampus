@@ -9,10 +9,21 @@
         ? \App\Models\OrganizerApplication::query()->where('status', \App\Enums\ApplicationStatus::Pending)->count()
         : 0;
 
-    $activeOrg = $isSuperadmin ? null : $user?->activeOrganization();
+    // Satu query daftar organisasi aktif dipakai untuk switcher DAN org aktif
+    // (sebelumnya activeOrganization() menembak query kedua), sementara status
+    // owner dibaca dari pivot yang sudah ikut termuat — bukan policy (query lagi).
     $userOrganizations = $isSuperadmin
         ? collect()
         : ($user?->organizations()->where('organizations.status', \App\Enums\OrganizationStatus::Active)->orderBy('organizations.name')->get() ?? collect());
+
+    $activeOrg = null;
+    if ($userOrganizations->isNotEmpty()) {
+        $activeId = (int) session('active_organization_id');
+        $activeOrg = $activeId > 0 ? $userOrganizations->firstWhere('id', $activeId) : null;
+        $activeOrg ??= $userOrganizations->first();
+    }
+    $isOwnerOfActiveOrg = $activeOrg instanceof \App\Models\Organization
+        && strtolower((string) ($activeOrg->pivot->role ?? '')) === \App\Enums\OrganizationRole::Owner->value;
 
     // Badge + tujuan "Verifikasi" dikirim controller yang sudah punya datanya,
     // supaya layout tidak menambah query di setiap halaman panel.
@@ -39,7 +50,7 @@
         ];
 
         // Menu pengaturan organisasi hanya untuk pengurus yang boleh mengubah profil org.
-        if ($activeOrg instanceof \App\Models\Organization && $user?->can('update', $activeOrg)) {
+        if ($activeOrg instanceof \App\Models\Organization && $isOwnerOfActiveOrg) {
             $items[] = ['label' => 'Organisasi', 'href' => route('organizer.organization.edit', $activeOrg), 'icon' => 'building', 'active' => request()->is('panitia/organisasi*')];
         }
 
