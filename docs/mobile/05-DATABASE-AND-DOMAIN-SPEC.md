@@ -111,3 +111,4 @@ Dokumen referensi skema database MySQL dan aturan invarian domain backend Larave
    - NIM mahasiswa tidak boleh diubah dari aplikasi mobile setelah akun dibuat untuk mencegah pemalsuan identitas.
 4. **Log Riwayat Status:**
    - Setiap perubahan status tiket (dari pending ke confirmed, rejected, atau needs_revision) dicatat secara append-only di tabel `registration_status_logs`.
+
