@@ -93,35 +93,23 @@
         <h3 class="font-display text-[15px] font-extrabold text-ink-900">{{ __('event.wizard.schedule.start_at') }} — {{ __('event.wizard.schedule.end_at') }}</h3>
 
         <div class="mt-3 grid gap-4 sm:grid-cols-2">
-            <div class="space-y-1.5">
-                <x-label for="start_at" :required="true">{{ __('event.wizard.schedule.start_at') }}</x-label>
-                <div class="relative">
-                    <input
-                        id="start_at"
-                        name="start_at"
-                        type="datetime-local"
-                        x-model="form.start_at"
-                        class="min-h-12 w-full rounded-[12px] border-[1.5px] bg-surface px-3.5 pr-14 text-[15px] text-ink-900 transition-colors duration-150 hover:border-ink-400 focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
-                        x-bind:class="errorFor('start_at') ? 'border-danger-500' : 'border-ink-200'"
-                    >
-                    <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[12px] font-semibold text-ink-500">{{ __('event.wizard.schedule.timezone') }}</span>
-                </div>
-            </div>
+            <x-datetime-picker
+                name="start_at"
+                id="start_at"
+                :label="__('event.wizard.schedule.start_at')"
+                :required="true"
+                align="left"
+                drop="up"
+            />
 
-            <div class="space-y-1.5">
-                <x-label for="end_at" :required="true">{{ __('event.wizard.schedule.end_at') }}</x-label>
-                <div class="relative">
-                    <input
-                        id="end_at"
-                        name="end_at"
-                        type="datetime-local"
-                        x-model="form.end_at"
-                        class="min-h-12 w-full rounded-[12px] border-[1.5px] bg-surface px-3.5 pr-14 text-[15px] text-ink-900 transition-colors duration-150 hover:border-ink-400 focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
-                        x-bind:class="errorFor('end_at') ? 'border-danger-500' : 'border-ink-200'"
-                    >
-                    <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[12px] font-semibold text-ink-500">{{ __('event.wizard.schedule.timezone') }}</span>
-                </div>
-            </div>
+            <x-datetime-picker
+                name="end_at"
+                id="end_at"
+                :label="__('event.wizard.schedule.end_at')"
+                :required="true"
+                align="right"
+                drop="up"
+            />
         </div>
 
         <p class="mt-2 flex items-center gap-1.5 text-[11px] text-ink-500">
@@ -135,33 +123,21 @@
         <h3 class="font-display text-[15px] font-extrabold text-ink-900">Jendela pendaftaran</h3>
 
         <div class="mt-3 grid gap-4 sm:grid-cols-2">
-            <div class="space-y-1.5">
-                <x-label for="registration_open_at">{{ __('event.wizard.schedule.registration_open') }}</x-label>
-                <div class="relative">
-                    <input
-                        id="registration_open_at"
-                        name="registration_open_at"
-                        type="datetime-local"
-                        x-model="form.registration_open_at"
-                        class="min-h-12 w-full rounded-[12px] border-[1.5px] border-ink-200 bg-surface px-3.5 pr-14 text-[15px] text-ink-900 transition-colors duration-150 hover:border-ink-400 focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
-                    >
-                    <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[12px] font-semibold text-ink-500">{{ __('event.wizard.schedule.timezone') }}</span>
-                </div>
-            </div>
+            <x-datetime-picker
+                name="registration_open_at"
+                id="registration_open_at"
+                :label="__('event.wizard.schedule.registration_open')"
+                align="left"
+                drop="up"
+            />
 
-            <div class="space-y-1.5">
-                <x-label for="registration_close_at">{{ __('event.wizard.schedule.registration_close') }}</x-label>
-                <div class="relative">
-                    <input
-                        id="registration_close_at"
-                        name="registration_close_at"
-                        type="datetime-local"
-                        x-model="form.registration_close_at"
-                        class="min-h-12 w-full rounded-[12px] border-[1.5px] border-ink-200 bg-surface px-3.5 pr-14 text-[15px] text-ink-900 transition-colors duration-150 hover:border-ink-400 focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
-                    >
-                    <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[12px] font-semibold text-ink-500">{{ __('event.wizard.schedule.timezone') }}</span>
-                </div>
-            </div>
+            <x-datetime-picker
+                name="registration_close_at"
+                id="registration_close_at"
+                :label="__('event.wizard.schedule.registration_close')"
+                align="right"
+                drop="up"
+            />
         </div>
 
         <p class="mt-2 flex items-center gap-1.5 text-[11px] text-ink-500">

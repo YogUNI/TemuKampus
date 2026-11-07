@@ -18,6 +18,7 @@ use App\Models\Category;
 use App\Models\Event;
 use App\Models\Faculty;
 use App\Models\Organization;
+use App\Models\Registration;
 use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\EventPublishValidator;
@@ -100,6 +101,16 @@ class EventController
             ->orderBy('name')
             ->get();
 
+        $panelPendingVerifications = (int) Registration::query()
+            ->whereIn('event_id', $organization->events()->select('id'))
+            ->awaitingVerification()
+            ->count();
+
+        $queueEvent = $events->first(fn (Event $event) => (int) $event->getAttribute('pending_verification_count') > 0);
+        $panelVerificationHref = $queueEvent instanceof Event
+            ? route('organizer.verification.index', $queueEvent)
+            : route('organizer.verification.hub');
+
         return view('panitia.events.index', [
             'organization' => $organization,
             'events' => $events,
@@ -108,6 +119,8 @@ class EventController
             'format' => $format,
             'counts' => $counts,
             'userOrganizations' => $userOrganizations,
+            'panelPendingVerifications' => $panelPendingVerifications,
+            'panelVerificationHref' => $panelVerificationHref,
         ]);
     }
 
@@ -127,7 +140,7 @@ class EventController
 
         return view('panitia.events.create', [
             'organization' => $organization,
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::query()->orderBy('name')->get(['id', 'name', 'slug']),
             'faculties' => Faculty::query()->orderBy('name')->get(['id', 'name']),
             'programs' => StudyProgram::query()
                 ->with('faculty:id,name')
@@ -151,6 +164,12 @@ class EventController
         $organization = $user->activeOrganization();
 
         $event = $createEvent->handle($user, $organization, $request->validated());
+
+        if ($request->boolean('publish_now')) {
+            return redirect()
+                ->route('organizer.events.preview', $event)
+                ->with('status', __('event.wizard.saved_then_preview'));
+        }
 
         return redirect()
             ->route('organizer.events.edit', $event)
@@ -217,7 +236,7 @@ class EventController
         return view('panitia.events.edit', [
             'event' => $event,
             'organization' => $organization,
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::query()->orderBy('name')->get(['id', 'name', 'slug']),
             'faculties' => Faculty::query()->orderBy('name')->get(['id', 'name']),
             'programs' => StudyProgram::query()
                 ->with('faculty:id,name')

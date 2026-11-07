@@ -19,7 +19,7 @@
 
     {{-- Page Header --}}
     <div class="mb-8">
-        <h1 class="font-heading text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
+        <h1 class="font-display text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
             Ajukan Penyelenggara Acara
         </h1>
         <p class="mt-2 text-base text-ink-600">
@@ -65,7 +65,7 @@
 
                 <div class="mt-5 space-y-4">
                     <div>
-                        <h2 class="font-heading text-lg font-bold text-ink-900">
+                        <h2 class="font-display text-lg font-bold text-ink-900">
                             Pengajuan Penyelenggara Sedang Ditinjau
                         </h2>
                         <p class="mt-1 text-sm text-ink-600">
@@ -101,7 +101,7 @@
                         </div>
                     </div>
 
-                    <div class="flex items-start gap-3 rounded-control border border-ink-200 bg-surface-100 p-3.5 text-xs text-ink-700">
+                    <div class="flex items-start gap-3 rounded-control border border-ink-200 bg-ink-100 p-3.5 text-xs text-ink-700">
                         <x-icon name="info" :size="16" class="mt-0.5 shrink-0 text-cobalt-600" />
                         <p>
                             Pengajuan ditinjau admin TemuKampus. Biasanya membutuhkan <strong>1–2 hari kerja</strong>. Kamu akan menerima pemberitahuan email segera setelah pengajuan diproses.
@@ -120,7 +120,7 @@
                 </div>
 
                 <div class="mt-4">
-                    <h2 class="font-heading text-lg font-bold text-ink-900">
+                    <h2 class="font-display text-lg font-bold text-ink-900">
                         Kamu Sudah Menjadi Penyelenggara
                     </h2>
                     <p class="mt-1 text-sm text-ink-600">
@@ -145,7 +145,7 @@
                 </div>
 
                 <div class="mt-4">
-                    <h2 class="font-heading text-lg font-bold text-ink-900">
+                    <h2 class="font-display text-lg font-bold text-ink-900">
                         Pengajuan Sebelumnya Belum Dapat Disetujui
                     </h2>
                     
@@ -178,9 +178,9 @@
     {{-- Form Pengajuan Utama (Tampil bila tidak ada pengajuan pending) --}}
     @if (! $latestApplication || $latestApplication->status !== \App\Enums\ApplicationStatus::Pending)
         @if (! $latestApplication || $latestApplication->status === \App\Enums\ApplicationStatus::Approved)
-            <div class="rounded-card border-[1.5px] border-surface-200 bg-surface p-6 shadow-card sm:p-8">
-                <div class="border-b border-surface-200 pb-4">
-                    <h2 class="font-heading text-lg font-bold text-ink-900">
+            <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-card sm:p-8">
+                <div class="border-b border-ink-200 pb-4">
+                    <h2 class="font-display text-lg font-bold text-ink-900">
                         {{ $latestApplication && $latestApplication->status === \App\Enums\ApplicationStatus::Approved ? 'Ajukan Organisasi Lain' : 'Formulir Pengajuan' }}
                     </h2>
                     <p class="mt-1 text-xs text-ink-600">

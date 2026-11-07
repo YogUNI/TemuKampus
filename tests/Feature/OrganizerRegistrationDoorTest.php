@@ -21,7 +21,7 @@ describe('V2.6 organizer registration door', function () {
         StudyProgram::factory()->create(['code' => '415', 'name' => 'Teknik Informatika']);
     });
 
-    it('shows the role picker and both doors on the register page', function () {
+    it('shows the participant registration form without direct organizer role picker', function () {
         $this->withoutVite();
 
         $response = $this->get('/register');
@@ -29,19 +29,11 @@ describe('V2.6 organizer registration door', function () {
         $response->assertOk()
             ->assertSee('name="peran"', false)
             ->assertSee('value="peserta"', false)
-            ->assertSee('value="penyelenggara"', false)
-            ->assertSee('Perwakilan ormawa')
-            ->assertSee('name="organization_name"', false)
-            ->assertSee('name="organization_type"', false)
-            ->assertSee('Daftarkan organisasi');
-    });
-
-    it('preselects the organizer door from the query string', function () {
-        $this->withoutVite();
-
-        $this->get('/register?peran=penyelenggara')
-            ->assertOk()
-            ->assertSee("peran: 'penyelenggara'", false);
+            ->assertSee('name="account_type"', false)
+            ->assertSee('value="umb"', false)
+            ->assertSee('value="external"', false)
+            ->assertDontSee('Perwakilan ormawa')
+            ->assertDontSee('name="organization_name"', false);
     });
 
     it('creates an organizer account and a pending application in one submit', function () {

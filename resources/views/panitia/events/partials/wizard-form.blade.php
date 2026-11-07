@@ -240,14 +240,16 @@
                             Pratinjau & Publikasikan
                         </button>
                     @else
-                        <x-button
-                            type="button"
+                        <button
+                            type="submit"
+                            name="publish_now"
+                            value="1"
                             x-show="step === 3"
-                            disabled
-                            title="{{ __('event.wizard.save_locked') }}"
+                            class="inline-flex min-h-11 items-center gap-1.5 rounded-control bg-cobalt-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cobalt-600"
                         >
-                            {{ __('event.wizard.nav.publish') }}
-                        </x-button>
+                            <x-icon name="eye" :size="16" />
+                            Pratinjau & Publikasikan
+                        </button>
                     @endif
 
                     <x-button
@@ -286,5 +288,8 @@
     <x-modal name="pratinjau-event" :title="__('event.wizard.nav.preview_label')">
         @include('panitia.events.partials.preview')
     </x-modal>
+
+    {{-- Modal Sesuaikan Potongan Poster (4:5) --}}
+    @include('panitia.events.partials.poster-cropper-modal')
 </div>
 

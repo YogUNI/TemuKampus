@@ -42,6 +42,21 @@
             </div>
         </div>
 
+        {{-- Flash Messages --}}
+        @if (session('status') || session('success'))
+            <div role="status" class="flex items-start gap-3 rounded-control border-[1.5px] border-mint-500 bg-mint-50 p-4 text-sm text-mint-900 shadow-sticker">
+                <x-icon name="check" :size="18" class="mt-0.5 shrink-0 text-mint-700" />
+                <p class="font-medium">{{ session('status') ?? session('success') }}</p>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div role="alert" class="flex items-start gap-3 rounded-control border-[1.5px] border-danger-500 bg-danger-50 p-4 text-sm text-danger-900 shadow-sticker">
+                <x-icon name="circle-x" :size="18" class="mt-0.5 shrink-0 text-danger-700" />
+                <p class="font-medium">{{ session('error') }}</p>
+            </div>
+        @endif
+
         {{-- Header Halaman --}}
         <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-5 sm:p-6 shadow-card">
             <div class="flex flex-wrap items-start justify-between gap-4">

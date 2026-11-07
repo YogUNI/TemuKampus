@@ -41,10 +41,17 @@
             </a>
         </div>
 
-        @if (session('status'))
-            <div role="status" class="flex items-start gap-2.5 rounded-[12px] border-[1.5px] border-mint-500 bg-mint-100 p-3.5 text-sm font-medium text-mint-700">
-                <x-icon name="check" :size="16" class="mt-0.5 shrink-0" />
-                <p>{{ session('status') }}</p>
+        @if (session('status') || session('success'))
+            <div role="status" class="flex items-start gap-2.5 rounded-[12px] border-[1.5px] border-mint-500 bg-mint-50 p-3.5 text-sm font-medium text-mint-900">
+                <x-icon name="check" :size="16" class="mt-0.5 shrink-0 text-mint-700" />
+                <p>{{ session('status') ?? session('success') }}</p>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div role="alert" class="flex items-start gap-2.5 rounded-[12px] border-[1.5px] border-danger-500 bg-danger-50 p-3.5 text-sm font-medium text-danger-900">
+                <x-icon name="circle-x" :size="16" class="mt-0.5 shrink-0 text-danger-700" />
+                <p>{{ session('error') }}</p>
             </div>
         @endif
 
@@ -88,30 +95,189 @@
                         type="search"
                         name="q"
                         value="{{ $search }}"
-                        placeholder="Cari judul event"
-                        class="h-11 w-full rounded-[12px] border-[1.5px] border-ink-200 bg-surface pl-10 pr-3 text-sm text-ink-900 placeholder:text-ink-500 focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                        placeholder="Cari judul event..."
+                        class="h-11 w-full rounded-[12px] border-[1.5px] border-ink-200 bg-surface pl-10 pr-3 text-sm text-ink-900 placeholder:text-ink-400 shadow-xs transition-colors duration-150 focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-cobalt-500/20"
                     >
                 </div>
 
-                <label for="filter-format" class="sr-only">Saring format</label>
-                <select
-                    id="filter-format"
-                    name="format"
-                    class="h-11 rounded-[12px] border-[1.5px] border-ink-200 bg-surface px-3 text-sm font-medium text-ink-900 focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-cobalt-500 sm:w-44"
+                {{-- Custom Animated Dropdown Format Acara --}}
+                <div
+                    class="relative sm:w-56"
+                    x-data="{
+                        open: false,
+                        selected: @js($format),
+                        select(val) {
+                            this.selected = val;
+                            this.open = false;
+                            this.$nextTick(() => {
+                                $el.closest('form').submit();
+                            });
+                        }
+                    }"
+                    x-on:click.outside="open = false"
+                    x-on:keydown.escape.window="open = false"
                 >
-                    <option value="semua" @selected($format === 'semua')>Semua format</option>
-                    <option value="offline" @selected($format === 'offline')>Tatap muka</option>
-                    <option value="online" @selected($format === 'online')>Daring</option>
-                    <option value="hybrid" @selected($format === 'hybrid')>Hibrida</option>
-                </select>
+                    <input type="hidden" name="format" :value="selected" value="{{ $format }}">
 
-                <button type="submit" class="inline-flex h-11 items-center justify-center gap-2 rounded-[12px] border-[1.5px] border-ink-900 bg-surface px-4 text-sm font-bold text-ink-900 transition-colors duration-150 hover:bg-ink-100">
-                    Terapkan
-                </button>
+                    {{-- Trigger Button --}}
+                    <button
+                        type="button"
+                        x-on:click="open = !open"
+                        class="inline-flex h-11 w-full items-center justify-between gap-2.5 rounded-[12px] border-[1.5px] border-ink-200 bg-surface px-3 text-sm font-semibold text-ink-900 shadow-xs transition-all duration-150 hover:border-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500/20"
+                        :class="open ? 'border-ink-900 ring-2 ring-cobalt-500/20 shadow-sm' : ''"
+                        aria-haspopup="listbox"
+                        :aria-expanded="open"
+                    >
+                        <span class="flex items-center gap-2 truncate">
+                            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-cobalt-50 text-cobalt-600">
+                                <span x-show="selected === 'offline'"><x-icon name="map-pin" :size="13" /></span>
+                                <span x-show="selected === 'online'" x-cloak><x-icon name="video" :size="13" /></span>
+                                <span x-show="selected === 'hybrid'" x-cloak><x-icon name="layers" :size="13" /></span>
+                                <span x-show="selected === 'semua'" x-cloak><x-icon name="filter" :size="13" /></span>
+                            </span>
+                            <span class="truncate">
+                                <span x-show="selected === 'offline'">Tatap muka</span>
+                                <span x-show="selected === 'online'" x-cloak>Daring</span>
+                                <span x-show="selected === 'hybrid'" x-cloak>Hibrida</span>
+                                <span x-show="selected === 'semua'" x-cloak>Semua format</span>
+                            </span>
+                        </span>
+
+                        <span class="shrink-0 text-ink-400 transition-transform duration-200" :class="open ? 'rotate-180 text-ink-900' : ''">
+                            <x-icon name="chevron-down" :size="14" />
+                        </span>
+                    </button>
+
+                    {{-- Menu Popover dengan Animasi Halus & Desain Elegan --}}
+                    <div
+                        x-show="open"
+                        x-cloak
+                        x-transition:enter="transition ease-out duration-200"
+                        x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                        x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                        x-transition:leave="transition ease-in duration-150"
+                        x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                        x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                        class="absolute right-0 top-full z-50 mt-1.5 w-72 rounded-[16px] border-[1.5px] border-ink-900 bg-surface p-1.5 shadow-[4px_4px_0_0_var(--color-ink-900)]"
+                        role="listbox"
+                        aria-label="Pilih format acara"
+                    >
+                        <div class="px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-ink-400">
+                            Pilih Format Acara
+                        </div>
+
+                        <div class="space-y-1">
+                            {{-- Opsi: Semua format --}}
+                            <button
+                                type="button"
+                                x-on:click="select('semua')"
+                                class="flex w-full items-center gap-3 rounded-[10px] p-2 text-left transition-colors duration-150 hover:bg-ink-100"
+                                :class="selected === 'semua' ? 'bg-cobalt-50 text-cobalt-900 font-semibold' : 'text-ink-800'"
+                                role="option"
+                                :aria-selected="selected === 'semua'"
+                            >
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border-[1.5px] transition-colors"
+                                    :class="selected === 'semua' ? 'border-cobalt-500 bg-white text-cobalt-600 shadow-xs' : 'border-ink-200 bg-paper text-ink-600'">
+                                    <x-icon name="filter" :size="15" />
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-[13px] font-bold leading-tight">Semua format</p>
+                                    <p class="text-[11px] text-ink-500">Tampilkan seluruh kategori format</p>
+                                </div>
+                                <span x-show="selected === 'semua'" x-cloak class="shrink-0 text-cobalt-600 font-bold">
+                                    <x-icon name="check" :size="16" />
+                                </span>
+                            </button>
+
+                            {{-- Opsi 1: Tatap muka (Offline) --}}
+                            <button
+                                type="button"
+                                x-on:click="select('offline')"
+                                class="flex w-full items-center gap-3 rounded-[10px] p-2 text-left transition-colors duration-150 hover:bg-ink-100"
+                                :class="selected === 'offline' ? 'bg-cobalt-50 text-cobalt-900 font-semibold' : 'text-ink-800'"
+                                role="option"
+                                :aria-selected="selected === 'offline'"
+                            >
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border-[1.5px] transition-colors"
+                                    :class="selected === 'offline' ? 'border-cobalt-500 bg-white text-cobalt-600 shadow-xs' : 'border-ink-200 bg-signal-50 text-signal-600'">
+                                    <x-icon name="map-pin" :size="15" />
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <p class="text-[13px] font-bold leading-tight">Tatap muka</p>
+                                        <span class="rounded-[5px] bg-ink-100 px-1.5 py-0.5 text-[10px] font-bold text-ink-600">Offline</span>
+                                    </div>
+                                    <p class="text-[11px] text-ink-500">Hadir langsung di lokasi kampus</p>
+                                </div>
+                                <span x-show="selected === 'offline'" x-cloak class="shrink-0 text-cobalt-600 font-bold">
+                                    <x-icon name="check" :size="16" />
+                                </span>
+                            </button>
+
+                            {{-- Opsi 2: Daring (Online) --}}
+                            <button
+                                type="button"
+                                x-on:click="select('online')"
+                                class="flex w-full items-center gap-3 rounded-[10px] p-2 text-left transition-colors duration-150 hover:bg-ink-100"
+                                :class="selected === 'online' ? 'bg-cobalt-50 text-cobalt-900 font-semibold' : 'text-ink-800'"
+                                role="option"
+                                :aria-selected="selected === 'online'"
+                            >
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border-[1.5px] transition-colors"
+                                    :class="selected === 'online' ? 'border-cobalt-500 bg-white text-cobalt-600 shadow-xs' : 'border-ink-200 bg-mint-50 text-mint-700'">
+                                    <x-icon name="video" :size="15" />
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <p class="text-[13px] font-bold leading-tight">Daring</p>
+                                        <span class="rounded-[5px] bg-ink-100 px-1.5 py-0.5 text-[10px] font-bold text-ink-600">Online</span>
+                                    </div>
+                                    <p class="text-[11px] text-ink-500">Via Zoom, Google Meet, YouTube</p>
+                                </div>
+                                <span x-show="selected === 'online'" x-cloak class="shrink-0 text-cobalt-600 font-bold">
+                                    <x-icon name="check" :size="16" />
+                                </span>
+                            </button>
+
+                            {{-- Opsi 3: Hibrida (Hybrid) --}}
+                            <button
+                                type="button"
+                                x-on:click="select('hybrid')"
+                                class="flex w-full items-center gap-3 rounded-[10px] p-2 text-left transition-colors duration-150 hover:bg-ink-100"
+                                :class="selected === 'hybrid' ? 'bg-cobalt-50 text-cobalt-900 font-semibold' : 'text-ink-800'"
+                                role="option"
+                                :aria-selected="selected === 'hybrid'"
+                            >
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border-[1.5px] transition-colors"
+                                    :class="selected === 'hybrid' ? 'border-cobalt-500 bg-white text-cobalt-600 shadow-xs' : 'border-ink-200 bg-cobalt-50 text-cobalt-600'">
+                                    <x-icon name="layers" :size="15" />
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <p class="text-[13px] font-bold leading-tight">Hibrida</p>
+                                        <span class="rounded-[5px] bg-ink-100 px-1.5 py-0.5 text-[10px] font-bold text-ink-600">Hybrid</span>
+                                    </div>
+                                    <p class="text-[11px] text-ink-500">Gabungan tatap muka & daring</p>
+                                </div>
+                                <span x-show="selected === 'hybrid'" x-cloak class="shrink-0 text-cobalt-600 font-bold">
+                                    <x-icon name="check" :size="16" />
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Hidden submit button for seamless Enter key submission in search field --}}
+                <button type="submit" class="sr-only" aria-hidden="true" tabindex="-1">Cari</button>
 
                 @if ($hasFilter)
-                    <a href="{{ route('organizer.events.index') }}" class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-cobalt-600 hover:text-cobalt-700">
-                        Reset
+                    <a
+                        href="{{ route('organizer.events.index') }}"
+                        class="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[12px] border-[1.5px] border-ink-200 bg-surface px-3.5 text-xs font-bold text-ink-600 shadow-xs transition-colors duration-150 hover:border-danger-300 hover:bg-danger-50 hover:text-danger-700"
+                        title="Reset semua filter"
+                    >
+                        <x-icon name="rotate-ccw" :size="13" />
+                        <span>Reset</span>
                     </a>
                 @endif
             </form>
@@ -151,9 +317,24 @@
                         <article class="flex h-full flex-col rounded-[20px] border-[1.5px] border-ink-200 bg-surface transition-colors duration-150 hover:border-ink-400">
                             <div class="flex gap-4 p-4 sm:p-5">
                                 {{-- Poster / fallback geometris --}}
-                                <div class="relative h-[104px] w-[84px] shrink-0 overflow-hidden rounded-[12px] border-[1.5px] border-ink-900 {{ $isCancelled || $isHidden ? 'opacity-60' : '' }}">
+                                <div
+                                    class="relative h-[104px] w-[84px] shrink-0 overflow-hidden rounded-[12px] border-[1.5px] border-ink-900 bg-cobalt-500 {{ $isCancelled || $isHidden ? 'opacity-60' : '' }}"
+                                    x-data="{ imgFailed: false }"
+                                >
                                     @if ($event->poster_path)
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($event->poster_path) }}" alt="" class="h-full w-full object-cover">
+                                        <img
+                                            src="{{ $event->posterUrl() ?? \Illuminate\Support\Facades\Storage::disk('public')->url($event->poster_path) }}"
+                                            alt="{{ $event->posterAlt() }}"
+                                            class="h-full w-full object-cover"
+                                            loading="lazy"
+                                            x-show="!imgFailed"
+                                            x-on:error="imgFailed = true"
+                                        >
+                                        <div x-show="imgFailed" x-cloak class="flex h-full w-full flex-col justify-end bg-cobalt-500 p-2">
+                                            <span class="font-display text-[10px] font-extrabold leading-tight text-white/90">
+                                                {{ \Illuminate\Support\Str::limit($event->title, 22) }}
+                                            </span>
+                                        </div>
                                     @else
                                         <div class="flex h-full w-full flex-col justify-end bg-cobalt-500 p-2">
                                             <span class="font-display text-[10px] font-extrabold leading-tight text-white/90">
@@ -225,9 +406,18 @@
                                         <x-icon name="users" :size="13" />
                                         Peserta
                                     </a>
+                                    @if ($event->pending_verification_count > 0)
+                                        <a href="{{ route('organizer.verification.index', $event) }}" class="inline-flex h-9 items-center gap-1.5 rounded-[9px] border-[1.5px] border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 hover:bg-amber-100">
+                                            <x-icon name="clipboard-check" :size="13" />
+                                            Verifikasi
+                                        </a>
+                                    @endif
                                     <a href="{{ route('organizer.events.edit', $event) }}" class="inline-flex h-9 items-center gap-1.5 rounded-[9px] border-[1.5px] border-ink-900 bg-ink-900 px-3 text-xs font-bold text-white hover:bg-ink-800">
                                         <x-icon name="pencil" :size="13" />
                                         Kelola
+                                    </a>
+                                    <a href="{{ route('events.show', $event) }}" target="_blank" rel="noopener" class="inline-flex h-9 items-center gap-1 rounded-[9px] border-[1.5px] border-ink-200 px-2.5 text-xs font-semibold text-ink-600 hover:border-ink-900 hover:bg-ink-100" title="Buka halaman publik">
+                                        <x-icon name="external-link" :size="13" />
                                     </a>
                                 @else
                                     <a href="{{ route('organizer.events.edit', $event) }}" class="inline-flex h-9 items-center gap-1.5 rounded-[9px] border-[1.5px] border-ink-900 bg-cobalt-500 px-3 text-xs font-bold text-white hover:bg-cobalt-600">

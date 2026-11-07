@@ -201,7 +201,7 @@
     <div class="hidden overflow-hidden rounded-card border border-ink-200 bg-surface shadow-card md:block">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="border-b border-ink-200 bg-surface-100 text-xs font-semibold text-ink-600">
+                <thead class="border-b border-ink-200 bg-ink-100 text-xs font-semibold text-ink-600">
                     <tr>
                         <th scope="col" class="px-4 py-3.5 whitespace-nowrap">Waktu (WIB)</th>
                         <th scope="col" class="px-4 py-3.5">Aktor</th>
@@ -246,7 +246,7 @@
 
                             {{-- Target --}}
                             <td class="px-4 py-3.5 text-xs">
-                                <div class="inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-surface-100 text-ink-600 mb-0.5">
+                                <div class="inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-ink-100 text-ink-600 mb-0.5">
                                     {{ $log->targetTypeLabel() }}
                                 </div>
                                 <div>
@@ -306,7 +306,7 @@
                     @empty
                         <tr>
                             <td colspan="6" class="px-4 py-12 text-center">
-                                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-100 text-ink-400">
+                                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ink-100 text-ink-400">
                                     <x-icon name="clipboard-check" :size="24" />
                                 </div>
                                 <h3 class="mt-3 text-sm font-semibold text-ink-900">Belum ada data log moderasi</h3>
@@ -363,7 +363,7 @@
                         @endif
                     </div>
                     @if ($log->reason)
-                        <div class="rounded-control bg-surface-100 p-2 text-ink-700">
+                        <div class="rounded-control bg-ink-100 p-2 text-ink-700">
                             <span class="font-medium text-ink-800">Alasan:</span> {{ $log->reason }}
                         </div>
                     @endif
@@ -417,11 +417,11 @@
             <div
                 x-show="metaModalOpen"
                 x-transition
-                class="relative w-full max-w-lg rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-modal"
+                class="relative w-full max-w-lg rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-float"
             >
                 <div class="flex items-start justify-between gap-4 border-b border-ink-100 pb-4">
                     <div>
-                        <h3 id="meta-modal-title" class="font-heading text-lg font-bold text-ink-900">
+                        <h3 id="meta-modal-title" class="font-display text-lg font-bold text-ink-900">
                             Rincian Log Moderasi #<span x-text="activeLog?.id"></span>
                         </h3>
                         <p class="text-xs text-ink-500 mt-0.5" x-text="activeLog?.time"></p>
@@ -438,7 +438,7 @@
 
                 <div class="mt-4 space-y-4 text-xs">
                     {{-- Informasi Utama --}}
-                    <div class="grid grid-cols-2 gap-3 rounded-control border border-ink-200 bg-surface-100 p-3">
+                    <div class="grid grid-cols-2 gap-3 rounded-control border border-ink-200 bg-ink-100 p-3">
                         <div>
                             <span class="text-ink-500">Aktor:</span>
                             <p class="font-semibold text-ink-900" x-text="activeLog?.actor_name"></p>

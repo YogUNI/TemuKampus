@@ -126,22 +126,15 @@
 
     {{-- Tabel Kategori --}}
     @if ($categories->isEmpty())
-        <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-12 text-center shadow-card">
-            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-100 text-ink-400">
-                <x-icon name="layers" :size="24" />
-            </div>
-            <h3 class="mt-4 font-heading text-base font-bold text-ink-900">
-                Tidak ada kategori ditemukan
-            </h3>
-            <p class="mt-1 text-sm text-ink-500">
-                {{ $search !== '' ? 'Coba ubah kata kunci pencarian.' : 'Belum ada data kategori yang tersimpan.' }}
-            </p>
-        </div>
+        <x-empty-state
+            title="Tidak ada kategori ditemukan"
+            :body="$search !== '' ? 'Coba ubah kata kunci pencarian.' : 'Belum ada data kategori yang tersimpan.'"
+        />
     @else
         <div class="overflow-hidden rounded-card border-[1.5px] border-ink-200 bg-surface shadow-card">
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-ink-200 text-left text-sm">
-                    <thead class="bg-surface-100 text-xs font-semibold uppercase tracking-wider text-ink-500">
+                    <thead class="bg-ink-100 text-xs font-semibold uppercase tracking-wider text-ink-500">
                         <tr>
                             <th scope="col" class="px-6 py-3.5">Urutan</th>
                             <th scope="col" class="px-6 py-3.5">Nama Kategori</th>
@@ -152,7 +145,7 @@
                     </thead>
                     <tbody class="divide-y divide-ink-200 bg-surface">
                         @foreach ($categories as $cat)
-                            <tr class="transition-colors hover:bg-surface-100/60">
+                            <tr class="transition-colors hover:bg-ink-50/60">
                                 <td class="px-6 py-4 whitespace-nowrap font-mono text-xs font-semibold text-ink-700">
                                     {{ $cat->sort_order }}
                                 </td>
@@ -163,7 +156,7 @@
                                     {{ $cat->slug }}
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-xs text-ink-600">
-                                    <span class="rounded bg-surface-200 px-2 py-0.5 font-medium text-ink-700">
+                                    <span class="rounded bg-ink-100 px-2 py-0.5 font-medium text-ink-700">
                                         {{ $cat->events_count }} Acara
                                     </span>
                                 </td>
@@ -172,7 +165,7 @@
                                         <button
                                             type="button"
                                             x-on:click="openEditModal({{ $cat->id }}, '{{ addslashes($cat->name) }}', {{ $cat->sort_order }})"
-                                            class="inline-flex min-h-11 items-center justify-center rounded-control border border-ink-200 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-800 shadow-sticker transition hover:bg-surface-100"
+                                            class="inline-flex min-h-11 items-center justify-center rounded-control border border-ink-200 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-800 shadow-sticker transition hover:bg-ink-100"
                                         >
                                             <x-icon name="pencil" :size="13" class="mr-1 text-ink-500" />
                                             Ubah
@@ -222,10 +215,10 @@
             <div
                 x-show="createModalOpen"
                 x-transition
-                class="relative w-full max-w-md rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-modal"
+                class="relative w-full max-w-md rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-float"
             >
                 <div class="flex items-center justify-between">
-                    <h3 id="create-cat-modal-title" class="font-heading text-lg font-bold text-ink-900">
+                    <h3 id="create-cat-modal-title" class="font-display text-lg font-bold text-ink-900">
                         Tambah Kategori Baru
                     </h3>
                     <button
@@ -315,10 +308,10 @@
             <div
                 x-show="editModalOpen"
                 x-transition
-                class="relative w-full max-w-md rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-modal"
+                class="relative w-full max-w-md rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-float"
             >
                 <div class="flex items-center justify-between">
-                    <h3 id="edit-cat-modal-title" class="font-heading text-lg font-bold text-ink-900">
+                    <h3 id="edit-cat-modal-title" class="font-display text-lg font-bold text-ink-900">
                         Ubah Data Kategori
                     </h3>
                     <button
@@ -410,14 +403,14 @@
             <div
                 x-show="deleteModalOpen"
                 x-transition
-                class="relative w-full max-w-md rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-modal"
+                class="relative w-full max-w-md rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-float"
             >
                 <div class="flex items-center gap-3">
                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-danger-100 text-danger-700">
                         <x-icon name="trash" :size="20" />
                     </div>
                     <div>
-                        <h3 id="delete-cat-modal-title" class="font-heading text-lg font-bold text-ink-900">
+                        <h3 id="delete-cat-modal-title" class="font-display text-lg font-bold text-ink-900">
                             Hapus Kategori?
                         </h3>
                         <p class="text-xs text-ink-500">
@@ -426,7 +419,7 @@
                     </div>
                 </div>
 
-                <div class="mt-4 rounded-control border border-ink-200 bg-surface-100 p-3">
+                <div class="mt-4 rounded-control border border-ink-200 bg-ink-100 p-3">
                     <p class="text-sm font-bold text-ink-900" x-text="categoryName"></p>
                     <div class="mt-1 text-xs text-ink-600">
                         <span x-text="eventCount + ' Acara terkait'"></span>

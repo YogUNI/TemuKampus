@@ -61,10 +61,17 @@
             </div>
         </div>
 
-        @if (session('status'))
-            <div role="status" class="flex items-start gap-2.5 rounded-[12px] border-[1.5px] border-mint-500 bg-mint-100 p-3.5 text-sm font-medium text-mint-700">
-                <x-icon name="check" :size="16" class="mt-0.5 shrink-0" />
-                <p>{{ session('status') }}</p>
+        @if (session('status') || session('success'))
+            <div role="status" class="flex items-start gap-2.5 rounded-[12px] border-[1.5px] border-mint-500 bg-mint-50 p-3.5 text-sm font-medium text-mint-900">
+                <x-icon name="check" :size="16" class="mt-0.5 shrink-0 text-mint-700" />
+                <p>{{ session('status') ?? session('success') }}</p>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div role="alert" class="flex items-start gap-2.5 rounded-[12px] border-[1.5px] border-danger-500 bg-danger-50 p-3.5 text-sm font-medium text-danger-900">
+                <x-icon name="circle-x" :size="16" class="mt-0.5 shrink-0 text-danger-700" />
+                <p>{{ session('error') }}</p>
             </div>
         @endif
 

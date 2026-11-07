@@ -6,7 +6,7 @@
 <div class="space-y-6">
     {{-- Header Halaman --}}
     <div>
-        <h1 class="font-heading text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
+        <h1 class="font-display text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
             Pengajuan Penyelenggara
         </h1>
         <p class="mt-1 text-sm text-ink-600">
@@ -56,7 +56,7 @@
                 class="inline-flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold transition-colors duration-150 {{ $currentTab === 'approved' ? 'border-cobalt-500 text-cobalt-600' : 'border-transparent text-ink-500 hover:border-ink-300 hover:text-ink-700' }}"
             >
                 <span>Disetujui</span>
-                <span class="inline-flex items-center justify-center rounded-full bg-surface-200 px-2 py-0.5 text-xs font-medium text-ink-600">
+                <span class="inline-flex items-center justify-center rounded-full bg-ink-100 px-2 py-0.5 text-xs font-medium text-ink-600">
                     {{ $approvedCount }}
                 </span>
             </a>
@@ -66,7 +66,7 @@
                 class="inline-flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold transition-colors duration-150 {{ $currentTab === 'rejected' ? 'border-cobalt-500 text-cobalt-600' : 'border-transparent text-ink-500 hover:border-ink-300 hover:text-ink-700' }}"
             >
                 <span>Ditolak</span>
-                <span class="inline-flex items-center justify-center rounded-full bg-surface-200 px-2 py-0.5 text-xs font-medium text-ink-600">
+                <span class="inline-flex items-center justify-center rounded-full bg-ink-100 px-2 py-0.5 text-xs font-medium text-ink-600">
                     {{ $rejectedCount }}
                 </span>
             </a>
@@ -75,23 +75,16 @@
 
     {{-- Konten Daftar Pengajuan --}}
     @if ($applications->isEmpty())
-        <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-12 text-center shadow-card">
-            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-100 text-ink-400">
-                <x-icon name="inbox" :size="24" />
-            </div>
-            <h3 class="mt-4 font-heading text-base font-bold text-ink-900">
-                {{ $currentTab === 'pending' ? 'Tidak ada pengajuan' : 'Belum ada data' }}
-            </h3>
-            <p class="mt-1 text-sm text-ink-500">
-                {{ $currentTab === 'pending' ? 'Semua pengajuan penyelenggara sudah selesai ditinjau.' : 'Belum ada riwayat pengajuan dengan status ini.' }}
-            </p>
-        </div>
+        <x-empty-state
+            :title="$currentTab === 'pending' ? 'Tidak ada pengajuan' : 'Belum ada data'"
+            :body="$currentTab === 'pending' ? 'Semua pengajuan penyelenggara sudah selesai ditinjau.' : 'Belum ada riwayat pengajuan dengan status ini.'"
+        />
     @else
         <div class="overflow-hidden rounded-card border-[1.5px] border-ink-200 bg-surface shadow-card">
             {{-- Tabel Desktop --}}
             <div class="hidden md:block overflow-x-auto">
                 <table class="min-w-full divide-y divide-ink-200 text-left text-sm">
-                    <thead class="bg-surface-100 text-xs font-semibold uppercase tracking-wider text-ink-500">
+                    <thead class="bg-ink-100 text-xs font-semibold uppercase tracking-wider text-ink-500">
                         <tr>
                             <th scope="col" class="px-6 py-3.5">Pemohon</th>
                             <th scope="col" class="px-6 py-3.5">Organisasi Tujuan</th>
@@ -104,7 +97,7 @@
                     </thead>
                     <tbody class="divide-y divide-ink-100 bg-surface text-ink-800">
                         @foreach ($applications as $app)
-                            <tr class="hover:bg-surface-50 transition-colors">
+                            <tr class="hover:bg-ink-50/60 transition-colors">
                                 <td class="px-6 py-4">
                                     <div class="font-semibold text-ink-900">{{ $app->user->name }}</div>
                                     <div class="text-xs text-ink-500">{{ $app->user->email }}</div>
@@ -158,7 +151,7 @@
                                 <td class="px-6 py-4 text-right">
                                     <a
                                         href="{{ route('admin.applications.show', $app) }}"
-                                        class="inline-flex min-h-11 items-center justify-center rounded-control border-[1.5px] border-ink-200 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-800 shadow-sticker transition-colors duration-150 hover:bg-surface-100"
+                                        class="inline-flex min-h-11 items-center justify-center rounded-control border-[1.5px] border-ink-200 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-800 shadow-sticker transition-colors duration-150 hover:bg-ink-100"
                                     >
                                         Tinjau
                                     </a>
@@ -203,7 +196,7 @@
                             </span>
                             <a
                                 href="{{ route('admin.applications.show', $app) }}"
-                                class="inline-flex min-h-11 items-center justify-center rounded-control border-[1.5px] border-ink-200 bg-surface px-4 py-1 text-xs font-semibold text-ink-800 shadow-sticker hover:bg-surface-100"
+                                class="inline-flex min-h-11 items-center justify-center rounded-control border-[1.5px] border-ink-200 bg-surface px-4 py-1 text-xs font-semibold text-ink-800 shadow-sticker hover:bg-ink-100"
                             >
                                 Tinjau
                             </a>
