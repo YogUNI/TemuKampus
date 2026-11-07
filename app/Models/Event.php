@@ -7,6 +7,7 @@ use App\Enums\Audience;
 use App\Enums\EventFormat;
 use App\Enums\EventStatus;
 use App\Enums\OrganizationStatus;
+use App\Enums\PosterVariant;
 use App\Support\EligibilitySummary;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -669,29 +670,83 @@ class Event extends Model
             return null;
         }
 
-        $disk = Storage::disk('public');
-        $path = $this->poster_path;
+        if ($variant !== null && $variant !== '') {
+            $variantUrl = $this->posterVariantUrl($variant);
 
-        if ($variant === '800') {
-            $variantPath = preg_replace('/\.webp$/i', '_800.webp', $path);
-            if ($variantPath && $disk->exists($variantPath)) {
-                return $disk->url($variantPath);
-            }
-        } elseif ($variant === '1200') {
-            $variantPath = preg_replace('/\.webp$/i', '_1200.webp', $path);
-            if ($variantPath && $disk->exists($variantPath)) {
-                return $disk->url($variantPath);
+            if ($variantUrl !== null) {
+                return $variantUrl;
             }
         }
 
-        if ($disk->exists($path)) {
-            return $disk->url($path);
+        $disk = Storage::disk('public');
+
+        if ($disk->exists($this->poster_path)) {
+            return $disk->url($this->poster_path);
         }
 
         // E-21: Poster dihapus/rusak di disk -> log peringatan dan kembalikan URL fallback bermotif tiket
-        Log::warning("Poster event [ID: {$this->id}, Path: {$path}] tidak ditemukan di disk publik.");
+        Log::warning("Poster event [ID: {$this->id}, Path: {$this->poster_path}] tidak ditemukan di disk publik.");
 
         return $this->posterFallbackUrl();
+    }
+
+    /**
+     * URL satu varian poster berdasarkan lebarnya, atau null bila varian itu
+     * belum ada di disk. Dipakai srcset dan serializer API supaya setiap
+     * permukaan mengambil ukuran terdekat tanpa menebak-nebak.
+     */
+    public function posterVariantUrl(string|int $width): ?string
+    {
+        if (! $this->poster_path) {
+            return null;
+        }
+
+        $variantPath = preg_replace('/\.webp$/i', "_{$width}.webp", $this->poster_path);
+
+        if (! is_string($variantPath)) {
+            return null;
+        }
+
+        $disk = Storage::disk('public');
+
+        return $disk->exists($variantPath) ? $disk->url($variantPath) : null;
+    }
+
+    /**
+     * Poster varian kartu (600px) untuk grid/list aplikasi.
+     */
+    public function posterCardUrl(): ?string
+    {
+        return $this->posterVariantUrl(PosterVariant::Card->value);
+    }
+
+    /**
+     * Poster varian thumbnail (240px) untuk tiket & ringkasan pendaftaran.
+     */
+    public function posterThumbUrl(): ?string
+    {
+        return $this->posterVariantUrl(PosterVariant::Thumb->value);
+    }
+
+    /**
+     * Seluruh varian poster yang tersedia, mis.
+     * `['hero' => url, 'card' => url, ...]` — dipakai serializer API v1.
+     *
+     * @return array<string, string>
+     */
+    public function posterVariants(): array
+    {
+        $variants = [];
+
+        foreach (PosterVariant::cases() as $variant) {
+            $url = $this->posterVariantUrl($variant->value);
+
+            if ($url !== null) {
+                $variants[strtolower($variant->name)] = $url;
+            }
+        }
+
+        return $variants;
     }
 
     /**
@@ -711,11 +766,18 @@ class Event extends Model
             return null;
         }
 
-        $url800 = $this->posterUrl('800');
-        $url1200 = $this->posterUrl('1200');
+        $candidates = [];
 
-        if ($url800 && $url1200 && $url800 !== $url1200) {
-            return "{$url800} 800w, {$url1200} 1200w";
+        foreach (PosterVariant::widths() as $width) {
+            $url = $this->posterVariantUrl($width);
+
+            if ($url !== null) {
+                $candidates[] = "{$url} {$width}w";
+            }
+        }
+
+        if ($candidates !== []) {
+            return implode(', ', $candidates);
         }
 
         $urlMain = $this->posterUrl();
