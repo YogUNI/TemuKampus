@@ -212,7 +212,7 @@ Setelah verifikasi email → `/ajukan-penyelenggara` (kartu status). Persetujuan
 
 ## F-11 Poster & unggah gambar
 **Aturan unggah:** tipe JPG/PNG/WebP (validasi mime asli), ≤ 3 MB, dimensi min 600×750, maks 6000×6000 (cegah gambar berukuran ekstrem), SVG ditolak.
-**Pemrosesan (queued bila berat):** hapus EXIF (termasuk geolokasi), orientasi diperbaiki, konversi WebP, varian lebar **800** dan **1200**, simpan `posters/{yyyy}/{random}.webp`; `poster_path` menunjuk varian utama.
+**Pemrosesan (queued bila berat):** hapus EXIF (termasuk geolokasi), orientasi diperbaiki, **normalisasi rasio master 4:5 (center-crop)**, konversi WebP, varian lebar **240**, **600**, **800**, dan **1200** (proporsional, tanpa crop tambahan), simpan `posters/{yyyy}/{random}.webp`; `poster_path` menunjuk varian utama. Varian 600 & 240 dipakai aplikasi mobile, 800 & 1200 dipakai web.
 **UI:** dropzone, pratinjau rasio 4:5 dengan bingkai pemotongan, teks panduan "Disarankan 1080×1350 px (4:5)", tombol ganti/hapus.
 **Edge:** ganti poster → file lama dihapus **setelah** commit sukses; gagal memproses → pesan "Gambar tidak bisa diproses. Coba file lain." dan poster lama tetap; `alt` = "Poster <judul>".
 **Test:** mime palsu, ukuran berlebih, SVG, gambar sangat besar, penghapusan file lama.

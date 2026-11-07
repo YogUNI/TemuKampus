@@ -6,6 +6,7 @@ use App\Enums\Audience;
 use App\Enums\EventFormat;
 use App\Enums\OrganizationRole;
 use App\Enums\OrganizationStatus;
+use App\Enums\PosterVariant;
 use App\Models\Category;
 use App\Models\Event;
 use App\Models\Organization;
@@ -312,5 +313,134 @@ describe('Sub-step 6.4: Event Poster validation, processing, and variants (F-11,
         Log::shouldHaveReceived('warning')
             ->once()
             ->withArgs(fn ($message) => str_contains((string) $message, 'tidak ditemukan di disk'));
+    });
+});
+
+describe('Varian poster 4:5 lintas platform (mobile + web)', function () {
+
+    beforeEach(function () {
+        Storage::fake('public');
+    });
+
+    /**
+     * Baca dimensi berkas varian dari disk public.
+     *
+     * @return array{0: int, 1: int}
+     */
+    $variantSize = function (string $mainPath, int $width): array {
+        $path = preg_replace('/\.webp$/i', "_{$width}.webp", $mainPath);
+        $binary = (string) Storage::disk('public')->get($path);
+        $image = imagecreatefromstring($binary);
+
+        $size = [imagesx($image), imagesy($image)];
+        imagedestroy($image);
+
+        return $size;
+    };
+
+    it('menurunkan varian 1200/800/600/240 dari master 4:5 tanpa crop', function () use ($variantSize) {
+        $processor = app(PosterProcessor::class);
+
+        // 1080x1350 = keluaran cropper panitia (4:5)
+        $mainPath = $processor->process(createRealImage(1080, 1350, 'jpeg', 'master.jpg'));
+
+        $disk = Storage::disk('public');
+
+        foreach (PosterVariant::widths() as $width) {
+            $disk->assertExists(preg_replace('/\.webp$/i', "_{$width}.webp", $mainPath));
+        }
+
+        // Tidak pernah memperbesar di atas resolusi asli (1080 < 1200).
+        expect($variantSize($mainPath, 1200))->toBe([1080, 1350])
+            ->and($variantSize($mainPath, 800))->toBe([800, 1000])
+            ->and($variantSize($mainPath, 600))->toBe([600, 750])
+            ->and($variantSize($mainPath, 240))->toBe([240, 300]);
+    });
+
+    it('menormalkan poster non-4:5 menjadi 4:5 lewat center-crop', function () use ($variantSize) {
+        $processor = app(PosterProcessor::class);
+
+        // 1600x900 (16:9) — seolah-olah unggahan melewati cropper.
+        $mainPath = $processor->process(createRealImage(1600, 900, 'jpeg', 'landscape.jpg'));
+
+        // 900 * 0.8 = 720 -> master menjadi 720x900 (4:5)
+        expect($variantSize($mainPath, 1200))->toBe([720, 900])
+            ->and($variantSize($mainPath, 600))->toBe([600, 750])
+            ->and($variantSize($mainPath, 240))->toBe([240, 300]);
+
+        [$width, $height] = $variantSize($mainPath, 600);
+
+        expect($width / $height)->toEqualWithDelta(PosterProcessor::MASTER_RATIO, 0.01);
+    });
+
+    it('menyediakan URL kartu, thumbnail, dan srcset lengkap untuk klien mobile', function () {
+        $processor = app(PosterProcessor::class);
+        $event = Event::factory()->make([
+            'title' => 'Workshop UI/UX',
+            'poster_path' => $processor->process(createRealImage(1080, 1350, 'jpeg', 'card.jpg')),
+        ]);
+
+        expect($event->posterCardUrl())->not->toBeNull()
+            ->and($event->posterThumbUrl())->not->toBeNull()
+            ->and($event->posterVariants())->toHaveKeys(['hero', 'medium', 'card', 'thumb'])
+            ->and($event->posterSrcset())
+            ->toContain('240w')
+            ->toContain('600w')
+            ->toContain('800w')
+            ->toContain('1200w');
+    });
+
+    it('menghapus semua varian saat poster diganti', function () {
+        $processor = app(PosterProcessor::class);
+
+        $firstPath = $processor->process(createRealImage(1080, 1350, 'jpeg', 'first.jpg'));
+        $processor->deleteVariants($firstPath);
+
+        $disk = Storage::disk('public');
+        $disk->assertMissing($firstPath);
+
+        foreach (PosterVariant::widths() as $width) {
+            $disk->assertMissing(preg_replace('/\.webp$/i', "_{$width}.webp", $firstPath));
+        }
+    });
+    it('membuat ulang varian yang hilang tanpa mengubah path master', function () use ($variantSize) {
+        $processor = app(PosterProcessor::class);
+        $mainPath = $processor->process(createRealImage(1080, 1350, 'jpeg', 'legacy.jpg'));
+
+        $disk = Storage::disk('public');
+        $path600 = preg_replace('/\.webp$/i', '_600.webp', $mainPath);
+        $path240 = preg_replace('/\.webp$/i', '_240.webp', $mainPath);
+
+        // Simulasikan poster lama: hanya ada _800/_1200.
+        $disk->delete([$path600, $path240]);
+        $disk->assertMissing($path600);
+        $disk->assertMissing($path240);
+
+        expect($processor->generateVariantsFor($mainPath))->toBeTrue();
+
+        $disk->assertExists($mainPath);
+        $disk->assertExists($path600);
+        $disk->assertExists($path240);
+        expect($variantSize($mainPath, 600))->toBe([600, 750])
+            ->and($variantSize($mainPath, 240))->toBe([240, 300]);
+    });
+
+    it('perintah posters:variants membackfill varian untuk acara lama', function () {
+        $processor = app(PosterProcessor::class);
+        $mainPath = $processor->process(createRealImage(1080, 1350, 'jpeg', 'legacy-event.jpg'));
+
+        Event::factory()->create([
+            'title' => 'Acara Lama Tanpa Varian Mobile',
+            'poster_path' => $mainPath,
+        ]);
+
+        $disk = Storage::disk('public');
+        $path600 = preg_replace('/\.webp$/i', '_600.webp', $mainPath);
+        $disk->delete([$path600, preg_replace('/\.webp$/i', '_240.webp', $mainPath)]);
+
+        $this->artisan('posters:variants')->assertSuccessful();
+
+        $disk->assertExists($path600);
+        $disk->assertExists(preg_replace('/\.webp$/i', '_240.webp', $mainPath));
     });
 });

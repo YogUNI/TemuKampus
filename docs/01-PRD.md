@@ -351,7 +351,7 @@ Enam halaman UTS (P4) yang direkomendasikan: **1, 3, 5, 8, 14 (atau 13), 18** �
 |---|---|
 | NFR-01 Keamanan | Hash password (bcrypt/argon bawaan Laravel), CSRF di semua form, Policy di semua aksi sensitif, rate limit login/daftar/upload, validasi mime asli, bukti bayar di disk privat, `{!! !!}` dilarang untuk konten pengguna, cookie `secure`+`httpOnly`+`SameSite=Lax` di production, header keamanan dasar, `APP_DEBUG=false` di production. Runtime PHP selalu versi yang sudah ditambal (≥ 8.5.12 per 25 Okt 2026) dan dipantau terhadap pengumuman keamanan PHP. |
 | NFR-02 Privasi (UU PDP) | Data pribadi: nama, email, NIM, WA, bukti bayar. Hanya panitia event terkait dan Superadmin yang melihat. Persetujuan eksplisit saat mendaftar. Kebijakan privasi tersedia. Retensi bukti (BR-27). Pengguna dapat meminta penghapusan akun lewat Superadmin (anonimisasi, riwayat pendaftaran dipertahankan tanpa PII). |
-| NFR-03 Performa | LCP < 2,5 s (4G), tidak ada N+1 pada halaman publik, indeks DB pada kolom filter, gambar poster dibuat versi ter-resize (lebar 800 dan 1200 px, WebP bila memungkinkan), `loading="lazy"`, paginasi 12 item. |
+| NFR-03 Performa | LCP < 2,5 s (4G), tidak ada N+1 pada halaman publik, indeks DB pada kolom filter, gambar poster dibuat versi ter-resize (lebar 240, 600, 800, dan 1200 px, WebP bila memungkinkan), `loading="lazy"`, paginasi 12 item. |
 | NFR-04 Aksesibilitas | WCAG 2.2 AA: kontras, fokus terlihat, label form, `alt` poster, navigasi keyboard, `prefers-reduced-motion`. |
 | NFR-05 Responsif | Mobile-first (≥ 360 px), diuji juga 768, 1024, 1440. |
 | NFR-06 Kompatibilitas | Chrome, Edge, Safari, Firefox dua versi terakhir; Android Chrome & iOS Safari. |

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\PosterVariant;
 use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
@@ -21,6 +22,19 @@ class PosterProcessor
      * Lebar varian sekunder 800 piksel.
      */
     public const VARIANT_WIDTH_800 = 800;
+
+    /**
+     * Rasio master poster: 4:5, sama dengan cropper panitia (1080x1350) dan
+     * kanvas web aspect-[4/5]. Upload yang rasionya menyimpang (mis. lewat API
+     * langsung tanpa cropper) dinormalisasi dengan center-crop agar semua
+     * permukaan tetap menerima poster 4:5.
+     */
+    public const MASTER_RATIO = 0.8;
+
+    /**
+     * Toleransi selisih rasio sebelum gambar dianggap bukan 4:5.
+     */
+    public const RATIO_TOLERANCE = 0.01;
 
     /**
      * Kualitas kompresi WebP (0-100).
@@ -73,36 +87,23 @@ class PosterProcessor
             // Perbaiki orientasi rotasi berdasarkan EXIF sebelum EXIF dibuang
             $source = $this->fixOrientation($source, $realPath, $mime);
 
+            // Normalisasi ke rasio master 4:5 sebelum menurunkan varian.
+            $source = $this->normalizeMasterRatio($source);
+
             $origWidth = imagesx($source);
             $origHeight = imagesy($source);
 
-            // Hitung dimensi varian 1200px (utama)
-            if ($origWidth > self::MAX_WIDTH) {
-                $w1200 = self::MAX_WIDTH;
-                $h1200 = (int) max(1, round($origHeight * (self::MAX_WIDTH / $origWidth)));
-            } else {
-                $w1200 = $origWidth;
-                $h1200 = $origHeight;
+            // Turunkan semua varian sekaligus (1200/800/600/240) secara
+            // proporsional - tidak ada crop per varian, jadi poster tetap utuh.
+            $encoded = [];
+
+            foreach (PosterVariant::widths() as $width) {
+                [$targetWidth, $targetHeight] = $this->targetDimensions($origWidth, $origHeight, $width);
+
+                $canvas = $this->createResampledCanvas($source, $targetWidth, $targetHeight, $origWidth, $origHeight);
+                $encoded[$width] = $this->encodeToWebp($canvas);
+                imagedestroy($canvas);
             }
-
-            // Hitung dimensi varian 800px
-            if ($origWidth > self::VARIANT_WIDTH_800) {
-                $w800 = self::VARIANT_WIDTH_800;
-                $h800 = (int) max(1, round($origHeight * (self::VARIANT_WIDTH_800 / $origWidth)));
-            } else {
-                $w800 = $origWidth;
-                $h800 = $origHeight;
-            }
-
-            // Buat canvas varian 1200px
-            $target1200 = $this->createResampledCanvas($source, $w1200, $h1200, $origWidth, $origHeight);
-            $webp1200Data = $this->encodeToWebp($target1200);
-            imagedestroy($target1200);
-
-            // Buat canvas varian 800px
-            $target800 = $this->createResampledCanvas($source, $w800, $h800, $origWidth, $origHeight);
-            $webp800Data = $this->encodeToWebp($target800);
-            imagedestroy($target800);
 
             imagedestroy($source);
 
@@ -112,13 +113,13 @@ class PosterProcessor
             $dir = "posters/{$year}";
 
             $mainPath = "{$dir}/{$random}.webp";
-            $path1200 = "{$dir}/{$random}_1200.webp";
-            $path800 = "{$dir}/{$random}_800.webp";
 
             $disk = Storage::disk(self::DISK);
-            $disk->put($mainPath, $webp1200Data);
-            $disk->put($path1200, $webp1200Data);
-            $disk->put($path800, $webp800Data);
+            $disk->put($mainPath, $encoded[self::MAX_WIDTH]);
+
+            foreach (PosterVariant::widths() as $width) {
+                $disk->put("{$dir}/{$random}_{$width}.webp", $encoded[$width]);
+            }
 
             return $mainPath;
         } catch (Throwable $e) {
@@ -134,6 +135,64 @@ class PosterProcessor
     }
 
     /**
+     * (Re)generate semua varian untuk poster yang SUDAH ada di disk, memakai
+     * nama berkas yang sama sehingga `events.poster_path` tetap valid.
+     *
+     * Dipakai perintah `posters:variants` untuk membackfill poster lama yang
+     * dibuat sebelum varian 600/240 dipakai aplikasi mobile.
+     *
+     * @return bool false bila berkas master tidak ada atau tidak bisa dibaca.
+     */
+    public function generateVariantsFor(string $storedPath): bool
+    {
+        $disk = Storage::disk(self::DISK);
+
+        if (! $disk->exists($storedPath)) {
+            return false;
+        }
+
+        $source = @imagecreatefromstring((string) $disk->get($storedPath));
+
+        if (! $source instanceof GdImage) {
+            return false;
+        }
+
+        $ratioBefore = imagesx($source) / max(1, imagesy($source));
+        $source = $this->normalizeMasterRatio($source);
+
+        $origWidth = imagesx($source);
+        $origHeight = imagesy($source);
+
+        $encoded = [];
+
+        foreach (PosterVariant::widths() as $width) {
+            [$targetWidth, $targetHeight] = $this->targetDimensions($origWidth, $origHeight, $width);
+
+            $canvas = $this->createResampledCanvas($source, $targetWidth, $targetHeight, $origWidth, $origHeight);
+            $encoded[$width] = $this->encodeToWebp($canvas);
+            imagedestroy($canvas);
+        }
+
+        imagedestroy($source);
+
+        foreach (PosterVariant::widths() as $width) {
+            $variantPath = preg_replace('/\.webp$/i', "_{$width}.webp", $storedPath);
+
+            if (is_string($variantPath)) {
+                $disk->put($variantPath, $encoded[$width]);
+            }
+        }
+
+        // Master yang bukan 4:5 ditulis ulang dalam rasio master supaya web dan
+        // aplikasi menampilkan potongan poster yang identik.
+        if (abs($ratioBefore - self::MASTER_RATIO) > self::RATIO_TOLERANCE) {
+            $disk->put($storedPath, $encoded[self::MAX_WIDTH]);
+        }
+
+        return true;
+    }
+
+    /**
      * Hapus berkas poster beserta seluruh variannya dari disk publik.
      */
     public function deleteVariants(?string $path): void
@@ -144,16 +203,90 @@ class PosterProcessor
 
         $disk = Storage::disk(self::DISK);
 
-        $path800 = preg_replace('/\.webp$/i', '_800.webp', $path);
-        $path1200 = preg_replace('/\.webp$/i', '_1200.webp', $path);
+        $toDelete = [$path];
 
-        $toDelete = array_filter([$path, $path800, $path1200]);
+        foreach (PosterVariant::widths() as $width) {
+            $variantPath = preg_replace('/\.webp$/i', "_{$width}.webp", $path);
+
+            if (is_string($variantPath)) {
+                $toDelete[] = $variantPath;
+            }
+        }
 
         foreach ($toDelete as $filePath) {
             if ($disk->exists($filePath)) {
                 $disk->delete($filePath);
             }
         }
+    }
+
+    /**
+     * Hitung dimensi varian tanpa memperbesar gambar di atas resolusi aslinya.
+     *
+     * @return array{0: int, 1: int}
+     */
+    protected function targetDimensions(int $origWidth, int $origHeight, int $targetWidth): array
+    {
+        if ($origWidth <= $targetWidth) {
+            return [$origWidth, $origHeight];
+        }
+
+        $targetHeight = (int) max(1, round($origHeight * ($targetWidth / $origWidth)));
+
+        return [$targetWidth, $targetHeight];
+    }
+
+    /**
+     * Paksa gambar ke rasio master 4:5 dengan center-crop.
+     *
+     * Poster yang masuk lewat cropper panitia sudah 4:5 sehingga fungsi ini
+     * tidak melakukan apa pun. Jaring pengamannya untuk unggahan yang melewati
+     * cropper (mis. API mobile): tanpa normalisasi, satu poster 16:9 akan
+     * terpotong berbeda di tiap permukaan.
+     */
+    protected function normalizeMasterRatio(GdImage $source): GdImage
+    {
+        $width = imagesx($source);
+        $height = imagesy($source);
+
+        if ($width < 1 || $height < 1) {
+            return $source;
+        }
+
+        $ratio = $width / $height;
+
+        if (abs($ratio - self::MASTER_RATIO) <= self::RATIO_TOLERANCE) {
+            return $source;
+        }
+
+        if ($ratio > self::MASTER_RATIO) {
+            // Terlalu lebar: potong sisi kiri/kanan secara simetris.
+            $cropWidth = (int) max(1, round($height * self::MASTER_RATIO));
+            $sourceX = (int) floor(($width - $cropWidth) / 2);
+            $sourceY = 0;
+            $sourceW = $cropWidth;
+            $sourceH = $height;
+        } else {
+            // Terlalu tinggi: potong atas/bawah secara simetris.
+            $cropHeight = (int) max(1, round($width / self::MASTER_RATIO));
+            $sourceX = 0;
+            $sourceY = (int) floor(($height - $cropHeight) / 2);
+            $sourceW = $width;
+            $sourceH = $cropHeight;
+        }
+
+        $cropped = imagecreatetruecolor($sourceW, $sourceH);
+
+        if (! $cropped instanceof GdImage) {
+            throw new \RuntimeException('Gagal membuat canvas normalisasi rasio poster.');
+        }
+
+        imagealphablending($cropped, false);
+        imagesavealpha($cropped, true);
+        imagecopy($cropped, $source, 0, 0, $sourceX, $sourceY, $sourceW, $sourceH);
+        imagedestroy($source);
+
+        return $cropped;
     }
 
     /**

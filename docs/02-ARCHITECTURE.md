@@ -881,7 +881,7 @@ Gate tambahan: `access-organizer-area` (admin/superadmin), `access-admin-area` (
 
 | Jenis | Disk | Path | Akses |
 |---|---|---|---|
-| Poster event | `public` | `posters/{yyyy}/{random}.webp` + varian `_800`, `_1200` | Publik via `storage:link` |
+| Poster event | `public` | `posters/{yyyy}/{random}.webp` + varian `_240`, `_600`, `_800`, `_1200` (rasio master 4:5, tanpa crop per varian) | Publik via `storage:link` |
 | Logo organisasi | `public` | `logos/{random}.webp` | Publik |
 | QRIS event | `public` | `qris/{random}.webp` | Publik (memang untuk dibayar) |
 | **Bukti bayar** | `proofs` (root `storage/app/private/proofs`) | `{event_id}/{random}.{ext}` | **Hanya** lewat controller + Policy; `Content-Disposition: inline`, `X-Content-Type-Options: nosniff`, `Cache-Control: private` |
