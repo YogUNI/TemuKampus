@@ -279,6 +279,35 @@ describe('Sub-step 6.3: CreateEvent & UpdateEvent Actions and FormRequests', fun
             ->assertSessionHas('status', 'Draf acara berhasil disimpan.');
     });
 
+    it('redirects directly to preview when publish_now is submitted on event creation', function () {
+        $org = Organization::factory()->create(['status' => OrganizationStatus::Active]);
+        $admin = User::factory()->umb()->admin()->create();
+        OrganizationMember::create(['organization_id' => $org->id, 'user_id' => $admin->id, 'role' => OrganizationRole::Owner]);
+
+        $category = Category::factory()->create();
+
+        $response = $this->actingAs($admin)
+            ->withSession(['active_organization_id' => $org->id])
+            ->post(route('organizer.events.store'), [
+                'title' => 'Workshop Laravel 13 Terkini',
+                'category_id' => $category->id,
+                'format' => EventFormat::Online->value,
+                'online_url' => 'https://meet.google.com/xyz-uvwx-rst',
+                'audience' => Audience::UmbOnly->value,
+                'is_paid' => '0',
+                'publish_now' => '1',
+            ]);
+
+        $event = Event::where('title', 'Workshop Laravel 13 Terkini')->first();
+
+        expect($event)->not->toBeNull()
+            ->and($event->organization_id)->toBe($org->id)
+            ->and($event->status)->toBe(EventStatus::Draft);
+
+        $response->assertRedirect(route('organizer.events.preview', $event))
+            ->assertSessionHas('status', __('event.wizard.saved_then_preview'));
+    });
+
     it('updates event via PUT /panitia/acara/{event}/ubah endpoint', function () {
         $org = Organization::factory()->create(['status' => OrganizationStatus::Active]);
         $admin = User::factory()->umb()->admin()->create();

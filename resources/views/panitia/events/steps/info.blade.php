@@ -63,24 +63,188 @@
 
             {{-- Kategori + Ringkasan --}}
             <div class="grid gap-[14px] sm:grid-cols-2">
+                @php
+                    $categoriesData = $categories->map(function ($cat) {
+                        $slug = $cat->getAttribute('slug') ?? \Illuminate\Support\Str::slug($cat->name);
+                        $meta = match ($slug) {
+                            'seminar' => ['icon' => 'presentation', 'badge' => 'Wawasan', 'badgeColor' => 'bg-cobalt-100 text-cobalt-800', 'tile' => 'bg-cobalt-50 text-cobalt-600 border-cobalt-200', 'desc' => 'Seminar akademik atau industri'],
+                            'workshop' => ['icon' => 'pencil', 'badge' => 'Praktik', 'badgeColor' => 'bg-signal-100 text-signal-800', 'tile' => 'bg-signal-50 text-signal-600 border-signal-200', 'desc' => 'Pelatihan interaktif & studi kasus'],
+                            'lomba' => ['icon' => 'trophy', 'badge' => 'Kompetisi', 'badgeColor' => 'bg-amber-100 text-amber-800', 'tile' => 'bg-amber-50 text-amber-700 border-amber-200', 'desc' => 'Perlombaan & kejuaraan mahasiswa'],
+                            'rekrutmen-kepanitiaan' => ['icon' => 'user-plus', 'badge' => 'Organisasi', 'badgeColor' => 'bg-indigo-100 text-indigo-800', 'tile' => 'bg-indigo-50 text-indigo-700 border-indigo-200', 'desc' => 'Open recruitment anggota / panitia'],
+                            'pelatihan' => ['icon' => 'graduation-cap', 'badge' => 'Skill', 'badgeColor' => 'bg-mint-100 text-mint-800', 'tile' => 'bg-mint-50 text-mint-700 border-mint-200', 'desc' => 'Pengembangan kemampuan teknis'],
+                            'olahraga' => ['icon' => 'activity', 'badge' => 'Fisik', 'badgeColor' => 'bg-rose-100 text-rose-800', 'tile' => 'bg-rose-50 text-rose-700 border-rose-200', 'desc' => 'Turnamen, sparring & olahraga'],
+                            'seni-budaya' => ['icon' => 'palette', 'badge' => 'Kreatif', 'badgeColor' => 'bg-purple-100 text-purple-800', 'tile' => 'bg-purple-50 text-purple-700 border-purple-200', 'desc' => 'Pentas seni, musik & kebudayaan'],
+                            'sosial' => ['icon' => 'hand', 'badge' => 'Aksi', 'badgeColor' => 'bg-teal-100 text-teal-800', 'tile' => 'bg-teal-50 text-teal-700 border-teal-200', 'desc' => 'Pengabdian, bakti sosial & amal'],
+                            default => ['icon' => 'layers', 'badge' => 'Umum', 'badgeColor' => 'bg-ink-100 text-ink-700', 'tile' => 'bg-paper text-ink-600 border-ink-200', 'desc' => 'Kategori acara umum / lainnya'],
+                        };
+
+                        return [
+                            'id' => (string) $cat->id,
+                            'name' => $cat->name,
+                            'slug' => $slug,
+                            'icon' => $meta['icon'],
+                            'badge' => $meta['badge'],
+                            'badgeColor' => $meta['badgeColor'],
+                            'tile' => $meta['tile'],
+                            'desc' => $meta['desc'],
+                        ];
+                    })->values();
+                @endphp
+
                 <div>
                     <label for="category_id" class="mb-2 block text-[14px] font-semibold text-ink-900">{{ __('event.wizard.info.category') }}</label>
-                    <div class="relative">
-                        <select
+                    <div
+                        class="relative"
+                        x-data="{
+                            open: false,
+                            cats: @js($categoriesData),
+                            selectCategory(id) {
+                                form.category = String(id);
+                                this.open = false;
+                                dirty = true;
+                                if (errors && errors.category) {
+                                    delete errors.category;
+                                }
+                            },
+                            currentCat() {
+                                return this.cats.find(c => String(c.id) === String(form.category));
+                            }
+                        }"
+                        x-on:click.outside="open = false"
+                        x-on:keydown.escape.window="open = false"
+                    >
+                        {{-- Input tersembunyi yang disinkronkan dengan form.category untuk validasi dan POST submit --}}
+                        <input
+                            type="hidden"
                             id="category_id"
                             name="category_id"
                             x-model="form.category"
-                            x-bind:aria-invalid="errorFor('category') ? 'true' : 'false'"
-                            class="block h-[50px] w-full appearance-none rounded-[12px] border-[1.5px] bg-surface pl-4 pr-10 text-[16px] font-medium text-ink-900 transition-colors duration-150 hover:border-ink-500 focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-cobalt-500 {{ $errors->first('category_id') ? 'border-danger-500' : 'border-ink-900' }}"
+                            :value="form.category"
                         >
-                            <option value="">{{ __('event.wizard.info.category_placeholder') }}</option>
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->id }}">{{ $category->name }}</option>
-                            @endforeach
-                        </select>
-                        <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-500">
-                            <x-icon name="chevron-down" :size="17" />
-                        </span>
+
+                        {{-- Trigger Button --}}
+                        <button
+                            type="button"
+                            x-on:click="open = !open"
+                            x-bind:aria-invalid="errorFor('category') ? 'true' : 'false'"
+                            class="flex h-[50px] w-full items-center justify-between gap-3 rounded-[12px] border-[1.5px] bg-surface px-4 text-left transition-all duration-150 hover:border-ink-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500"
+                            :class="{
+                                'border-danger-500 ring-2 ring-danger-500/20': errorFor('category'),
+                                'border-ink-900 ring-2 ring-cobalt-500/20 shadow-xs': open && !errorFor('category'),
+                                'border-ink-900': !open && !errorFor('category') && form.category,
+                                'border-ink-300': !open && !errorFor('category') && !form.category,
+                            }"
+                            aria-haspopup="listbox"
+                            :aria-expanded="open"
+                        >
+                            {{-- Kondisi jika kategori sudah dipilih --}}
+                            <template x-if="currentCat()">
+                                <span class="flex min-w-0 items-center gap-2.5 truncate">
+                                    <span
+                                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border text-xs font-bold"
+                                        :class="currentCat()?.tile"
+                                    >
+                                        <template x-if="currentCat()?.icon === 'presentation'"><x-icon name="presentation" :size="15" /></template>
+                                        <template x-if="currentCat()?.icon === 'pencil'"><x-icon name="pencil" :size="15" /></template>
+                                        <template x-if="currentCat()?.icon === 'trophy'"><x-icon name="trophy" :size="15" /></template>
+                                        <template x-if="currentCat()?.icon === 'user-plus'"><x-icon name="user-plus" :size="15" /></template>
+                                        <template x-if="currentCat()?.icon === 'graduation-cap'"><x-icon name="graduation-cap" :size="15" /></template>
+                                        <template x-if="currentCat()?.icon === 'activity'"><x-icon name="activity" :size="15" /></template>
+                                        <template x-if="currentCat()?.icon === 'palette'"><x-icon name="palette" :size="15" /></template>
+                                        <template x-if="currentCat()?.icon === 'hand'"><x-icon name="hand" :size="15" /></template>
+                                        <template x-if="currentCat()?.icon === 'layers'"><x-icon name="layers" :size="15" /></template>
+                                    </span>
+                                    <span class="truncate text-[15px] font-bold text-ink-900" x-text="currentCat()?.name"></span>
+                                    <span
+                                        class="hidden rounded-[6px] px-2 py-0.5 text-[11px] font-bold sm:inline-block"
+                                        :class="currentCat()?.badgeColor"
+                                        x-text="currentCat()?.badge"
+                                    ></span>
+                                </span>
+                            </template>
+
+                            {{-- Kondisi placeholder jika belum memilih --}}
+                            <template x-if="!currentCat()">
+                                <span class="flex items-center gap-2.5 text-[15px] font-medium text-ink-400">
+                                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-dashed border-ink-300 bg-paper text-ink-400">
+                                        <x-icon name="layers" :size="15" />
+                                    </span>
+                                    <span>{{ __('event.wizard.info.category_placeholder') }}</span>
+                                </span>
+                            </template>
+
+                            <span class="shrink-0 text-ink-500 transition-transform duration-200" :class="open ? 'rotate-180 text-ink-900' : ''">
+                                <x-icon name="chevron-down" :size="17" />
+                            </span>
+                        </button>
+
+                        {{-- Menu Popover dengan Animasi Halus & Desain Elegan --}}
+                        <div
+                            x-show="open"
+                            x-cloak
+                            x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                            x-transition:leave="transition ease-in duration-150"
+                            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                            x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                            class="absolute left-0 right-0 top-full z-50 mt-2 max-h-[340px] overflow-y-auto rounded-[16px] border-[1.5px] border-ink-900 bg-surface p-2 shadow-[4px_4px_0_0_var(--color-ink-900)]"
+                            role="listbox"
+                            aria-label="Pilih kategori acara"
+                        >
+                            <div class="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-ink-400">
+                                Kategori Acara Tersedia
+                            </div>
+
+                            <div class="space-y-1">
+                                <template x-for="cat in cats" :key="cat.id">
+                                    <button
+                                        type="button"
+                                        x-on:click="selectCategory(cat.id)"
+                                        class="flex w-full items-center gap-3 rounded-[10px] p-2 text-left transition-all duration-150 hover:bg-ink-100 hover:translate-x-0.5"
+                                        :class="String(form.category) === String(cat.id) ? 'bg-cobalt-50 text-cobalt-900 border-[1.5px] border-cobalt-500/40' : 'text-ink-800 border-[1.5px] border-transparent'"
+                                        role="option"
+                                        :aria-selected="String(form.category) === String(cat.id)"
+                                    >
+                                        {{-- Tile Icon --}}
+                                        <span
+                                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border shadow-2xs"
+                                            :class="cat.tile"
+                                        >
+                                            <template x-if="cat.icon === 'presentation'"><x-icon name="presentation" :size="17" /></template>
+                                            <template x-if="cat.icon === 'pencil'"><x-icon name="pencil" :size="17" /></template>
+                                            <template x-if="cat.icon === 'trophy'"><x-icon name="trophy" :size="17" /></template>
+                                            <template x-if="cat.icon === 'user-plus'"><x-icon name="user-plus" :size="17" /></template>
+                                            <template x-if="cat.icon === 'graduation-cap'"><x-icon name="graduation-cap" :size="17" /></template>
+                                            <template x-if="cat.icon === 'activity'"><x-icon name="activity" :size="17" /></template>
+                                            <template x-if="cat.icon === 'palette'"><x-icon name="palette" :size="17" /></template>
+                                            <template x-if="cat.icon === 'hand'"><x-icon name="hand" :size="17" /></template>
+                                            <template x-if="cat.icon === 'layers'"><x-icon name="layers" :size="17" /></template>
+                                        </span>
+
+                                        {{-- Nama Kategori & Deskripsi --}}
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex items-center gap-2">
+                                                <p class="text-[14px] font-bold leading-tight" x-text="cat.name"></p>
+                                                <span
+                                                    class="rounded-[6px] px-1.5 py-0.5 text-[10px] font-bold"
+                                                    :class="cat.badgeColor"
+                                                    x-text="cat.badge"
+                                                ></span>
+                                            </div>
+                                            <p class="mt-0.5 text-[11.5px] text-ink-500" x-text="cat.desc"></p>
+                                        </div>
+
+                                        {{-- Checkmark jika dipilih --}}
+                                        <template x-if="String(form.category) === String(cat.id)">
+                                            <span class="shrink-0 text-cobalt-600 font-bold pr-1">
+                                                <x-icon name="check" :size="17" />
+                                            </span>
+                                        </template>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -171,5 +335,10 @@
         @error('poster')
             <p class="mt-2 text-sm text-danger-600">{{ $message }}</p>
         @enderror
+
+        {{-- Pratinjau & unggah poster khusus tampilan mobile (xl:hidden) --}}
+        <div class="mt-6 xl:hidden">
+            @include('panitia.events.partials.poster-preview')
+        </div>
     </div>
 </section>

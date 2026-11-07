@@ -162,6 +162,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     /*
     | Verifikasi pendaftaran & daftar hadir peserta (Fase 9, F-25, docs/02-ARCHITECTURE.md §10.4).
     */
+    Route::get('/panitia/verifikasi', [PanitiaRegistrationController::class, 'queueHub'])->name('organizer.verification.hub');
     Route::get('/panitia/acara/{event}/peserta', [PanitiaRegistrationController::class, 'index'])->name('organizer.registrations.index');
     Route::get('/panitia/acara/{event}/peserta.csv', [PanitiaRegistrationController::class, 'csv'])->name('organizer.registrations.csv');
     Route::get('/panitia/acara/{event}/daftar-hadir.pdf', [PanitiaRegistrationController::class, 'sheet'])->name('organizer.registrations.sheet');

@@ -126,9 +126,8 @@
                 @endforelse
 
                 @if ($applications !== [])
-                    <a href="{{ url('/admin/pengajuan') }}" class="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-cobalt-600 hover:text-cobalt-700">
+                    <a href="{{ url('/admin/pengajuan') }}" class="mt-4 inline-flex min-h-11 items-center font-medium text-sm text-cobalt-600 hover:text-cobalt-700 hover:underline">
                         {{ __('admin.dashboard.panels.applications_all') }}
-                        <x-icon name="arrow-right" :size="16" />
                     </a>
                 @endif
             </section>
@@ -159,9 +158,8 @@
                         @endforeach
                     </ol>
 
-                    <a href="{{ url('/admin/log') }}" class="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-cobalt-600 hover:text-cobalt-700">
+                    <a href="{{ url('/admin/log') }}" class="mt-4 inline-flex min-h-11 items-center font-medium text-sm text-cobalt-600 hover:text-cobalt-700 hover:underline">
                         {{ __('admin.dashboard.panels.activity_all') }}
-                        <x-icon name="arrow-right" :size="16" />
                     </a>
                 @endif
             </section>
@@ -175,9 +173,8 @@
                 </h2>
 
                 @if ($unknownPrograms !== [])
-                    <a href="{{ url('/admin/pengguna') }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-cobalt-600 hover:text-cobalt-700">
+                    <a href="{{ url('/admin/pengguna') }}" class="inline-flex min-h-11 items-center font-medium text-sm text-cobalt-600 hover:text-cobalt-700 hover:underline">
                         {{ __('admin.dashboard.panels.unknown_all') }}
-                        <x-icon name="arrow-right" :size="16" />
                     </a>
                 @endif
             </div>

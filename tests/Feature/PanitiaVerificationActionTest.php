@@ -403,4 +403,18 @@ describe('Step 9.4: Verification Actions (Approve, Revise, Reject, Logs, Notific
         $response->assertRedirect(route('organizer.verification.index', [$event, 'selected' => $registration->id]));
         $response->assertSessionHas('error', 'Status pendaftaran ini sudah berubah. Muat ulang halaman.');
     });
+
+    test('tombol setujui pembayaran pada view verifikasi memiliki background mint dan teks yang terlihat jelas', function () {
+        $data = createActionTestOrg();
+        $event = Event::factory()->published()->paid(50000)->create(['organization_id' => $data['organization']->id]);
+        $registration = Registration::factory()->for($event)->pending()->create();
+
+        $response = $this->actingAs($data['user'])
+            ->get(route('organizer.verification.index', [$event, 'selected' => $registration->id]));
+
+        $response->assertOk();
+        $response->assertSee('Setujui Pembayaran');
+        $response->assertSee('bg-mint-700');
+        $response->assertSee('text-white');
+    });
 });

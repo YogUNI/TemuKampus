@@ -16,6 +16,7 @@ use App\Exceptions\RegistrationException;
 use App\Http\Requests\Panitia\RejectRegistrationRequest;
 use App\Http\Requests\Panitia\RequestRevisionRequest;
 use App\Models\Event;
+use App\Models\Organization;
 use App\Models\Registration;
 use App\Models\User;
 use App\Services\ProofStorage;
@@ -205,6 +206,116 @@ class RegistrationController
     }
 
     /**
+     * Halaman Verifikasi Pembayaran: Menampilkan daftar seluruh acara yang memerlukan
+     * peninjauan bukti transfer pendaftar (F-26).
+     */
+    public function queueHub(Request $request): View|RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        if (! in_array($user->role, [Role::Admin, Role::Superadmin], true)) {
+            abort(403, 'Hanya panitia atau superadmin yang dapat mengakses rute ini.');
+        }
+
+        $organization = $user->activeOrganization();
+
+        if (! $organization instanceof Organization) {
+            if ($user->role === Role::Superadmin) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            return redirect()->route('organizer.events.index');
+        }
+
+        $tab = (string) $request->input('tab', 'perlu-tindakan');
+        $search = trim((string) $request->input('q', ''));
+
+        // Query acara milik organisasi aktif beserta penghitungan pendaftar per status
+        $eventsQuery = $organization->events()
+            ->with(['category'])
+            ->withCount([
+                'registrations as pending_count' => fn (Builder $q) => $q->where('status', RegistrationStatus::PendingVerification->value),
+                'registrations as revision_count' => fn (Builder $q) => $q->where('status', RegistrationStatus::NeedsRevision->value),
+                'registrations as confirmed_count' => fn ($q) => $q->where('status', RegistrationStatus::Confirmed->value),
+                'registrations as active_registrations_count' => fn ($q) => $q->whereIn('status', Registration::activeStatusValues()),
+            ]);
+
+        if ($search !== '') {
+            $eventsQuery->where('title', 'like', "%{$search}%");
+        }
+
+        // Metrik global organisasi
+        $orgEventIds = $organization->events()->select('id');
+
+        $totalPending = Registration::query()
+            ->whereIn('event_id', $orgEventIds)
+            ->where('status', RegistrationStatus::PendingVerification->value)
+            ->count();
+
+        $totalRevisions = Registration::query()
+            ->whereIn('event_id', $orgEventIds)
+            ->where('status', RegistrationStatus::NeedsRevision->value)
+            ->count();
+
+        $totalAwaiting = $totalPending + $totalRevisions;
+
+        $totalVerifiedAmount = (int) Registration::query()
+            ->whereIn('event_id', $orgEventIds)
+            ->where('status', RegistrationStatus::Confirmed->value)
+            ->sum('amount_due');
+
+        $eventsWithQueueCount = $organization->events()
+            ->whereHas('registrations', fn (Builder $q) => $q->whereIn('status', [
+                RegistrationStatus::PendingVerification->value,
+                RegistrationStatus::NeedsRevision->value,
+            ]))
+            ->count();
+
+        $paidEventsCount = $organization->events()
+            ->where('price', '>', 0)
+            ->count();
+
+        $totalEventsCount = $organization->events()->count();
+
+        // Saring berdasarkan tab
+        if ($tab === 'perlu-tindakan') {
+            $eventsQuery->whereHas('registrations', fn (Builder $q) => $q->whereIn('status', [
+                RegistrationStatus::PendingVerification->value,
+                RegistrationStatus::NeedsRevision->value,
+            ]));
+        } elseif ($tab === 'berbayar') {
+            $eventsQuery->where('price', '>', 0);
+        }
+
+        // Urutkan: acara dengan antrean verifikasi terbanyak ditaruh di paling atas
+        $events = $eventsQuery
+            ->orderByRaw('(SELECT COUNT(*) FROM registrations WHERE registrations.event_id = events.id AND registrations.status IN (?, ?)) DESC', [
+                RegistrationStatus::PendingVerification->value,
+                RegistrationStatus::NeedsRevision->value,
+            ])
+            ->latest('events.created_at')
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('panitia.verification.hub', [
+            'organization' => $organization,
+            'events' => $events,
+            'tab' => $tab,
+            'search' => $search,
+            'totalPending' => $totalPending,
+            'totalRevisions' => $totalRevisions,
+            'totalAwaiting' => $totalAwaiting,
+            'totalVerifiedAmount' => $totalVerifiedAmount,
+            'eventsWithQueueCount' => $eventsWithQueueCount,
+            'paidEventsCount' => $paidEventsCount,
+            'totalEventsCount' => $totalEventsCount,
+            'panelPendingVerifications' => $totalAwaiting,
+            'panelVerificationHref' => route('organizer.verification.hub'),
+        ]);
+    }
+
+    /**
      * Tampilkan antrean verifikasi pembayaran dua panel (F-26, docs/05-FEATURE-SPECS-B.md).
      *
      * Menampilkan daftar pendaftar berstatus pending_verification dan needs_revision (terlama dulu)
@@ -296,9 +407,9 @@ class RegistrationController
                 ->get();
         }
 
-        // Sidebar panel: badge & tautan Verifikasi memakai antrean yang sudah dimuat (0 query tambahan).
+        // Sidebar panel: badge antrean event ini & tautan Verifikasi mengarah kembali ke hub
         $panelPendingVerifications = $queue->count();
-        $panelVerificationHref = route('organizer.verification.index', $event);
+        $panelVerificationHref = route('organizer.verification.hub');
 
         return view('panitia.verification.index', [
             'event' => $event,

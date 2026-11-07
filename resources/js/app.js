@@ -162,6 +162,308 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    /*
+     * Pemilih tanggal & waktu elegan (Kalender TemuKampus):
+     * UI kalender modern, simpel, dan rapi dalam bahasa Indonesia
+     * dengan pemilih jam/menit, preset waktu cepat, navigasi bulan/tahun,
+     * serta sinkronisasi otomatis ke form wizard acara.
+     */
+    Alpine.data('datetimePicker', ({ field = '', initialValue = '' } = {}) => ({
+        open: false,
+        hourMenuOpen: false,
+        minuteMenuOpen: false,
+        field,
+        value: initialValue || '',
+        viewYear: new Date().getFullYear(),
+        viewMonth: new Date().getMonth(),
+        selectedDate: '',
+        selectedHour: '09',
+        selectedMinute: '00',
+        monthNames: [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+        ],
+
+        init() {
+            if (this.form && this.field && this.form[this.field]) {
+                this.value = this.form[this.field];
+            }
+
+            if (this.value) {
+                this.parseValue(this.value);
+            } else {
+                const now = new Date();
+                this.viewYear = now.getFullYear();
+                this.viewMonth = now.getMonth();
+            }
+
+            if (this.form && this.field) {
+                this.$watch(`form.${this.field}`, (newVal) => {
+                    if (newVal !== this.value) {
+                        this.value = newVal || '';
+                        if (this.value) {
+                            this.parseValue(this.value);
+                        } else {
+                            this.selectedDate = '';
+                        }
+                    }
+                });
+            }
+        },
+
+        parseValue(val) {
+            if (!val || typeof val !== 'string') return;
+            const parts = val.replace(' ', 'T').split('T');
+            if (parts[0]) {
+                const dateParts = parts[0].split('-');
+                if (dateParts.length === 3) {
+                    this.selectedDate = parts[0];
+                    const y = parseInt(dateParts[0], 10);
+                    const m = parseInt(dateParts[1], 10) - 1;
+                    if (!Number.isNaN(y) && !Number.isNaN(m)) {
+                        this.viewYear = y;
+                        this.viewMonth = m;
+                    }
+                }
+            }
+            if (parts[1]) {
+                const timeParts = parts[1].split(':');
+                this.selectedHour = timeParts[0] ? timeParts[0].padStart(2, '0') : '09';
+                this.selectedMinute = timeParts[1] ? timeParts[1].padStart(2, '0') : '00';
+            }
+        },
+
+        toggle() {
+            this.open = !this.open;
+            this.hourMenuOpen = false;
+            this.minuteMenuOpen = false;
+            if (this.open && this.selectedDate) {
+                const parts = this.selectedDate.split('-');
+                if (parts.length === 3) {
+                    this.viewYear = parseInt(parts[0], 10);
+                    this.viewMonth = parseInt(parts[1], 10) - 1;
+                }
+            }
+        },
+
+        get formattedDate() {
+            if (!this.selectedDate) return '';
+            const parts = this.selectedDate.split('-');
+            if (parts.length !== 3) return '';
+            const y = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10) - 1;
+            const d = parseInt(parts[2], 10);
+            const dt = new Date(y, m, d);
+            if (Number.isNaN(dt.getTime())) return '';
+            const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            return `${dayNames[dt.getDay()]}, ${d} ${this.monthNames[m]} ${y}`;
+        },
+
+        get formattedTime() {
+            return `${this.selectedHour}:${this.selectedMinute}`;
+        },
+
+        get monthYearLabel() {
+            return `${this.monthNames[this.viewMonth]} ${this.viewYear}`;
+        },
+
+        get availableYears() {
+            const currentYear = new Date().getFullYear();
+            const years = [];
+            for (let y = currentYear - 1; y <= currentYear + 6; y++) {
+                years.push(y);
+            }
+            return years;
+        },
+
+        get calendarDays() {
+            const days = [];
+            const firstDayOfMonth = new Date(this.viewYear, this.viewMonth, 1);
+            const lastDayOfMonth = new Date(this.viewYear, this.viewMonth + 1, 0);
+
+            const startDay = firstDayOfMonth.getDay();
+            const prevDaysCount = (startDay + 6) % 7;
+
+            const prevMonthLastDate = new Date(this.viewYear, this.viewMonth, 0).getDate();
+            const prevMonth = this.viewMonth === 0 ? 11 : this.viewMonth - 1;
+            const prevYear = this.viewMonth === 0 ? this.viewYear - 1 : this.viewYear;
+
+            for (let i = prevDaysCount - 1; i >= 0; i--) {
+                const dayNum = prevMonthLastDate - i;
+                const iso = `${prevYear}-${String(prevMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+                days.push({
+                    day: dayNum,
+                    iso,
+                    isCurrentMonth: false,
+                    isToday: this.isTodayIso(iso),
+                    isSelected: this.selectedDate === iso,
+                });
+            }
+
+            const todayIso = this.getTodayIso();
+            for (let d = 1; d <= lastDayOfMonth.getDate(); d++) {
+                const iso = `${this.viewYear}-${String(this.viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                days.push({
+                    day: d,
+                    iso,
+                    isCurrentMonth: true,
+                    isToday: iso === todayIso,
+                    isSelected: this.selectedDate === iso,
+                });
+            }
+
+            const totalCells = days.length > 35 ? 42 : 35;
+            const nextDaysCount = totalCells - days.length;
+            const nextMonth = this.viewMonth === 11 ? 0 : this.viewMonth + 1;
+            const nextYear = this.viewMonth === 11 ? this.viewYear + 1 : this.viewYear;
+
+            for (let d = 1; d <= nextDaysCount; d++) {
+                const iso = `${nextYear}-${String(nextMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                days.push({
+                    day: d,
+                    iso,
+                    isCurrentMonth: false,
+                    isToday: this.isTodayIso(iso),
+                    isSelected: this.selectedDate === iso,
+                });
+            }
+
+            return days;
+        },
+
+        getTodayIso() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        },
+
+        isTodayIso(iso) {
+            return iso === this.getTodayIso();
+        },
+
+        prevMonth() {
+            if (this.viewMonth === 0) {
+                this.viewMonth = 11;
+                this.viewYear--;
+            } else {
+                this.viewMonth--;
+            }
+        },
+
+        nextMonth() {
+            if (this.viewMonth === 11) {
+                this.viewMonth = 0;
+                this.viewYear++;
+            } else {
+                this.viewMonth++;
+            }
+        },
+
+        selectDate(iso) {
+            this.selectedDate = iso;
+            const parts = iso.split('-');
+            this.viewYear = parseInt(parts[0], 10);
+            this.viewMonth = parseInt(parts[1], 10) - 1;
+            this.commit();
+        },
+
+        setTime(hour, minute) {
+            this.selectedHour = String(hour).padStart(2, '0');
+            this.selectedMinute = String(minute).padStart(2, '0');
+            if (!this.selectedDate) {
+                this.selectedDate = this.getTodayIso();
+            }
+            this.commit();
+        },
+
+        updateTime() {
+            if (!this.selectedDate) {
+                this.selectedDate = this.getTodayIso();
+            }
+            this.commit();
+        },
+
+        commit() {
+            if (!this.selectedDate) {
+                this.value = '';
+            } else {
+                this.value = `${this.selectedDate}T${this.selectedHour}:${this.selectedMinute}`;
+            }
+
+            if (this.form && this.field) {
+                this.form[this.field] = this.value;
+                if (typeof this.clearError === 'function') {
+                    this.clearError(this.field);
+                }
+            }
+
+            this.$dispatch('input', this.value);
+            this.$dispatch('change', this.value);
+        },
+
+        selectToday() {
+            const now = new Date();
+            this.viewYear = now.getFullYear();
+            this.viewMonth = now.getMonth();
+            this.selectedDate = this.getTodayIso();
+            this.selectedHour = String(now.getHours()).padStart(2, '0');
+            this.selectedMinute = String(Math.floor(now.getMinutes() / 5) * 5).padStart(2, '0');
+            this.commit();
+        },
+
+        clear() {
+            this.selectedDate = '';
+            this.value = '';
+            if (this.form && this.field) {
+                this.form[this.field] = '';
+            }
+            this.$dispatch('input', '');
+            this.$dispatch('change', '');
+        },
+
+        stepHour(delta) {
+            let h = parseInt(this.selectedHour, 10) + delta;
+            if (h < 0) h = 23;
+            if (h > 23) h = 0;
+            this.selectedHour = String(h).padStart(2, '0');
+            this.updateTime();
+        },
+
+        stepMinute(delta) {
+            let m = parseInt(this.selectedMinute, 10) + delta;
+            if (m < 0) m = 55;
+            if (m > 55) m = 0;
+            this.selectedMinute = String(m).padStart(2, '0');
+            this.updateTime();
+        },
+
+        setHour(h) {
+            this.selectedHour = String(h).padStart(2, '0');
+            this.hourMenuOpen = false;
+            this.updateTime();
+        },
+
+        setMinute(m) {
+            this.selectedMinute = String(m).padStart(2, '0');
+            this.minuteMenuOpen = false;
+            this.updateTime();
+        },
+
+        get allHours() {
+            return Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+        },
+
+        get allMinutes() {
+            return ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
+        },
+
+        apply() {
+            this.commit();
+            this.hourMenuOpen = false;
+            this.minuteMenuOpen = false;
+            this.open = false;
+        },
+    }));
+
         /*
          * Pemotong foto profil (F-05) dengan angka / zoom slider, geser untuk
          * mengatur posisi, ekspor persegi 512×512 WebP ke POST /profil/avatar.
@@ -492,6 +794,23 @@ Alpine.data('eventWizard', (initial = {}, i18n = {}) => ({
         // di ekspresi template Alpine.
         hasActiveRegistrations: !!(initial && initial.has_active_registrations),
         initialAudience: (initial && initial.audience) || 'public',
+
+        /* ---------------- State Pemotongan Poster (4:5 Cropper) ---------------- */
+        cropModalOpen: false,
+        cropImageSrc: null,
+        cropOriginalFile: null,
+        cropNaturalWidth: 0,
+        cropNaturalHeight: 0,
+        cropZoom: 1,
+        cropPanX: 0,
+        cropPanY: 0,
+        cropIsDragging: false,
+        cropDragStartX: 0,
+        cropDragStartY: 0,
+        cropInitialPanX: 0,
+        cropInitialPanY: 0,
+        cropProcessing: false,
+
         form: {
             title: '',
             slug: '',
@@ -774,7 +1093,7 @@ Alpine.data('eventWizard', (initial = {}, i18n = {}) => ({
                 .join('');
         },
 
-        /* ---------------- Poster (pratinjau lokal) ---------------- */
+        /* ---------------- Poster & Pemotongan Interaktif 4:5 (Solusi 1) ---------------- */
 
         pickPoster(event) {
             const file = event.target.files?.[0];
@@ -782,13 +1101,237 @@ Alpine.data('eventWizard', (initial = {}, i18n = {}) => ({
                 return;
             }
 
-            if (this.form.posterUrl && this.form.posterUrl.startsWith('blob:')) {
-                URL.revokeObjectURL(this.form.posterUrl);
+            const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!validTypes.includes(file.type)) {
+                alert('Format berkas tidak didukung. Harap pilih gambar bertipe JPG, PNG, atau WebP.');
+                event.target.value = '';
+                return;
             }
 
-            this.form.posterUrl = URL.createObjectURL(file);
-            this.form.posterName = file.name;
-            this.form.posterRemoved = false;
+            if (file.size > 8 * 1024 * 1024) {
+                alert('Ukuran berkas terlalu besar (maksimal 8 MB).');
+                event.target.value = '';
+                return;
+            }
+
+            this.cropOriginalFile = file;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    this.cropNaturalWidth = img.naturalWidth;
+                    this.cropNaturalHeight = img.naturalHeight;
+                    this.cropImageSrc = e.target.result;
+                    this.cropZoom = 1;
+                    this.cropPanX = 0;
+                    this.cropPanY = 0;
+                    this.cropModalOpen = true;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        },
+
+        startCropDrag(e) {
+            if (!this.cropImageSrc) return;
+            e.preventDefault();
+            this.cropIsDragging = true;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            this.cropDragStartX = clientX;
+            this.cropDragStartY = clientY;
+            this.cropInitialPanX = this.cropPanX;
+            this.cropInitialPanY = this.cropPanY;
+
+            const onMove = (moveEvent) => {
+                if (!this.cropIsDragging) return;
+                if (moveEvent.touches) moveEvent.preventDefault();
+                const curX = moveEvent.touches ? moveEvent.touches[0].clientX : moveEvent.clientX;
+                const curY = moveEvent.touches ? moveEvent.touches[0].clientY : moveEvent.clientY;
+                const dx = curX - this.cropDragStartX;
+                const dy = curY - this.cropDragStartY;
+                this.setCropPan(this.cropInitialPanX + dx, this.cropInitialPanY + dy);
+            };
+
+            const onUp = () => {
+                this.cropIsDragging = false;
+                window.removeEventListener('mousemove', onMove);
+                window.removeEventListener('mouseup', onUp);
+                window.removeEventListener('touchmove', onMove);
+                window.removeEventListener('touchend', onUp);
+                window.removeEventListener('touchcancel', onUp);
+            };
+
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onUp);
+            window.addEventListener('touchcancel', onUp);
+        },
+
+        setCropPan(newX, newY) {
+            const vpEl = this.$refs.cropViewport;
+            const vpWidth = vpEl ? vpEl.clientWidth : 300;
+            const vpHeight = vpEl ? vpEl.clientHeight : 375;
+
+            if (!this.cropNaturalWidth || !this.cropNaturalHeight) {
+                this.cropPanX = newX;
+                this.cropPanY = newY;
+                return;
+            }
+
+            const sCover = Math.max(vpWidth / this.cropNaturalWidth, vpHeight / this.cropNaturalHeight);
+            const zoom = Math.max(1, this.cropZoom || 1);
+            const dispW = this.cropNaturalWidth * sCover * zoom;
+            const dispH = this.cropNaturalHeight * sCover * zoom;
+
+            const maxPanX = Math.max(0, (dispW - vpWidth) / 2);
+            const maxPanY = Math.max(0, (dispH - vpHeight) / 2);
+
+            this.cropPanX = Math.min(maxPanX, Math.max(-maxPanX, newX));
+            this.cropPanY = Math.min(maxPanY, Math.max(-maxPanY, newY));
+        },
+
+        onZoomSliderInput() {
+            this.setCropPan(this.cropPanX, this.cropPanY);
+        },
+
+        zoomIn() {
+            this.cropZoom = Math.min(3, +(this.cropZoom + 0.15).toFixed(2));
+            this.setCropPan(this.cropPanX, this.cropPanY);
+        },
+
+        zoomOut() {
+            this.cropZoom = Math.max(1, +(this.cropZoom - 0.15).toFixed(2));
+            this.setCropPan(this.cropPanX, this.cropPanY);
+        },
+
+        resetCropPosition() {
+            this.cropZoom = 1;
+            this.cropPanX = 0;
+            this.cropPanY = 0;
+        },
+
+        onCropWheel(e) {
+            const delta = e.deltaY < 0 ? 0.1 : -0.1;
+            this.cropZoom = Math.min(3, Math.max(1, +(this.cropZoom + delta).toFixed(2)));
+            this.setCropPan(this.cropPanX, this.cropPanY);
+        },
+
+        get cropTransformStyle() {
+            const vpEl = this.$refs.cropViewport;
+            const vpWidth = vpEl ? vpEl.clientWidth : 300;
+            const vpHeight = vpEl ? vpEl.clientHeight : 375;
+
+            if (!this.cropNaturalWidth || !this.cropNaturalHeight) {
+                return '';
+            }
+
+            const sCover = Math.max(vpWidth / this.cropNaturalWidth, vpHeight / this.cropNaturalHeight);
+            const zoom = Math.max(1, this.cropZoom || 1);
+            const dispW = this.cropNaturalWidth * sCover * zoom;
+            const dispH = this.cropNaturalHeight * sCover * zoom;
+
+            const left = (vpWidth / 2) + this.cropPanX - (dispW / 2);
+            const top = (vpHeight / 2) + this.cropPanY - (dispH / 2);
+
+            return `position: absolute; left: ${left}px; top: ${top}px; width: ${dispW}px; height: ${dispH}px; max-width: none; max-height: none;`;
+        },
+
+        cancelCrop() {
+            this.cropModalOpen = false;
+            if (!this.form.posterUrl && this.$refs.poster) {
+                this.$refs.poster.value = '';
+            }
+        },
+
+        applyCrop() {
+            if (!this.cropImageSrc) {
+                this.cropModalOpen = false;
+                return;
+            }
+
+            this.cropProcessing = true;
+
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                // Resolusi standar 4:5 kualitas tinggi
+                const targetWidth = 1080;
+                const targetHeight = 1350;
+                canvas.width = targetWidth;
+                canvas.height = targetHeight;
+                const ctx = canvas.getContext('2d');
+
+                if (!ctx) {
+                    this.cropProcessing = false;
+                    this.cropModalOpen = false;
+                    return;
+                }
+
+                const vpEl = this.$refs.cropViewport;
+                const vpWidth = vpEl ? vpEl.clientWidth : 300;
+                const vpHeight = vpEl ? vpEl.clientHeight : 375;
+
+                const sCover = Math.max(vpWidth / img.naturalWidth, vpHeight / img.naturalHeight);
+                const zoom = Math.max(1, this.cropZoom || 1);
+                const dispW = img.naturalWidth * sCover * zoom;
+                const dispH = img.naturalHeight * sCover * zoom;
+
+                const imgX = (vpWidth / 2) + this.cropPanX - (dispW / 2);
+                const imgY = (vpHeight / 2) + this.cropPanY - (dispH / 2);
+
+                const scaleRatio = 1 / (sCover * zoom);
+                const sx = Math.max(0, (-imgX) * scaleRatio);
+                const sy = Math.max(0, (-imgY) * scaleRatio);
+                const sw = Math.min(img.naturalWidth - sx, vpWidth * scaleRatio);
+                const sh = Math.min(img.naturalHeight - sy, vpHeight * scaleRatio);
+
+                ctx.fillStyle = '#1E40AF';
+                ctx.fillRect(0, 0, targetWidth, targetHeight);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
+
+                canvas.toBlob((blob) => {
+                    this.cropProcessing = false;
+                    if (!blob) {
+                        this.cropModalOpen = false;
+                        return;
+                    }
+
+                    const baseName = (this.cropOriginalFile?.name || 'poster').replace(/\.[^.]+$/, '');
+                    const croppedFile = new File([blob], `${baseName}-cropped.jpg`, {
+                        type: 'image/jpeg',
+                        lastModified: Date.now(),
+                    });
+
+                    try {
+                        const dt = new DataTransfer();
+                        dt.items.add(croppedFile);
+                        if (this.$refs.poster) {
+                            this.$refs.poster.files = dt.files;
+                        }
+                    } catch (err) {
+                        console.warn('DataTransfer files assignment:', err);
+                    }
+
+                    if (this.form.posterUrl && this.form.posterUrl.startsWith('blob:')) {
+                        URL.revokeObjectURL(this.form.posterUrl);
+                    }
+
+                    this.form.posterUrl = URL.createObjectURL(blob);
+                    this.form.posterName = croppedFile.name;
+                    this.form.posterRemoved = false;
+                    this.dirty = true;
+                    if (this.errors) {
+                        delete this.errors['s0.poster'];
+                    }
+                    this.cropModalOpen = false;
+                }, 'image/jpeg', 0.92);
+            };
+            img.src = this.cropImageSrc;
         },
 
         removePoster() {
@@ -798,6 +1341,8 @@ Alpine.data('eventWizard', (initial = {}, i18n = {}) => ({
             this.form.posterUrl = null;
             this.form.posterName = '';
             this.form.posterRemoved = true;
+            this.cropImageSrc = null;
+            this.cropOriginalFile = null;
             if (this.$refs.poster) {
                 this.$refs.poster.value = '';
             }

@@ -81,22 +81,28 @@
         {{-- Navigasi & Breadcrumb --}}
         <div class="flex flex-wrap items-center justify-between gap-4">
             <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-ink-500">
-                <a href="{{ route('organizer.events.index') }}" class="transition hover:text-ink-900">
-                    Acara Saya
+                <a href="{{ route('organizer.verification.hub') }}" class="font-medium transition hover:text-ink-900">
+                    Verifikasi
                 </a>
                 <span aria-hidden="true">/</span>
                 <a href="{{ route('organizer.events.preview', $event) }}" class="max-w-[160px] truncate transition hover:text-ink-900 sm:max-w-[260px]">
                     {{ $event->title }}
                 </a>
                 <span aria-hidden="true">/</span>
-                <a href="{{ route('organizer.registrations.index', $event) }}" class="transition hover:text-ink-900">
-                    Peserta
-                </a>
-                <span aria-hidden="true">/</span>
                 <span class="font-semibold text-ink-900">Antrean Verifikasi</span>
             </nav>
 
             <div class="flex items-center gap-2">
+                <a
+                    href="{{ route('organizer.verification.hub') }}"
+                    class="inline-flex min-h-11 items-center gap-1.5 rounded-control border-[1.5px] border-ink-300 bg-surface px-3 py-2 text-xs font-semibold text-ink-800 transition hover:border-ink-900 hover:bg-ink-100"
+                    title="Kembali ke Daftar Acara Verifikasi"
+                >
+                    <x-icon name="arrow-left" :size="14" />
+                    <span class="hidden sm:inline">Daftar Acara Verifikasi</span>
+                    <span class="sm:hidden">Daftar</span>
+                </a>
+
                 <button
                     type="button"
                     x-on:click="showShortcutsModal = true"
@@ -126,6 +132,21 @@
                 </a>
             </div>
         </div>
+
+        {{-- Flash Messages --}}
+        @if (session('status') || session('success'))
+            <div role="status" class="flex items-start gap-3 rounded-control border-[1.5px] border-mint-500 bg-mint-50 p-4 text-sm text-mint-900 shadow-sticker">
+                <x-icon name="check" :size="18" class="mt-0.5 shrink-0 text-mint-700" />
+                <p class="font-medium">{{ session('status') ?? session('success') }}</p>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div role="alert" class="flex items-start gap-3 rounded-control border-[1.5px] border-danger-500 bg-danger-50 p-4 text-sm text-danger-900 shadow-sticker">
+                <x-icon name="circle-x" :size="18" class="mt-0.5 shrink-0 text-danger-700" />
+                <p class="font-medium">{{ session('error') }}</p>
+            </div>
+        @endif
 
         {{-- Header Halaman --}}
         <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-5 sm:p-6">
@@ -819,11 +840,11 @@
                                         <button
                                             id="btn-approve"
                                             type="submit"
-                                            class="inline-flex min-h-11 items-center gap-2 rounded-control bg-mint-600 px-5 py-2.5 text-xs font-bold text-white shadow-sticker transition hover:bg-mint-700 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2"
+                                            class="inline-flex min-h-11 items-center gap-2 rounded-control bg-mint-700 px-5 py-2.5 text-xs font-bold text-white shadow-sticker transition hover:bg-mint-800 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2 active:translate-x-0.5 active:translate-y-0.5 active:shadow-sticker-press"
                                         >
-                                            <x-icon name="check" :size="16" />
-                                            <span>Setujui Pembayaran</span>
-                                            <kbd class="hidden sm:inline-block rounded border border-mint-400 bg-mint-700/70 px-1.5 py-0.5 text-[10px] font-mono text-white shadow-xs">A</kbd>
+                                            <x-icon name="check" :size="16" class="text-white shrink-0" />
+                                            <span class="text-white">Setujui Pembayaran</span>
+                                            <kbd class="hidden sm:inline-block rounded border border-mint-500 bg-mint-800/80 px-1.5 py-0.5 text-[10px] font-mono text-white shadow-xs">A</kbd>
                                         </button>
                                     </form>
                                 @else
@@ -831,12 +852,12 @@
                                         id="btn-approve"
                                         type="button"
                                         disabled
-                                        class="inline-flex min-h-11 items-center gap-2 rounded-control bg-mint-600 px-5 py-2.5 text-xs font-bold text-white opacity-80"
+                                        class="inline-flex min-h-11 items-center gap-2 rounded-control bg-mint-700 px-5 py-2.5 text-xs font-bold text-white opacity-60 cursor-not-allowed"
                                         title="Aksi tidak tersedia untuk registrasi ini."
                                     >
-                                        <x-icon name="check" :size="16" />
-                                        <span>Setujui Pembayaran</span>
-                                        <kbd class="hidden sm:inline-block rounded border border-mint-400 bg-mint-700/70 px-1.5 py-0.5 text-[10px] font-mono text-white shadow-xs">A</kbd>
+                                        <x-icon name="check" :size="16" class="text-white shrink-0" />
+                                        <span class="text-white">Setujui Pembayaran</span>
+                                        <kbd class="hidden sm:inline-block rounded border border-mint-500 bg-mint-800/80 px-1.5 py-0.5 text-[10px] font-mono text-white shadow-xs">A</kbd>
                                     </button>
                                 @endif
 
@@ -1205,7 +1226,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="inline-flex items-center gap-1.5 rounded-control bg-mint-600 px-4 py-2 text-xs font-bold text-white shadow-sticker transition hover:bg-mint-700 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2"
+                            class="inline-flex items-center gap-1.5 rounded-control bg-mint-700 px-4 py-2 text-xs font-bold text-white shadow-sticker transition hover:bg-mint-800 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:ring-offset-2 active:translate-x-0.5 active:translate-y-0.5"
                         >
                             <x-icon name="check-check" :size="15" />
                             <span>Ya, Setujui Semua Terpilih</span>

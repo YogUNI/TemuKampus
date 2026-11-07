@@ -172,6 +172,14 @@ it('renders an icon from the single icon set', function () {
         ->toContain('aria-hidden="true"');
 });
 
+it('renders sidebar toggle panel-left icons', function (string $iconName) {
+    $html = Blade::render("<x-icon name=\"{$iconName}\" />");
+
+    expect($html)
+        ->toContain('<svg')
+        ->toContain('viewBox="0 0 24 24"');
+})->with(['panel-left', 'panel-left-close', 'panel-left-open']);
+
 it('keeps the component catalog out of non-local environments', function () {
     $this->get('/_dev/komponen')->assertNotFound();
 });

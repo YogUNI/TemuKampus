@@ -167,23 +167,16 @@
 
     {{-- Daftar Organisasi --}}
     @if ($organizations->isEmpty())
-        <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-12 text-center shadow-card">
-            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-100 text-ink-400">
-                <x-icon name="building" :size="24" />
-            </div>
-            <h3 class="mt-4 font-heading text-base font-bold text-ink-900">
-                Tidak ada organisasi ditemukan
-            </h3>
-            <p class="mt-1 text-sm text-ink-500">
-                {{ $search !== '' || $type !== 'all' || $status !== 'all' ? 'Coba ubah kata kunci atau sesuaikan filter pencarian.' : 'Belum ada organisasi yang terdaftar di sistem.' }}
-            </p>
-        </div>
+        <x-empty-state
+            title="Tidak ada organisasi ditemukan"
+            :body="$search !== '' || $type !== 'all' || $status !== 'all' ? 'Coba ubah kata kunci atau sesuaikan filter pencarian.' : 'Belum ada organisasi yang terdaftar di sistem.'"
+        />
     @else
         <div class="overflow-hidden rounded-card border-[1.5px] border-ink-200 bg-surface shadow-card">
             {{-- Tabel Desktop --}}
             <div class="hidden overflow-x-auto lg:block">
                 <table class="min-w-full divide-y divide-ink-200 text-left text-sm">
-                    <thead class="bg-surface-100 text-xs font-semibold uppercase tracking-wider text-ink-500">
+                    <thead class="bg-ink-100 text-xs font-semibold uppercase tracking-wider text-ink-500">
                         <tr>
                             <th scope="col" class="px-6 py-3.5">Organisasi</th>
                             <th scope="col" class="px-6 py-3.5">Tipe & Lingkup</th>
@@ -194,7 +187,7 @@
                     </thead>
                     <tbody class="divide-y divide-ink-200 bg-surface">
                         @foreach ($organizations as $org)
-                            <tr class="transition-colors hover:bg-surface-100/60 {{ $org->isSuspended() ? 'bg-danger-50/20' : '' }}">
+                            <tr class="transition-colors hover:bg-ink-50/60 {{ $org->isSuspended() ? 'bg-danger-50/20' : '' }}">
                                 {{-- Kolom Organisasi --}}
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
@@ -257,7 +250,7 @@
                                             href="{{ route('organizations.show', $org->slug) }}"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="inline-flex min-h-11 items-center justify-center rounded-control border border-ink-200 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-800 shadow-sticker transition hover:bg-surface-100"
+                                            class="inline-flex min-h-11 items-center justify-center rounded-control border border-ink-200 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-800 shadow-sticker transition hover:bg-ink-100"
                                             title="Buka profil publik organisasi"
                                         >
                                             <x-icon name="external-link" :size="14" class="mr-1 text-ink-500" />
@@ -326,7 +319,7 @@
 
                         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-600 pt-1">
                             <div>
-                                <span class="rounded bg-surface-200 px-1.5 py-0.5 text-[11px] font-medium text-ink-700">
+                                <span class="rounded bg-ink-100 px-1.5 py-0.5 text-[11px] font-medium text-ink-700">
                                     {{ $org->type->label() }}
                                 </span>
                                 @if ($org->studyProgram)
@@ -405,7 +398,7 @@
             <div
                 x-show="suspendModalOpen"
                 x-transition
-                class="relative w-full max-w-lg rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-modal"
+                class="relative w-full max-w-lg rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-float"
             >
                 <div class="flex items-start justify-between gap-4">
                     <div class="flex items-center gap-3">
@@ -413,7 +406,7 @@
                             <x-icon name="shield-alert" :size="20" />
                         </div>
                         <div>
-                            <h3 id="suspend-org-modal-title" class="font-heading text-lg font-bold text-ink-900">
+                            <h3 id="suspend-org-modal-title" class="font-display text-lg font-bold text-ink-900">
                                 Tangguhkan Organisasi
                             </h3>
                             <p class="text-xs text-ink-500">
@@ -432,7 +425,7 @@
                     </button>
                 </div>
 
-                <div class="mt-4 rounded-control border border-ink-200 bg-surface-100 p-3">
+                <div class="mt-4 rounded-control border border-ink-200 bg-ink-100 p-3">
                     <span class="text-xs font-semibold text-ink-500 uppercase tracking-wide">Organisasi yang ditangguhkan</span>
                     <p class="mt-0.5 text-sm font-bold text-ink-900" x-text="activeOrgName"></p>
                 </div>
@@ -479,21 +472,21 @@
                             <button
                                 type="button"
                                 x-on:click="applySuspendTemplate('Kegiatan organisasi melanggar tata tertib dan izin resmi kegiatan kampus.')"
-                                class="rounded-control border border-ink-200 bg-surface px-2.5 py-1 text-xs text-ink-700 hover:bg-surface-200 focus:outline-none"
+                                class="rounded-control border border-ink-200 bg-surface px-2.5 py-1 text-xs text-ink-700 hover:bg-ink-100 focus:outline-none"
                             >
                                 Pelanggaran izin kampus
                             </button>
                             <button
                                 type="button"
                                 x-on:click="applySuspendTemplate('Terdapat laporan pelanggaran dana kegiatan atau komplain peserta yang sedang diaudit.')"
-                                class="rounded-control border border-ink-200 bg-surface px-2.5 py-1 text-xs text-ink-700 hover:bg-surface-200 focus:outline-none"
+                                class="rounded-control border border-ink-200 bg-surface px-2.5 py-1 text-xs text-ink-700 hover:bg-ink-100 focus:outline-none"
                             >
                                 Audit dana / komplain
                             </button>
                             <button
                                 type="button"
                                 x-on:click="applySuspendTemplate('Organisasi dinonaktifkan sementara atas instruksi pimpinan rektorat/fakultas.')"
-                                class="rounded-control border border-ink-200 bg-surface px-2.5 py-1 text-xs text-ink-700 hover:bg-surface-200 focus:outline-none"
+                                class="rounded-control border border-ink-200 bg-surface px-2.5 py-1 text-xs text-ink-700 hover:bg-ink-100 focus:outline-none"
                             >
                                 Instruksi pimpinan
                             </button>
@@ -543,14 +536,14 @@
             <div
                 x-show="unsuspendModalOpen"
                 x-transition
-                class="relative w-full max-w-md rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-modal"
+                class="relative w-full max-w-md rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-float"
             >
                 <div class="flex items-center gap-3">
                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mint-100 text-mint-700">
                         <x-icon name="check-circle" :size="20" />
                     </div>
                     <div>
-                        <h3 id="unsuspend-org-modal-title" class="font-heading text-lg font-bold text-ink-900">
+                        <h3 id="unsuspend-org-modal-title" class="font-display text-lg font-bold text-ink-900">
                             Aktifkan Kembali Organisasi?
                         </h3>
                         <p class="text-xs text-ink-500">
@@ -559,7 +552,7 @@
                     </div>
                 </div>
 
-                <div class="mt-4 rounded-control border border-ink-200 bg-surface-100 p-3">
+                <div class="mt-4 rounded-control border border-ink-200 bg-ink-100 p-3">
                     <span class="text-xs font-semibold text-ink-500 uppercase tracking-wide">Organisasi yang diaktifkan</span>
                     <p class="mt-0.5 text-sm font-bold text-ink-900" x-text="activeOrgName"></p>
                 </div>

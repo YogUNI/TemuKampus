@@ -174,23 +174,16 @@
 
     {{-- Daftar Acara Tabel / Kartu --}}
     @if ($events->isEmpty())
-        <div class="rounded-card border-[1.5px] border-ink-200 bg-surface p-12 text-center shadow-card">
-            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-100 text-ink-400">
-                <x-icon name="calendar-off" :size="24" />
-            </div>
-            <h3 class="mt-4 font-heading text-base font-bold text-ink-900">
-                Tidak ada acara ditemukan
-            </h3>
-            <p class="mt-1 text-sm text-ink-500">
-                {{ $search !== '' || $status !== 'all' || $visibility !== 'all' ? 'Coba ubah kata kunci pencarian atau sesuaikan filter yang digunakan.' : 'Belum ada acara yang tersimpan di sistem.' }}
-            </p>
-        </div>
+        <x-empty-state
+            title="Tidak ada acara ditemukan"
+            :body="$search !== '' || $status !== 'all' || $visibility !== 'all' ? 'Coba ubah kata kunci pencarian atau sesuaikan filter yang digunakan.' : 'Belum ada acara yang tersimpan di sistem.'"
+        />
     @else
         <div class="overflow-hidden rounded-card border-[1.5px] border-ink-200 bg-surface shadow-card">
             {{-- Tabel Desktop --}}
             <div class="hidden overflow-x-auto lg:block">
                 <table class="min-w-full divide-y divide-ink-200 text-left text-sm">
-                    <thead class="bg-surface-100 text-xs font-semibold uppercase tracking-wider text-ink-500">
+                    <thead class="bg-ink-100 text-xs font-semibold uppercase tracking-wider text-ink-500">
                         <tr>
                             <th scope="col" class="px-6 py-3.5">Acara</th>
                             <th scope="col" class="px-6 py-3.5">Penyelenggara</th>
@@ -202,7 +195,7 @@
                     </thead>
                     <tbody class="divide-y divide-ink-200 bg-surface">
                         @foreach ($events as $event)
-                            <tr class="transition-colors hover:bg-surface-100/60 {{ $event->hidden_at ? 'bg-danger-50/20' : '' }}">
+                            <tr class="transition-colors hover:bg-ink-50/60 {{ $event->hidden_at ? 'bg-danger-50/20' : '' }}">
                                 {{-- Kolom Acara --}}
                                 <td class="px-6 py-4">
                                     <div class="max-w-xs space-y-1">
@@ -210,7 +203,7 @@
                                             {{ $event->title }}
                                         </div>
                                         <div class="flex flex-wrap items-center gap-1.5 text-xs text-ink-500">
-                                            <span class="rounded bg-surface-200 px-1.5 py-0.5 text-[11px] font-medium text-ink-700">
+                                            <span class="rounded bg-ink-100 px-1.5 py-0.5 text-[11px] font-medium text-ink-700">
                                                 {{ $event->category?->name ?? 'Tanpa Kategori' }}
                                             </span>
                                             <span class="capitalize">{{ $event->format->value }}</span>
@@ -274,12 +267,12 @@
                                 {{-- Kolom Aksi --}}
                                 <td class="px-6 py-4 whitespace-nowrap text-right">
                                     <div class="flex items-center justify-end gap-2">
-                                        @if (! ($event->isCancelled() && $event->registrations()->active()->doesntExist()))
+                                        @if (! ($event->isCancelled() && (int) $event->registrations_count === 0))
                                             <a
                                             href="{{ route('events.show', $event->slug) }}"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="inline-flex min-h-11 items-center justify-center rounded-control border border-ink-200 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-800 shadow-sticker transition hover:bg-surface-100"
+                                            class="inline-flex min-h-11 items-center justify-center rounded-control border border-ink-200 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-800 shadow-sticker transition hover:bg-ink-100"
                                             title="Lihat halaman acara publik"
                                         >
                                             <x-icon name="external-link" :size="14" class="mr-1 text-ink-500" />
@@ -357,12 +350,12 @@
                         </div>
 
                         <div class="flex items-center justify-end gap-2 pt-2 border-t border-ink-100">
-                            @if (! ($event->isCancelled() && $event->registrations()->active()->doesntExist()))
+                            @if (! ($event->isCancelled() && (int) $event->registrations_count === 0))
                                 <a
                                 href="{{ route('events.show', $event->slug) }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="inline-flex min-h-11 items-center justify-center rounded-control border border-ink-200 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-800 shadow-sticker"
+                                class="inline-flex min-h-11 items-center justify-center rounded-control border border-ink-200 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-800 shadow-sticker hover:bg-ink-100"
                             >
                                 <x-icon name="external-link" :size="14" class="mr-1 text-ink-500" />
                                 Pratinjau
@@ -425,7 +418,7 @@
             <div
                 x-show="hideModalOpen"
                 x-transition
-                class="relative w-full max-w-lg rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-modal"
+                class="relative w-full max-w-lg rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-float"
             >
                 <div class="flex items-start justify-between gap-4">
                     <div class="flex items-center gap-3">
@@ -433,7 +426,7 @@
                             <x-icon name="eye-off" :size="20" />
                         </div>
                         <div>
-                            <h3 id="hide-modal-title" class="font-heading text-lg font-bold text-ink-900">
+                            <h3 id="hide-modal-title" class="font-display text-lg font-bold text-ink-900">
                                 Sembunyikan Acara
                             </h3>
                             <p class="text-xs text-ink-500">
@@ -453,7 +446,7 @@
                 </div>
 
                 {{-- Konteks Acara --}}
-                <div class="mt-4 rounded-control border border-ink-200 bg-surface-100 p-3">
+                <div class="mt-4 rounded-control border border-ink-200 bg-ink-100 p-3">
                     <span class="text-xs font-semibold text-ink-500 uppercase tracking-wide">Acara yang dimoderasi</span>
                     <p class="mt-0.5 text-sm font-bold text-ink-900" x-text="activeEventTitle"></p>
                 </div>
@@ -500,28 +493,28 @@
                             <button
                                 type="button"
                                 x-on:click="applyTemplate('Konten melanggar syarat penggunaan dan etika kampus.')"
-                                class="rounded-control border border-ink-200 bg-surface px-2.5 py-1 text-xs text-ink-700 hover:bg-surface-200 focus:outline-none"
+                                class="rounded-control border border-ink-200 bg-surface px-2.5 py-1 text-xs text-ink-700 hover:bg-ink-100 focus:outline-none"
                             >
                                 Konten tidak pantas
                             </button>
                             <button
                                 type="button"
                                 x-on:click="applyTemplate('Informasi acara menyesatkan atau tidak lengkap sehingga membingungkan mahasiswa.')"
-                                class="rounded-control border border-ink-200 bg-surface px-2.5 py-1 text-xs text-ink-700 hover:bg-surface-200 focus:outline-none"
+                                class="rounded-control border border-ink-200 bg-surface px-2.5 py-1 text-xs text-ink-700 hover:bg-ink-100 focus:outline-none"
                             >
                                 Informasi menyesatkan
                             </button>
                             <button
                                 type="button"
                                 x-on:click="applyTemplate('Terdapat laporan pelanggaran dari peserta yang saat ini sedang ditinjau pengelola.')"
-                                class="rounded-control border border-ink-200 bg-surface px-2.5 py-1 text-xs text-ink-700 hover:bg-surface-200 focus:outline-none"
+                                class="rounded-control border border-ink-200 bg-surface px-2.5 py-1 text-xs text-ink-700 hover:bg-ink-100 focus:outline-none"
                             >
                                 Laporan dalam tinjauan
                             </button>
                             <button
                                 type="button"
                                 x-on:click="applyTemplate('Acara tidak memiliki izin resmi kegiatan kampus dari pimpinan fakultas atau rektorat.')"
-                                class="rounded-control border border-ink-200 bg-surface px-2.5 py-1 text-xs text-ink-700 hover:bg-surface-200 focus:outline-none"
+                                class="rounded-control border border-ink-200 bg-surface px-2.5 py-1 text-xs text-ink-700 hover:bg-ink-100 focus:outline-none"
                             >
                                 Izin belum lengkap
                             </button>
@@ -573,14 +566,14 @@
             <div
                 x-show="unhideModalOpen"
                 x-transition
-                class="relative w-full max-w-md rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-modal"
+                class="relative w-full max-w-md rounded-card border-[1.5px] border-ink-200 bg-surface p-6 shadow-float"
             >
                 <div class="flex items-center gap-3">
                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mint-100 text-mint-700">
                         <x-icon name="eye" :size="20" />
                     </div>
                     <div>
-                        <h3 id="unhide-modal-title" class="font-heading text-lg font-bold text-ink-900">
+                        <h3 id="unhide-modal-title" class="font-display text-lg font-bold text-ink-900">
                             Tampilkan Kembali Acara?
                         </h3>
                         <p class="text-xs text-ink-500">
@@ -589,7 +582,7 @@
                     </div>
                 </div>
 
-                <div class="mt-4 rounded-control border border-ink-200 bg-surface-100 p-3">
+                <div class="mt-4 rounded-control border border-ink-200 bg-ink-100 p-3">
                     <span class="text-xs font-semibold text-ink-500 uppercase tracking-wide">Acara yang akan dipulihkan</span>
                     <p class="mt-0.5 text-sm font-bold text-ink-900" x-text="activeEventTitle"></p>
                 </div>
