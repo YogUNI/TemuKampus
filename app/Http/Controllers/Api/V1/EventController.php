@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\Api\V1\EventResource;
+use App\Models\Event;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
+/**
+ * Katalog acara untuk aplikasi mobile.
+ *
+ * Memakai scope model yang sama dengan katalog web (`visible`, `search`,
+ * `inCategory`, `format`, `freeOnly`, `activeOrUpcoming`) sehingga hasil filter
+ * di aplikasi selalu identik dengan website.
+ */
+class EventController extends Controller
+{
+    /**
+     * GET /api/v1/events
+     */
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:80'],
+            'category' => ['nullable', 'string', 'max:80'],
+            'format' => ['nullable', 'string', 'in:offline,online,hybrid'],
+            'tag' => ['nullable', 'string', 'max:80'],
+            'free_only' => ['nullable', 'boolean'],
+            'with_skp' => ['nullable', 'boolean'],
+            'sort' => ['nullable', 'string', 'in:terdekat,terbaru,tersedia'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        $query = Event::query()
+            ->with(['organization:id,name,slug,logo_path', 'category:id,name,slug'])
+            ->withCount(['registrations as registrations_count' => fn (Builder $q) => $q->active()])
+            ->visible()
+            ->activeOrUpcoming();
+
+        $this->applyFilters($query, $validated);
+        $this->applySort($query, $validated['sort'] ?? 'terdekat');
+
+        $perPage = (int) ($validated['per_page'] ?? 12);
+
+        return EventResource::collection($query->paginate($perPage)->withQueryString());
+    }
+
+    /**
+     * GET /api/v1/events/{slug}
+     */
+    public function show(string $slug): EventResource
+    {
+        $event = Event::query()
+            ->with(['organization:id,name,slug,logo_path', 'category:id,name,slug'])
+            ->withCount(['registrations as registrations_count' => fn (Builder $q) => $q->active()])
+            ->visible()
+            ->where('slug', $slug)
+            ->first();
+
+        // Acara draf, disembunyikan, atau milik organisasi non-aktif tidak
+        // pernah muncul di aplikasi — sama seperti di web.
+        abort_if($event === null, 404, 'Acara tidak ditemukan.');
+
+        return new EventResource($event);
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     * @param  array<string, mixed>  $filters
+     */
+    private function applyFilters(Builder $query, array $filters): void
+    {
+        if (! empty($filters['search'])) {
+            $query->search((string) $filters['search']);
+        }
+
+        if (! empty($filters['category'])) {
+            $query->inCategory((string) $filters['category']);
+        }
+
+        if (! empty($filters['format'])) {
+            $query->format((string) $filters['format']);
+        }
+
+        // `tag` di aplikasi berarti organisasi penyelenggara.
+        if (! empty($filters['tag'])) {
+            $query->ofOrganization((string) $filters['tag']);
+        }
+
+        if ($this->truthy($filters['free_only'] ?? null)) {
+            $query->freeOnly();
+        }
+
+        if ($this->truthy($filters['with_skp'] ?? null)) {
+            $query->withSkp();
+        }
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    private function applySort(Builder $query, string $sort): void
+    {
+        match ($sort) {
+            'terbaru' => $query->orderByDesc('published_at')->orderByDesc('id'),
+            'tersedia' => $query->availableFirst()->orderBy('start_at'),
+            default => $query->orderBy('start_at'),
+        };
+    }
+
+    private function truthy(mixed $value): bool
+    {
+        return filter_var($value, FILTER_VALIDATE_BOOLEAN);
+    }
+}
