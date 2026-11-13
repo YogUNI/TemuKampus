@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\RegistrationController;
+use App\Http\Controllers\Api\V1\ScannerController;
+use App\Http\Controllers\Api\V1\TicketController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,6 +25,8 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:60,1')->group(functio
     // Katalog publik (tanpa autentikasi)
     Route::get('events', [EventController::class, 'index'])->name('events.index');
     Route::get('events/{event:slug}', [EventController::class, 'show'])->name('events.show');
+    Route::get('events/{event:slug}/eligibility', [EventController::class, 'eligibility'])
+        ->name('events.eligibility');
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
 
     // Autentikasi
@@ -43,5 +47,23 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:60,1')->group(functio
             ->name('tickets.resubmit-proof');
         Route::delete('tickets/{code}', [RegistrationController::class, 'cancel'])
             ->name('tickets.cancel');
+
+        // Tiket peserta
+        Route::get('tickets', [TicketController::class, 'index'])->name('tickets.index');
+        Route::get('tickets/{code}/proof', [TicketController::class, 'proof'])->name('tickets.proof');
+        Route::get('tickets/{code}', [TicketController::class, 'show'])->name('tickets.show');
+
+        // Scanner & presensi panitia (aplikasi memanggil jalur /panitia/*)
+        Route::get('panitia/events', [ScannerController::class, 'managedEvents'])->name('panitia.events');
+        Route::post('panitia/check-in/scan', [ScannerController::class, 'scan'])->name('panitia.check-in.scan');
+        Route::post('panitia/check-in/manual', [ScannerController::class, 'manual'])->name('panitia.check-in.manual');
+
+        // Alias kontrak `/organizer/*` (docs/03-API-CONTRACT.md)
+        Route::get('organizer/events', [ScannerController::class, 'managedEvents'])->name('organizer.events');
+        Route::post('organizer/events/{event}/scan', [ScannerController::class, 'scan'])->name('organizer.scan');
+        Route::post('organizer/events/{event}/manual-checkin', [ScannerController::class, 'manual'])
+            ->name('organizer.manual-checkin');
+        Route::get('organizer/events/{event}/attendance', [ScannerController::class, 'attendance'])
+            ->name('organizer.attendance');
     });
 });

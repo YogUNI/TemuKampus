@@ -10,6 +10,7 @@ use App\Http\Requests\ResubmitProofRequest;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
+use App\Services\TicketFeed;
 use App\Services\ProofStorage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,38 +27,26 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class TicketController
 {
     /** @var array<int, string> */
-    public const TABS = ['akan-datang', 'menunggu', 'selesai', 'dibatalkan'];
+    public const TABS = TicketFeed::TABS;
 
-    public function index(Request $request): View
+    public function index(Request $request, TicketFeed $feed): View
     {
         /** @var User $user */
         $user = $request->user();
 
-        $tab = (string) $request->query('tab', self::TABS[0]);
-
-        if (! in_array($tab, self::TABS, true)) {
-            $tab = self::TABS[0];
-        }
-
-        $statusCounts = Registration::query()
-            ->whereBelongsTo($user)
-            ->selectRaw('status, COUNT(*) AS total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
-
-        $revisionCount = (int) ($statusCounts[RegistrationStatus::NeedsRevision->value] ?? 0);
+        $tab = $feed->normalizeTab((string) $request->query('tab', TicketFeed::TABS[0]));
+        $counts = $feed->counts($user);
 
         return view('tickets.index', [
             'tab' => $tab,
-            'registrations' => $this->queryFor($user, $tab)->paginate(10)->withQueryString(),
+            'registrations' => $feed->queryFor($user, $tab)->paginate(10)->withQueryString(),
             'counts' => [
-                'akan-datang' => $this->queryFor($user, 'akan-datang')->count(),
-                'menunggu' => (int) ($statusCounts[RegistrationStatus::PendingVerification->value] ?? 0) + $revisionCount,
-                'selesai' => $this->queryFor($user, 'selesai')->count(),
-                'dibatalkan' => (int) ($statusCounts[RegistrationStatus::Cancelled->value] ?? 0)
-                    + (int) ($statusCounts[RegistrationStatus::Rejected->value] ?? 0),
+                'akan-datang' => $counts['akan-datang'],
+                'menunggu' => $counts['menunggu'],
+                'selesai' => $counts['selesai'],
+                'dibatalkan' => $counts['dibatalkan'],
             ],
-            'revisionCount' => $revisionCount,
+            'revisionCount' => $counts['revision'],
         ]);
     }
 
@@ -184,48 +173,5 @@ class TicketController
                 ->route('tickets.show', $code)
                 ->with('error', $e->getMessage());
         }
-    }
-
-    /**
-     * @return Builder<Registration>
-     */
-    private function base(User $user): Builder
-    {
-        return Registration::query()
-            ->whereBelongsTo($user)
-            ->with(['event.organization', 'event.category']);
-    }
-
-    /**
-     * @return Builder<Registration>
-     */
-    private function queryFor(User $user, string $tab): Builder
-    {
-        return match ($tab) {
-            'menunggu' => $this->base($user)
-                ->awaitingVerification()
-                ->orderByDesc('registrations.created_at'),
-            'selesai' => $this->base($user)
-                ->forFinishedEvents()
-                ->orderByDesc($this->eventSort('end_at')),
-            'dibatalkan' => $this->base($user)
-                ->cancelledOrRejected()
-                ->orderByDesc('registrations.updated_at'),
-            default => $this->base($user)
-                ->forUpcomingEvents()
-                ->orderBy($this->eventSort('start_at')),
-        };
-    }
-
-    /**
-     * Subquery untuk mengurutkan berdasarkan kolom event tanpa join.
-     *
-     * @return Builder<Event>
-     */
-    private function eventSort(string $column): Builder
-    {
-        return Event::query()
-            ->select($column)
-            ->whereColumn('events.id', 'registrations.event_id');
     }
 }

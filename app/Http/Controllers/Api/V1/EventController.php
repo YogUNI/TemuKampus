@@ -5,7 +5,11 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\EventResource;
 use App\Models\Event;
+use App\Models\User;
+use App\Services\RegistrationGate;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -66,6 +70,43 @@ class EventController extends Controller
         abort_if($event === null, 404, 'Acara tidak ditemukan.');
 
         return new EventResource($event);
+    }
+
+    /**
+     * GET /api/v1/events/{slug}/eligibility
+     *
+     * Status CTA pendaftaran (11 status PRD §7.4.1) dievaluasi `RegistrationGate`
+     * — service yang sama dengan halaman detail web.
+     */
+    public function eligibility(Request $request, string $slug, RegistrationGate $gate): JsonResponse
+    {
+        $event = Event::query()
+            ->with(['organization:id,name,slug', 'category:id,name,slug'])
+            ->withCount(['registrations as registrations_count' => fn (Builder $q) => $q->active()])
+            ->visible()
+            ->where('slug', $slug)
+            ->first();
+
+        abort_if($event === null, 404, 'Acara tidak ditemukan.');
+
+        // Endpoint ini publik (tamu perlu melihat label 'Masuk untuk daftar'),
+        // tapi bila ada token Bearer, guard Sanctum tetap dipakai agar status
+        // CTA-nya akurat untuk pengguna yang sudah masuk.
+        $user = $request->user() ?? Auth::guard('sanctum')->user();
+
+        $result = $gate->check($event, $user instanceof User ? $user : null);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'is_eligible' => $result->canRegister,
+                'reasons' => $result->message !== null ? [$result->message] : [],
+                'cta_state' => $result->state->value,
+                'cta_label' => $result->label ?? 'Daftar Sekarang',
+                'has_active_ticket' => $result->registration !== null,
+                'ticket_code' => $result->registration?->ticket_code,
+            ],
+        ]);
     }
 
     /**
