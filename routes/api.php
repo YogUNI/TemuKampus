@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\EventController;
+use App\Http\Controllers\Api\V1\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -30,5 +31,17 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:60,1')->group(functio
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('auth/me', [AuthController::class, 'me'])->name('auth.me');
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+
+        // Pendaftaran acara & pembayaran manual
+        Route::get('events/{event:slug}/payment-preview', [RegistrationController::class, 'paymentPreview'])
+            ->name('events.payment-preview');
+        Route::post('events/{event:slug}/register', [RegistrationController::class, 'store'])
+            ->name('events.register');
+
+        // Bukti transfer & pembatalan tiket
+        Route::post('tickets/{code}/resubmit-proof', [RegistrationController::class, 'resubmitProof'])
+            ->name('tickets.resubmit-proof');
+        Route::delete('tickets/{code}', [RegistrationController::class, 'cancel'])
+            ->name('tickets.cancel');
     });
 });
