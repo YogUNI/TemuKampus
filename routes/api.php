@@ -31,10 +31,19 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:60,1')->group(functio
 
     // Autentikasi
     Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
+    Route::post('auth/register', [AuthController::class, 'register'])
+        ->middleware('throttle:api-register')
+        ->name('auth.register');
 
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('auth/me', [AuthController::class, 'me'])->name('auth.me');
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+        Route::post('auth/verify-email-code', [AuthController::class, 'verifyEmailCode'])
+            ->middleware('throttle:api-verify-code')
+            ->name('auth.verify-email-code');
+        Route::post('auth/resend-email-code', [AuthController::class, 'resendEmailCode'])
+            ->middleware('throttle:api-resend-code')
+            ->name('auth.resend-email-code');
 
         // Pendaftaran acara & pembayaran manual
         Route::get('events/{event:slug}/payment-preview', [RegistrationController::class, 'paymentPreview'])

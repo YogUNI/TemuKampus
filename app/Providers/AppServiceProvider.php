@@ -109,6 +109,25 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perHour(5)->by((string) $request->ip());
         });
 
+        // Limiter API memakai kunci bernama: throttle numerik di Laravel
+        // memakai satu ember per domain+IP, sehingga `throttle:3,1` pada satu
+        // rute akan ikut menghabiskan jatah rute lain (429 palsu).
+        RateLimiter::for('api-register', function (Request $request): Limit {
+            return Limit::perMinute(10)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('api-verify-code', function (Request $request): Limit {
+            $key = $request->user()?->getAuthIdentifier() ?? $request->ip();
+
+            return Limit::perMinute(20)->by((string) $key);
+        });
+
+        RateLimiter::for('api-resend-code', function (Request $request): Limit {
+            $key = $request->user()?->getAuthIdentifier() ?? $request->ip();
+
+            return Limit::perMinute(3)->by((string) $key);
+        });
+
         RateLimiter::for('upload', function (Request $request): Limit {
             $user = $request->user();
             $key = $user ? (string) $user->getAuthIdentifier() : (string) $request->ip();

@@ -2,13 +2,19 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Fortify\CreateNewUser;
+use App\Enums\EmailCodeCheck;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\UserResource;
+use App\Notifications\EmailVerificationCode;
 use App\Models\User;
+use App\Support\EmailVerificationCodes;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -63,6 +69,108 @@ class AuthController extends Controller
                 'token' => $token,
                 'user' => new UserResource($user->load('studyProgram', 'organizations')),
             ],
+        ]);
+    }
+
+    /**
+     * POST /api/v1/auth/register
+     *
+     * Memakai `CreateNewUser` — action Fortify yang sama dengan form daftar web:
+     * validasi nama/email/kata sandi/NIM, pemisahan akun UMB vs eksternal, dan
+     * pengajuan penyelenggara semuanya dijalankan di sana.
+     */
+    public function register(Request $request, CreateNewUser $creator): JsonResponse
+    {
+        $payload = $request->all();
+
+        // Aplikasi mengirim `terms_accepted`, form web mengirim `terms`.
+        // `CreateNewUser` menegakkan rule `accepted`, jadi salah satunya wajib ada.
+        $payload['terms'] = $payload['terms'] ?? $payload['terms_accepted'] ?? null;
+
+        /** @var User $user */
+        $user = $creator->create($payload);
+
+        // Memicu listener SendEmailVerificationCode (kode 6 angka ke email).
+        event(new Registered($user));
+
+        $token = $user
+            ->createToken((string) ($request->input('device_name') ?? 'TemuKampus Mobile'))
+            ->plainTextToken;
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Akun berhasil dibuat. Cek emailmu untuk kode verifikasi.',
+            'data' => [
+                'token' => $token,
+                'user' => new UserResource($user->load('studyProgram', 'organizations')),
+            ],
+        ], 201);
+    }
+
+    /**
+     * POST /api/v1/auth/verify-email-code
+     */
+    public function verifyEmailCode(Request $request, EmailVerificationCodes $codes): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        if ($user->hasVerifiedEmail()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Email sudah terverifikasi.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'code' => ['required', 'digits:6'],
+        ]);
+
+        $result = $codes->verify($user, (string) $validated['code']);
+
+        if ($result !== EmailCodeCheck::Valid) {
+            throw ValidationException::withMessages([
+                'code' => [__($result->messageKey())],
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Email berhasil diverifikasi.',
+            'data' => [
+                'user' => new UserResource($user->fresh()->load('studyProgram', 'organizations')),
+            ],
+        ]);
+    }
+
+    /**
+     * POST /api/v1/auth/resend-email-code
+     */
+    public function resendEmailCode(Request $request, EmailVerificationCodes $codes): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        if ($user->hasVerifiedEmail()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Email sudah terverifikasi.',
+            ]);
+        }
+
+        $code = $codes->issue($user);
+
+        $url = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(EmailVerificationCodes::TTL_MINUTES),
+            ['id' => $user->getKey(), 'hash' => sha1($user->getEmailForVerification())],
+        );
+
+        $user->notify(new EmailVerificationCode($code, $url));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kode verifikasi baru telah dikirimkan ke emailmu.',
         ]);
     }
 
