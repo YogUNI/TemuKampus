@@ -81,9 +81,13 @@ describe('POST /api/v1/auth/login', function () {
             'password' => 'Password123!',
         ]);
 
-        $response->assertStatus(422)->assertJsonValidationErrors(['login']);
+        // 403 + kode khusus: aplikasi membedakannya dari salah kata sandi (422)
+        // agar bisa menampilkan dialog pemblokiran beserta alasannya.
+        $response->assertStatus(403)
+            ->assertJsonPath('error_code', 'ACCOUNT_SUSPENDED')
+            ->assertJsonPath('data.user.status', 'suspended');
 
-        expect($response->json('errors.login.0'))->toContain('ditangguhkan');
+        expect($response->json('message'))->toContain('ditangguhkan');
     });
 
     it('mewajibkan login dan password', function () {

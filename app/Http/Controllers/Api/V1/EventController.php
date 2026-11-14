@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\AccountType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\EventResource;
 use App\Models\Event;
@@ -34,6 +35,10 @@ class EventController extends Controller
             'tag' => ['nullable', 'string', 'max:80'],
             'free_only' => ['nullable', 'boolean'],
             'with_skp' => ['nullable', 'boolean'],
+            // Nama di aplikasi `suitable_for_me`; di web `cocok`. Keduanya
+            // memakai scope Event::eligibleFor() yang sama.
+            'suitable_for_me' => ['nullable', 'boolean'],
+            'cocok' => ['nullable', 'boolean'],
             'sort' => ['nullable', 'string', 'in:terdekat,terbaru,tersedia'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
             'page' => ['nullable', 'integer', 'min:1'],
@@ -45,7 +50,7 @@ class EventController extends Controller
             ->visible()
             ->activeOrUpcoming();
 
-        $this->applyFilters($query, $validated);
+        $this->applyFilters($query, $validated, $this->currentUser($request));
         $this->applySort($query, $validated['sort'] ?? 'terdekat');
 
         $perPage = (int) ($validated['per_page'] ?? 12);
@@ -113,7 +118,7 @@ class EventController extends Controller
      * @param  Builder<Event>  $query
      * @param  array<string, mixed>  $filters
      */
-    private function applyFilters(Builder $query, array $filters): void
+    private function applyFilters(Builder $query, array $filters, ?User $user = null): void
     {
         if (! empty($filters['search'])) {
             $query->search((string) $filters['search']);
@@ -139,6 +144,15 @@ class EventController extends Controller
         if ($this->truthy($filters['with_skp'] ?? null)) {
             $query->withSkp();
         }
+
+        // "Cocok untuk saya" (F-16): hanya untuk akun UMB yang login — sama
+        // seperti filter `cocok=1` di katalog web.
+        $wantsSuitable = $this->truthy($filters['suitable_for_me'] ?? null)
+            || $this->truthy($filters['cocok'] ?? null);
+
+        if ($wantsSuitable && $user !== null && $user->account_type === AccountType::Umb) {
+            $query->eligibleFor($user);
+        }
     }
 
     /**
@@ -151,6 +165,17 @@ class EventController extends Controller
             'tersedia' => $query->availableFirst()->orderBy('start_at'),
             default => $query->orderBy('start_at'),
         };
+    }
+
+    /**
+     * Katalog bersifat publik, tetapi bila aplikasi mengirim token Bearer
+     * pengguna tetap dikenali (dipakai filter "cocok untuk saya").
+     */
+    private function currentUser(Request $request): ?User
+    {
+        $user = $request->user() ?? Auth::guard('sanctum')->user();
+
+        return $user instanceof User ? $user : null;
     }
 
     private function truthy(mixed $value): bool

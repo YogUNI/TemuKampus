@@ -51,11 +51,19 @@ class AuthController extends Controller
         if ($user->status === UserStatus::Suspended) {
             $reason = rtrim(trim((string) $user->suspended_reason), '.');
 
-            throw ValidationException::withMessages([
-                'login' => $reason !== ''
+            // 403 + kode khusus (bukan 422 validasi) supaya aplikasi bisa
+            // membedakan akun ditangguhkan dari salah kata sandi dan
+            // menampilkan dialog pemblokiran beserta alasannya.
+            return response()->json([
+                'success' => false,
+                'message' => $reason !== ''
                     ? __('auth.suspended', ['reason' => $reason])
                     : __('auth.suspended_without_reason'),
-            ]);
+                'error_code' => 'ACCOUNT_SUSPENDED',
+                'data' => [
+                    'user' => new UserResource($user->load('studyProgram', 'organizations')),
+                ],
+            ], 403);
         }
 
         $token = $user
