@@ -8,6 +8,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use App\Notifications\Concerns\HasAppPayload;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 class RegistrationConfirmedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+    use HasAppPayload;
 
     public function __construct(
         public Registration $registration,
@@ -29,7 +31,23 @@ class RegistrationConfirmedNotification extends Notification implements ShouldQu
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return $this->appChannels();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        $ticketCode = $this->registration->ticket_code;
+
+        return $this->appPayload(
+            title: 'Pendaftaran terkonfirmasi',
+            message: 'Kamu terdaftar di '.$this->event->title.'. Kode tiket '.$ticketCode.'.',
+            category: 'registration',
+            icon: 'ticket',
+            action: ['label' => 'Lihat tiket', 'route' => '/tickets/'.$ticketCode],
+        );
     }
 
     public function toMail(object $notifiable): MailMessage

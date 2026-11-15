@@ -8,6 +8,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use App\Notifications\Concerns\HasAppPayload;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 class RegistrationRevisionRequestedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+    use HasAppPayload;
 
     public function __construct(
         public Registration $registration,
@@ -30,7 +32,25 @@ class RegistrationRevisionRequestedNotification extends Notification implements 
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return $this->appChannels();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        $ticketCode = $this->registration->ticket_code;
+
+        return $this->appPayload(
+            title: 'Bukti bayar perlu revisi',
+            message: $this->reviewNote !== ''
+                ? $this->reviewNote
+                : 'Panitia meminta kamu mengunggah ulang bukti transfer untuk '.$this->event->title.'.',
+            category: 'registration',
+            icon: 'alert',
+            action: ['label' => 'Unggah ulang', 'route' => '/tickets/'.$ticketCode],
+        );
     }
 
     public function toMail(object $notifiable): MailMessage

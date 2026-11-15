@@ -68,9 +68,23 @@ test('notifikasi M3, M4, dan M7 mengimplementasikan ShouldQueue (docs/07 §4, qu
         ->and($m4)->toBeInstanceOf(ShouldQueue::class)
         ->and($m7)->toBeInstanceOf(ShouldQueue::class);
 
-    expect($m3->via($this->user))->toBe(['mail'])
-        ->and($m4->via($this->user))->toBe(['mail'])
-        ->and($m7->via($this->user))->toBe(['mail']);
+    expect($m3->via($this->user))->toBe(['database', 'mail'])
+        ->and($m4->via($this->user))->toBe(['database', 'mail'])
+        ->and($m7->via($this->user))->toBe(['database', 'mail']);
+});
+
+test('notifikasi bisnis menyimpan payload in-app yang dibaca aplikasi', function () {
+    $registration = Registration::factory()->pending()->create([
+        'event_id' => $this->paidEvent->id,
+        'user_id' => $this->user->id,
+    ]);
+
+    $payload = (new RegistrationSubmittedNotification($registration, $this->paidEvent))
+        ->toArray($this->user);
+
+    expect($payload['title'])->toBe('Pendaftaran diterima')
+        ->and($payload['category'])->toBe('registration')
+        ->and($payload['action']['route'])->toContain($registration->ticket_code);
 });
 
 test('notifikasi M3 (RegistrationSubmittedNotification) memuat rincian nominal tepat, status, dan tombol lihat tiket tanpa nomor rekening (docs/07 §4)', function () {

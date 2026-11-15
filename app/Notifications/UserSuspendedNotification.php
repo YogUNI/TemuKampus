@@ -5,6 +5,7 @@ namespace App\Notifications;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
+use App\Notifications\Concerns\HasAppPayload;
 use Illuminate\Notifications\Notification;
 
 /**
@@ -13,6 +14,7 @@ use Illuminate\Notifications\Notification;
 class UserSuspendedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+    use HasAppPayload;
 
     /**
      * Create a new notification instance.
@@ -28,12 +30,28 @@ class UserSuspendedNotification extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return $this->appChannels();
     }
 
     /**
      * Get the mail representation of the notification.
      */
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        return $this->appPayload(
+            title: 'Akun ditangguhkan',
+            message: $this->reason !== ''
+                ? $this->reason
+                : 'Akunmu ditangguhkan sementara oleh admin kampus.',
+            category: 'account',
+            icon: 'lock',
+            action: null,
+        );
+    }
+
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)

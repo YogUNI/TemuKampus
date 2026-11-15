@@ -6,11 +6,13 @@ use App\Models\Event;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
+use App\Notifications\Concerns\HasAppPayload;
 use Illuminate\Notifications\Notification;
 
 class EventCancelledNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+    use HasAppPayload;
 
     public function __construct(
         public Event $event,
@@ -22,7 +24,23 @@ class EventCancelledNotification extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return $this->appChannels();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        return $this->appPayload(
+            title: 'Acara dibatalkan',
+            message: $this->reason !== ''
+                ? $this->reason
+                : $this->event->title.' dibatalkan penyelenggara.',
+            category: 'event',
+            icon: 'calendar',
+            action: ['label' => 'Lihat acara', 'route' => '/events/'.$this->event->slug],
+        );
     }
 
     public function toMail(object $notifiable): MailMessage

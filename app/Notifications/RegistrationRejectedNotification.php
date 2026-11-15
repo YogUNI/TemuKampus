@@ -8,6 +8,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use App\Notifications\Concerns\HasAppPayload;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 class RegistrationRejectedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+    use HasAppPayload;
 
     public function __construct(
         public Registration $registration,
@@ -30,7 +32,23 @@ class RegistrationRejectedNotification extends Notification implements ShouldQue
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return $this->appChannels();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        return $this->appPayload(
+            title: 'Pendaftaran ditolak',
+            message: $this->reason !== ''
+                ? $this->reason
+                : 'Pendaftaranmu di '.$this->event->title.' ditolak panitia.',
+            category: 'registration',
+            icon: 'cross',
+            action: ['label' => 'Lihat acara', 'route' => '/events/'.$this->event->slug],
+        );
     }
 
     public function toMail(object $notifiable): MailMessage

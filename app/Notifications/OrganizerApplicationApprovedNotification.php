@@ -7,11 +7,13 @@ use App\Models\OrganizerApplication;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
+use App\Notifications\Concerns\HasAppPayload;
 use Illuminate\Notifications\Notification;
 
 class OrganizerApplicationApprovedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+    use HasAppPayload;
 
     public function __construct(
         public OrganizerApplication $application,
@@ -23,7 +25,21 @@ class OrganizerApplicationApprovedNotification extends Notification implements S
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return $this->appChannels();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        return $this->appPayload(
+            title: 'Pengajuan organisasi disetujui',
+            message: 'Selamat! Pengajuan '.$this->organization->name.' sudah disetujui. Kamu bisa mulai membuat acara.',
+            category: 'organization',
+            icon: 'check',
+            action: ['label' => 'Buka profil', 'route' => '/profile'],
+        );
     }
 
     public function toMail(object $notifiable): MailMessage

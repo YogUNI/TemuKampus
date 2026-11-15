@@ -6,6 +6,7 @@ use App\Models\Organization;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
+use App\Notifications\Concerns\HasAppPayload;
 use Illuminate\Notifications\Notification;
 
 /**
@@ -14,6 +15,7 @@ use Illuminate\Notifications\Notification;
 class OrganizationSuspendedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+    use HasAppPayload;
 
     /**
      * Create a new notification instance.
@@ -30,12 +32,28 @@ class OrganizationSuspendedNotification extends Notification implements ShouldQu
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return $this->appChannels();
     }
 
     /**
      * Get the mail representation of the notification.
      */
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        return $this->appPayload(
+            title: 'Organisasi ditangguhkan',
+            message: $this->reason !== ''
+                ? $this->reason
+                : 'Organisasi '.$this->organization->name.' ditangguhkan sementara.',
+            category: 'organization',
+            icon: 'building',
+            action: null,
+        );
+    }
+
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)

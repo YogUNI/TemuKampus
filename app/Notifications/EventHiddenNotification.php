@@ -6,6 +6,7 @@ use App\Models\Event;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
+use App\Notifications\Concerns\HasAppPayload;
 use Illuminate\Notifications\Notification;
 
 /**
@@ -16,6 +17,7 @@ use Illuminate\Notifications\Notification;
 class EventHiddenNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+    use HasAppPayload;
 
     public function __construct(
         public Event $event,
@@ -27,7 +29,23 @@ class EventHiddenNotification extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return $this->appChannels();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        return $this->appPayload(
+            title: 'Acara disembunyikan',
+            message: $this->reason !== ''
+                ? $this->reason
+                : $this->event->title.' untuk sementara disembunyikan dari katalog.',
+            category: 'event',
+            icon: 'eye-off',
+            action: null,
+        );
     }
 
     public function toMail(object $notifiable): MailMessage

@@ -14,6 +14,13 @@ return [
     |
     */
 
+    'fcm' => [
+        // Firebase Cloud Messaging (HTTP v1). Tanpa dua nilai ini, push
+        // dilewati dengan aman — notifikasi in-app & email tetap jalan.
+        'project_id' => env('FCM_PROJECT_ID'),
+        'credentials_path' => env('FCM_CREDENTIALS_PATH'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

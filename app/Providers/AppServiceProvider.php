@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\OrganizationStatus;
 use App\Enums\Role;
 use App\Listeners\SendEmailVerificationCode;
+use App\Listeners\SendPushForDatabaseNotification;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Registered;
@@ -14,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -54,6 +56,9 @@ class AppServiceProvider extends ServiceProvider
         // Registrasi baru → email berisi kode verifikasi 6 angka + tautan
         // cadangan (V2.4). Listener memastikan setiap akun punya kode aktif.
         Event::listen(Registered::class, SendEmailVerificationCode::class);
+
+        // Notifikasi in-app yang tersimpan juga diteruskan ke HP (FCM).
+        Event::listen(NotificationSent::class, SendPushForDatabaseNotification::class);
 
         /*
          * Livewire memuat skripnya di akhir <body> sebagai skrip klasik, sedangkan
