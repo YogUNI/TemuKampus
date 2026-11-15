@@ -75,6 +75,16 @@ class PushNotifier
             if ($response->successful()) {
                 $sent++;
                 DeviceToken::query()->where('token', $token)->update(['last_used_at' => now()]);
+
+                // Jejak audit: satu baris per push yang diterima FCM. Berguna untuk
+                // membuktikan tidak ada pengiriman ganda saat mendiagnosis keluhan
+                // "notifikasi muncul berkali-kali".
+                Log::info('Push FCM terkirim', [
+                    'user_id' => $user->id,
+                    'message' => $response->json('name'),
+                    'title' => $payload['title'] ?? null,
+                ]);
+
                 continue;
             }
 

@@ -5,7 +5,6 @@ namespace App\Providers;
 use App\Enums\OrganizationStatus;
 use App\Enums\Role;
 use App\Listeners\SendEmailVerificationCode;
-use App\Listeners\SendPushForDatabaseNotification;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Registered;
@@ -15,7 +14,6 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -58,7 +56,11 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Registered::class, SendEmailVerificationCode::class);
 
         // Notifikasi in-app yang tersimpan juga diteruskan ke HP (FCM).
-        Event::listen(NotificationSent::class, SendPushForDatabaseNotification::class);
+        //
+        // JANGAN didaftarkan manual di sini: Laravel menemukan listener di
+        // app/Listeners secara otomatis (event discovery). Mendaftarkannya lagi
+        // membuat satu notifikasi terkirim DUA KALI ke perangkat.
+        // Listener: App\Listeners\SendPushForDatabaseNotification
 
         /*
          * Livewire memuat skripnya di akhir <body> sebagai skrip klasik, sedangkan
