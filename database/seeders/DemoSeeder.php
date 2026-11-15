@@ -848,11 +848,14 @@ class DemoSeeder extends Seeder
     {
         $programs = StudyProgram::query()->pluck('id', 'code');
 
+        // Semua pengguna ber-NIM, bukan hanya yang study_program_id-nya kosong:
+        // data demo lama sempat mengisi prodi secara acak sehingga NIM 415xxx
+        // (Teknik Informatika) tercatat sebagai Teknik Sipil. Prodi selalu
+        // diturunkan ulang dari 3 digit pertama NIM (BR-02).
         User::query()
             ->where('account_type', AccountType::Umb->value)
             ->whereNotNull('nim')
-            ->whereNull('study_program_id')
-            ->get(['id', 'nim'])
+            ->get(['id', 'nim', 'study_program_id'])
             ->each(function (User $user) use ($programs): void {
                 $programId = $programs[substr((string) $user->nim, 0, 3)] ?? null;
 
