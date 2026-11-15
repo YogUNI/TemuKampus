@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\PasswordResetMail;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
@@ -73,9 +74,10 @@ class FortifyServiceProvider extends ServiceProvider
                 ->line('Abaikan email ini jika kamu tidak merasa mendaftar akun di TemuKampus.');
         });
 
-        // Kustomisasi pesan email lupa password (M2 - docs/07-MESSAGES-AND-EMAILS.md §4)
+        // Kustomisasi pesan email lupa password (M2 - docs/07-MESSAGES-AND-EMAILS.md §4).
+        // Isi pesan dibangun `PasswordResetMail` agar sama persis dengan email
+        // yang dikirim aplikasi (tautan + kode 6 angka).
         ResetPassword::toMailUsing(function (object $notifiable, string $token): MailMessage {
-            $name = $notifiable instanceof User ? $notifiable->name : 'Pengguna';
             $email = method_exists($notifiable, 'getEmailForPasswordReset')
                 ? $notifiable->getEmailForPasswordReset()
                 : (string) ($notifiable->email ?? '');
@@ -85,12 +87,7 @@ class FortifyServiceProvider extends ServiceProvider
                 'email' => $email,
             ]);
 
-            return (new MailMessage)
-                ->subject('Atur ulang password TemuKampus')
-                ->greeting('Halo '.$name.',')
-                ->line('Kami menerima permintaan atur ulang password. Tautan berlaku 60 menit. Abaikan email ini kalau bukan kamu.')
-                ->action('Atur ulang password', $url)
-                ->line('Abaikan email ini jika kamu tidak merasa meminta atur ulang password.');
+            return PasswordResetMail::build($notifiable, $url);
         });
 
         // Otentikasi kustom: tolak akun yang ditangguhkan dengan alasan (F-02, BR-16)

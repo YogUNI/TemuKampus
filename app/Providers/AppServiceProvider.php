@@ -122,6 +122,14 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(20)->by((string) $key);
         });
 
+        RateLimiter::for('api-forgot-password', function (Request $request): Limit {
+            return Limit::perMinute(3)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('api-reset-password', function (Request $request): Limit {
+            return Limit::perMinute(10)->by((string) $request->ip());
+        });
+
         RateLimiter::for('api-profile-password', function (Request $request): Limit {
             $key = $request->user()?->getAuthIdentifier() ?? $request->ip();
 

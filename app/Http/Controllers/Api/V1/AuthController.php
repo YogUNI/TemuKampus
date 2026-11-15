@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Fortify\CreateNewUser;
+use App\Actions\Fortify\ResetUserPassword;
 use App\Enums\EmailCodeCheck;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\UserResource;
 use App\Notifications\EmailVerificationCode;
+use App\Notifications\PasswordResetCode;
 use App\Models\User;
 use App\Support\EmailVerificationCodes;
+use App\Support\PasswordResetCodes;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -113,6 +116,100 @@ class AuthController extends Controller
                 'user' => new UserResource($user->load('studyProgram', 'organizations')),
             ],
         ], 201);
+    }
+
+    /**
+     * POST /api/v1/auth/forgot-password
+     *
+     * Menerbitkan token broker Laravel yang sama dengan halaman web, lalu
+     * mengirim satu email berisi tautan **dan** kode 6 angka (aplikasi tidak
+     * butuh deep link untuk memakainya).
+     */
+    public function forgotPassword(Request $request, PasswordResetCodes $codes): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email', 'max:191'],
+        ]);
+
+        $email = Str::lower(trim((string) $validated['email']));
+        $user = User::query()->where('email', $email)->first();
+
+        // Anti-enumerasi: alamat yang tidak terdaftar tetap dijawab sama
+        // seperti web (`FailedPasswordResetLinkRequestResponse`).
+        $genericMessage = 'Kalau email itu terdaftar, kami sudah mengirim tautan dan kode atur ulang password.';
+
+        if ($user === null || $user->status === UserStatus::Suspended) {
+            return response()->json([
+                'success' => true,
+                'message' => $genericMessage,
+            ]);
+        }
+
+        ['code' => $code, 'token' => $token] = $codes->issue($user);
+
+        $url = URL::temporarySignedRoute(
+            'password.reset',
+            now()->addMinutes((int) config('auth.passwords.users.expire', 60)),
+            ['token' => $token, 'email' => $user->getEmailForPasswordReset()],
+        );
+
+        $user->notify(new PasswordResetCode($code, $url));
+
+        return response()->json([
+            'success' => true,
+            'message' => $genericMessage,
+        ]);
+    }
+
+    /**
+     * POST /api/v1/auth/reset-password
+     *
+     * Kode diverifikasi terhadap baris token yang sama dengan tautan web,
+     * lalu `ResetUserPassword` (action Fortify) mengganti kata sandi,
+     * mengacak remember_token, dan mengeluarkan semua sesi lain.
+     */
+    public function resetPassword(
+        Request $request,
+        PasswordResetCodes $codes,
+        ResetUserPassword $resetter,
+    ): JsonResponse {
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email', 'max:191'],
+            'code' => ['required', 'digits:6'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $email = Str::lower(trim((string) $validated['email']));
+        $user = User::query()->where('email', $email)->first();
+
+        $result = $user === null
+            ? EmailCodeCheck::Missing
+            : $codes->verify($user, (string) $validated['code']);
+
+        if ($result !== EmailCodeCheck::Valid || $user === null) {
+            // Pesan khusus reset: kode yang sudah dipakai/kedaluwarsa tidak
+            // boleh terdengar seperti "kode verifikasi email belum dikirim".
+            $message = $result === EmailCodeCheck::Missing
+                ? 'Kode sudah dipakai atau kedaluwarsa. Minta kode baru lewat menu Lupa Kata Sandi.'
+                : __($result->messageKey());
+
+            throw ValidationException::withMessages([
+                'code' => [$message],
+            ]);
+        }
+
+        // Action yang sama dengan form reset web (aturan kata sandi + sesi).
+        $resetter->reset($user, [
+            'password' => (string) $validated['password'],
+            'password_confirmation' => (string) $request->input('password_confirmation'),
+        ]);
+
+        $codes->clear($user);
+
+        return response()->json([
+            'success' => true,
+            'message' => __('passwords.reset'),
+        ]);
     }
 
     /**
