@@ -25,7 +25,17 @@ class UpdatePasswordRequest extends FormRequest
         $user = $this->user();
 
         return [
-            'current_password' => ['required', 'string', 'current_password:web'],
+            // Dicek langsung (bukan `current_password:web`) agar request yang
+            // sama bisa dipakai halaman web dan API token Sanctum.
+            'current_password' => [
+                'required',
+                'string',
+                function (string $attribute, mixed $value, \Closure $fail) use ($user): void {
+                    if (! is_string($value) || ! $user || ! \Illuminate\Support\Facades\Hash::check($value, (string) $user->password)) {
+                        $fail('Password saat ini yang kamu masukkan salah.');
+                    }
+                },
+            ],
             'password' => [
                 'required',
                 'string',

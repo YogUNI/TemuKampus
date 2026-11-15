@@ -21,7 +21,18 @@ class UpdateUserPassword implements UpdatesUserPasswords
     public function update(User $user, array $input): void
     {
         Validator::make($input, [
-            'current_password' => ['required', 'string', 'current_password:web'],
+            // Dicek langsung dengan Hash::check (bukan rule `current_password:web`)
+            // supaya aksi yang sama bisa dipakai halaman web **dan** API token
+            // Sanctum — guard `web` tidak tersedia pada permintaan API.
+            'current_password' => [
+                'required',
+                'string',
+                function (string $attribute, mixed $value, \Closure $fail) use ($user): void {
+                    if (! is_string($value) || ! Hash::check($value, (string) $user->password)) {
+                        $fail('Password saat ini yang kamu masukkan salah.');
+                    }
+                },
+            ],
             'password' => [
                 'required',
                 'string',

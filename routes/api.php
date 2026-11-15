@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\EventController;
+use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RegistrationController;
 use App\Http\Controllers\Api\V1\ScannerController;
 use App\Http\Controllers\Api\V1\TicketController;
@@ -44,6 +45,17 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:60,1')->group(functio
         Route::post('auth/resend-email-code', [AuthController::class, 'resendEmailCode'])
             ->middleware('throttle:api-resend-code')
             ->name('auth.resend-email-code');
+
+        // Profil pengguna (komponen & aturan sama dengan halaman /profil web)
+        Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
+        Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::put('profile/password', [ProfileController::class, 'updatePassword'])
+            ->middleware('throttle:api-profile-password')
+            ->name('profile.password');
+        Route::post('profile/avatar', [ProfileController::class, 'updateAvatar'])
+            ->name('profile.avatar');
+        Route::delete('profile/avatar', [ProfileController::class, 'removeAvatar'])
+            ->name('profile.avatar.remove');
 
         // Pendaftaran acara & pembayaran manual
         Route::get('events/{event:slug}/payment-preview', [RegistrationController::class, 'paymentPreview'])
