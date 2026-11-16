@@ -37,9 +37,13 @@ describe('V2.4 Email verification code flow', function () {
 
             $mail = $notification->toMail($user);
 
+            // Email memakai template ber-brand (bukan MailMessage polos):
+            // kode & tautan dikirim sebagai data view.
             expect($mail->subject)->toBe('Kode verifikasi email TemuKampus')
-                ->and($mail->introLines)->toContain('Masukkan kode 6 angka ini di halaman verifikasi TemuKampus agar akunmu aktif.')
-                ->and($mail->introLines)->toContain('**'.$notification->code.'**')
+                ->and($mail->view)->toBe('emails.auth.verify-code')
+                ->and($mail->viewData['code'] ?? null)->toBe($notification->code)
+                ->and((string) ($mail->viewData['name'] ?? ''))->toBe((string) $user->name)
+                ->and((string) ($mail->viewData['url'] ?? ''))->toContain('email/verify/')
                 ->and($notification->url)->toContain('email/verify/');
 
             return true;
