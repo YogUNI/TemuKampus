@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RegistrationController;
 use App\Http\Controllers\Api\V1\ScannerController;
@@ -31,6 +32,11 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:60,1')->group(functio
     Route::get('events/{event:slug}/eligibility', [EventController::class, 'eligibility'])
         ->name('events.eligibility');
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
+
+    // Direktori organisasi kampus (padanan /organisasi di web).
+    Route::get('organizations', [OrganizationController::class, 'index'])->name('organizations.index');
+    Route::get('organizations/{organization:slug}', [OrganizationController::class, 'show'])
+        ->name('organizations.show');
 
     // Autentikasi
     Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
