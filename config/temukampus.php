@@ -19,6 +19,31 @@ return [
     'brand_color' => '#2447f5',
 
     /*
+    |--------------------------------------------------------------------------
+    | Palet untuk email
+    |--------------------------------------------------------------------------
+    |
+    | Klien email (Gmail, Outlook) membuang <style> dan variabel CSS, jadi warna
+    | harus ditulis inline sebagai hex. Nilai di sini disalin dari token
+    | resources/css/app.css supaya tetap satu sumber: view email memakai
+    | config('temukampus.palette.*') dan tidak menyimpan hex sendiri.
+    |
+    */
+    'palette' => [
+        'paper' => '#f4f6fb',
+        'surface' => '#ffffff',
+        'cobalt' => '#2447f5',
+        'cobalt_dark' => '#1a36d1',
+        'cobalt_soft' => '#dce4fd',
+        'signal' => '#ff7a2f',
+        'signal_soft' => '#fff4ec',
+        'ink' => '#12162b',
+        'ink_muted' => '#5c6482',
+        'ink_faint' => '#8189a3',
+        'border' => '#e9ecf4',
+    ],
+
+    /*
     | Alamat bantuan yang tampil di halaman Bantuan, Privasi, dan Ketentuan.
     | Jangan hard-code di view supaya bisa diganti tanpa deploy ulang kode.
     */
