@@ -329,3 +329,49 @@ test('halaman tiket menampilkan thumbnail bukti transfer jika pendaftaran memili
         ->assertSee('Bukti Transfer')
         ->assertSee(route('tickets.proof.show', $registration->ticket_code));
 });
+
+/*
+|--------------------------------------------------------------------------
+| QR tiket (F-20 lanjutan)
+|--------------------------------------------------------------------------
+| Panitia memindai QR dari kamera aplikasi, jadi halaman tiket web WAJIB
+| menampilkan QR berisi `ticket_code` yang sama. Sebelum ini tiket hanya
+| menampilkan teks kode, sehingga check-in dari sisi web mustahil.
+*/
+
+test('tiket terkonfirmasi menampilkan QR berisi kode tiket', function () {
+    $registration = Registration::factory()->confirmed()->create([
+        'event_id' => $this->event->id,
+        'user_id' => $this->user->id,
+    ]);
+
+    $this->withoutVite();
+
+    $response = $this->actingAs($this->user)
+        ->get(route('tickets.show', $registration->ticket_code));
+
+    $response->assertOk()
+        ->assertSee('viewBox="0 0 176 176"', false)
+        ->assertSee($registration->ticket_code);
+});
+
+test('tiket yang belum terkonfirmasi tidak menampilkan QR', function () {
+    $registration = Registration::factory()->pending()->create([
+        'event_id' => $this->event->id,
+        'user_id' => $this->user->id,
+    ]);
+
+    $this->withoutVite();
+
+    $response = $this->actingAs($this->user)
+        ->get(route('tickets.show', $registration->ticket_code));
+
+    $response->assertOk()
+        ->assertDontSee('viewBox="0 0 176 176"', false);
+});
+
+test('komponen QR menghasilkan SVG inline tanpa prolog XML', function () {
+    $this->blade('<x-ticket-qr code="TK-ABC123" />')
+        ->assertSee('<svg', false)
+        ->assertDontSee('<?xml', false);
+});

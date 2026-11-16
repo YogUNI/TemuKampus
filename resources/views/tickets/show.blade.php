@@ -170,9 +170,21 @@
                             </button>
                         </div>
 
-                        <p class="max-w-[240px] text-[13px] leading-relaxed text-ink-500 sm:text-right">
-                            {{ __('ticket.detail.show_at_door') }}
-                        </p>
+                        <div class="flex shrink-0 flex-col items-center gap-2 sm:items-end">
+                            @if ($isConfirmed)
+                                {{-- QR berisi ticket_code yang sama dengan yang
+                                     dipindai kamera aplikasi panitia. --}}
+                                <x-ticket-qr :code="$registration->ticket_code" :size="176" />
+
+                                <p class="max-w-[200px] text-center text-[12px] leading-relaxed text-ink-500 sm:text-right">
+                                    {{ __('ticket.detail.show_at_door') }}
+                                </p>
+                            @else
+                                <p class="max-w-[240px] text-[13px] leading-relaxed text-ink-500 sm:text-right">
+                                    {{ __('ticket.detail.show_at_door') }}
+                                </p>
+                            @endif
+                        </div>
                     </div>
                 </div>
 

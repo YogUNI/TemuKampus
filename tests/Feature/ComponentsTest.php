@@ -205,6 +205,14 @@ it('never hard-codes a hex colour in views', function () {
             continue;
         }
 
+        // Tema email (resources/views/vendor/mail/...) adalah aset pihak ketiga
+        // yang dipublikasikan dari framework. Klien email membuang variabel CSS,
+        // jadi stylesheet-nya WAJIB berisi hex; aturan ini menyasar view kita
+        // sendiri, bukan aset vendor.
+        if (str_starts_with($file->getRelativePathname(), 'vendor'.DIRECTORY_SEPARATOR)) {
+            continue;
+        }
+
         if (preg_match('/#[0-9a-fA-F]{3,8}\b/', $file->getContents(), $matches)) {
             $offenders[] = $file->getRelativePathname().' → '.$matches[0];
         }
