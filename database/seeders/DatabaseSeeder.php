@@ -22,6 +22,9 @@ class DatabaseSeeder extends Seeder
 
         if (app()->environment(['local', 'staging'])) {
             $this->call(DemoSeeder::class);
+            // Poster demo dipasang setelah acara dibuat (katalog tanpa poster
+            // membuat aplikasi mobile hanya menampilkan placeholder).
+            $this->call(DemoPosterSeeder::class);
         } else {
             $this->command?->warn('DemoSeeder dilewati: hanya untuk local/staging.');
         }
