@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
+use App\Http\Controllers\Api\V1\PanitiaController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RegistrationController;
 use App\Http\Controllers\Api\V1\ScannerController;
@@ -107,6 +108,32 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:60,1')->group(functio
         Route::get('panitia/events', [ScannerController::class, 'managedEvents'])->name('panitia.events');
         Route::post('panitia/check-in/scan', [ScannerController::class, 'scan'])->name('panitia.check-in.scan');
         Route::post('panitia/check-in/manual', [ScannerController::class, 'manual'])->name('panitia.check-in.manual');
+
+        // Panel panitia: ringkasan, verifikasi pembayaran, peserta, publikasi.
+        Route::get('panitia/dashboard', [PanitiaController::class, 'dashboard'])
+            ->name('panitia.dashboard');
+        Route::get('panitia/events/{event}/registrations', [PanitiaController::class, 'registrations'])
+            ->name('panitia.registrations');
+        Route::get('panitia/registrations/{registration}/proof', [PanitiaController::class, 'proof'])
+            ->name('panitia.registrations.proof');
+        Route::post('panitia/registrations/{registration}/approve', [PanitiaController::class, 'approve'])
+            ->name('panitia.registrations.approve');
+        Route::post('panitia/registrations/{registration}/revise', [PanitiaController::class, 'revise'])
+            ->name('panitia.registrations.revise');
+        Route::post('panitia/registrations/{registration}/reject', [PanitiaController::class, 'reject'])
+            ->name('panitia.registrations.reject');
+        Route::post('panitia/registrations/{registration}/check-in', [PanitiaController::class, 'checkIn'])
+            ->name('panitia.registrations.check-in');
+        Route::delete('panitia/registrations/{registration}/check-in', [PanitiaController::class, 'checkOut'])
+            ->name('panitia.registrations.check-out');
+        Route::post('panitia/events/{event}/registrations/bulk-approve', [PanitiaController::class, 'bulkApprove'])
+            ->name('panitia.registrations.bulk-approve');
+        Route::post('panitia/events/{event}/publish', [PanitiaController::class, 'publish'])
+            ->name('panitia.events.publish');
+        Route::post('panitia/events/{event}/unpublish', [PanitiaController::class, 'unpublish'])
+            ->name('panitia.events.unpublish');
+        Route::post('panitia/events/{event}/cancel', [PanitiaController::class, 'cancel'])
+            ->name('panitia.events.cancel');
 
         // Alias kontrak `/organizer/*` (docs/03-API-CONTRACT.md)
         Route::get('organizer/events', [ScannerController::class, 'managedEvents'])->name('organizer.events');
