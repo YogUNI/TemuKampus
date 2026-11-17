@@ -6,7 +6,7 @@
     'intro' => 'Masukkan kode di bawah ini pada halaman verifikasi TemuKampus untuk mengaktifkan akunmu.',
     'codeLabel' => 'KODE VERIFIKASI',
     'code' => $code,
-    'codeNote' => 'Berlaku 60 menit · hanya bisa dipakai sekali',
+    'codeNote' => 'Berlaku 60 menit, hanya bisa dipakai sekali',
     'actionLabel' => 'Verifikasi Email Saya',
     'actionUrl' => $url,
     'noteTitle' => 'Bukan kamu yang mendaftar?',
