@@ -18,6 +18,9 @@ final class PasswordResetMail
     {
         $name = $notifiable instanceof User ? $notifiable->name : 'Pengguna';
 
+        // Isi pesan mengikuti docs/07 §M2 (greeting/line/action). Tampilannya
+        // ber-brand karena tema mail (header cobalt, tombol cobalt, footer)
+        // berlaku untuk semua MailMessage.
         $message = (new MailMessage)
             ->subject('Atur ulang password TemuKampus')
             ->greeting('Halo '.$name.',')
