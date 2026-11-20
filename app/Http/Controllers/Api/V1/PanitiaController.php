@@ -6,9 +6,11 @@ use App\Actions\Events\CancelEvent;
 use App\Actions\Events\PublishEvent;
 use App\Actions\Events\UnpublishEvent;
 use App\Actions\Registration\ApproveRegistration;
+use App\Actions\Registration\AttendanceSheet;
 use App\Actions\Registration\BulkApproveRegistrations;
 use App\Actions\Registration\CancelCheckIn;
 use App\Actions\Registration\CheckInParticipant;
+use App\Actions\Registration\ExportRegistrationsCsv;
 use App\Actions\Registration\RejectRegistration;
 use App\Actions\Registration\RequestRevision;
 use App\Enums\RegistrationStatus;
@@ -23,6 +25,7 @@ use App\Services\ProofStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -394,5 +397,26 @@ class PanitiaController extends Controller
             'success' => true,
             'message' => 'Acara dibatalkan dan peserta dikabari.',
         ]);
+    }
+
+    /**
+     * GET /api/v1/panitia/events/{event}/export-csv
+     */
+    public function exportCsv(Request $request, Event $event, ExportRegistrationsCsv $action): StreamedResponse
+    {
+        Gate::authorize('exportSheet', $event);
+
+        return $action->handle($event, $request->query());
+    }
+
+    /**
+     * GET /api/v1/panitia/events/{event}/attendance-sheet
+     */
+    public function attendanceSheet(Request $request, Event $event, AttendanceSheet $action): Response
+    {
+        Gate::authorize('exportSheet', $event);
+
+        return $action->forEvent($event, $request->query())
+            ->download("daftar-hadir-{$event->slug}.pdf");
     }
 }

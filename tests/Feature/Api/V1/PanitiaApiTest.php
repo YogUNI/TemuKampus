@@ -252,3 +252,30 @@ it('mempublikasikan dan mengembalikan acara ke draf', function () {
     $this->postJson("/api/v1/panitia/events/{$draft->id}/unpublish")->assertOk();
     expect($draft->fresh()->status)->toBe(\App\Enums\EventStatus::Draft);
 });
+
+it('panitia dapat mengunduh rekap peserta format CSV', function () {
+    Registration::factory()->confirmed()->create([
+        'event_id' => $this->event->id,
+        'user_id' => peserta()->id,
+    ]);
+
+    Sanctum::actingAs($this->panitia);
+
+    $response = $this->get("/api/v1/panitia/events/{$this->event->id}/export-csv");
+    $response->assertOk();
+    expect($response->headers->get('content-type'))->toContain('text/csv');
+});
+
+it('panitia dapat mengunduh lembar presensi format PDF', function () {
+    Registration::factory()->confirmed()->create([
+        'event_id' => $this->event->id,
+        'user_id' => peserta()->id,
+    ]);
+
+    Sanctum::actingAs($this->panitia);
+
+    $response = $this->get("/api/v1/panitia/events/{$this->event->id}/attendance-sheet");
+    $response->assertOk();
+    expect($response->headers->get('content-type'))->toContain('application/pdf');
+});
+

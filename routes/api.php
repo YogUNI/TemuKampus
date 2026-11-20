@@ -135,6 +135,12 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:60,1')->group(functio
         Route::post('panitia/events/{event}/cancel', [PanitiaController::class, 'cancel'])
             ->name('panitia.events.cancel');
 
+        // Ekspor data peserta (CSV) & lembar presensi cetak A4 format PDF
+        Route::get('panitia/events/{event}/export-csv', [PanitiaController::class, 'exportCsv'])
+            ->name('panitia.events.export-csv');
+        Route::get('panitia/events/{event}/attendance-sheet', [PanitiaController::class, 'attendanceSheet'])
+            ->name('panitia.events.attendance-sheet');
+
         // Alias kontrak `/organizer/*` (docs/03-API-CONTRACT.md)
         Route::get('organizer/events', [ScannerController::class, 'managedEvents'])->name('organizer.events');
         Route::post('organizer/events/{event}/scan', [ScannerController::class, 'scan'])->name('organizer.scan');
