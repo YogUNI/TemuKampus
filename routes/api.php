@@ -141,6 +141,28 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:60,1')->group(functio
         Route::get('panitia/events/{event}/attendance-sheet', [PanitiaController::class, 'attendanceSheet'])
             ->name('panitia.events.attendance-sheet');
 
+        // Pembuatan & perubahan acara panitia (Form Wizard)
+        Route::get('panitia/events/meta', [PanitiaController::class, 'meta'])
+            ->name('panitia.events.meta');
+        Route::get('panitia/events/{event}', [PanitiaController::class, 'showEvent'])
+            ->name('panitia.events.show');
+        Route::post('panitia/events', [PanitiaController::class, 'storeEvent'])
+            ->name('panitia.events.store');
+        Route::match(['post', 'put'], 'panitia/events/{event}', [PanitiaController::class, 'updateEvent'])
+            ->name('panitia.events.update');
+
+        // Profil organisasi & anggota panitia
+        Route::get('panitia/organization', [PanitiaController::class, 'organization'])
+            ->name('panitia.organization.show');
+        Route::match(['post', 'put'], 'panitia/organization', [PanitiaController::class, 'updateOrganization'])
+            ->name('panitia.organization.update');
+        Route::get('panitia/organization/members', [PanitiaController::class, 'members'])
+            ->name('panitia.organization.members.index');
+        Route::post('panitia/organization/members', [PanitiaController::class, 'inviteMember'])
+            ->name('panitia.organization.members.store');
+        Route::delete('panitia/organization/members/{user}', [PanitiaController::class, 'removeMember'])
+            ->name('panitia.organization.members.destroy');
+
         // Alias kontrak `/organizer/*` (docs/03-API-CONTRACT.md)
         Route::get('organizer/events', [ScannerController::class, 'managedEvents'])->name('organizer.events');
         Route::post('organizer/events/{event}/scan', [ScannerController::class, 'scan'])->name('organizer.scan');
