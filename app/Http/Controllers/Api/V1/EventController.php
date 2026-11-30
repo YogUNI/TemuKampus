@@ -8,11 +8,13 @@ use App\Http\Resources\Api\V1\EventResource;
 use App\Models\Event;
 use App\Models\User;
 use App\Services\RegistrationGate;
+use App\Support\IcsBuilder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Katalog acara untuk aplikasi mobile.
@@ -61,6 +63,25 @@ class EventController extends Controller
     /**
      * GET /api/v1/events/{slug}
      */
+    /**
+     * GET /api/v1/events/{slug}/calendar
+     *
+     * Berkas .ics agar peserta bisa menambahkan acara ke kalender HP.
+     * Isinya dibangun `IcsBuilder` — sama dengan tombol "Tambah ke
+     * Kalender" di website.
+     */
+    public function calendar(string $slug): Response
+    {
+        $event = Event::query()->visible()->where('slug', $slug)->first();
+
+        abort_if($event === null, 404, 'Acara tidak ditemukan.');
+
+        return response(IcsBuilder::fromEvent($event), 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.$event->slug.'.ics"',
+        ]);
+    }
+
     public function show(string $slug): EventResource
     {
         $event = Event::query()

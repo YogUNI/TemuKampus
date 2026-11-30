@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
+use App\Http\Controllers\Api\V1\OrganizerApplicationController;
 use App\Http\Controllers\Api\V1\PanitiaController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RegistrationController;
@@ -35,6 +36,10 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:60,1')->group(functio
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
 
     // Direktori organisasi kampus (padanan /organisasi di web).
+    // Kalender acara (.ics) — padanan tombol "Tambah ke Kalender" di web.
+    Route::get('events/{event:slug}/calendar', [EventController::class, 'calendar'])
+        ->name('events.calendar');
+
     Route::get('organizations', [OrganizationController::class, 'index'])->name('organizations.index');
     Route::get('organizations/{organization:slug}', [OrganizationController::class, 'show'])
         ->name('organizations.show');
@@ -108,6 +113,12 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:60,1')->group(functio
         Route::get('panitia/events', [ScannerController::class, 'managedEvents'])->name('panitia.events');
         Route::post('panitia/check-in/scan', [ScannerController::class, 'scan'])->name('panitia.check-in.scan');
         Route::post('panitia/check-in/manual', [ScannerController::class, 'manual'])->name('panitia.check-in.manual');
+
+        // Pengajuan menjadi penyelenggara acara (F-07).
+        Route::get('organizer-applications', [OrganizerApplicationController::class, 'show'])
+            ->name('organizer-applications.show');
+        Route::post('organizer-applications', [OrganizerApplicationController::class, 'store'])
+            ->name('organizer-applications.store');
 
         // Panel panitia: ringkasan, verifikasi pembayaran, peserta, publikasi.
         Route::get('panitia/dashboard', [PanitiaController::class, 'dashboard'])
